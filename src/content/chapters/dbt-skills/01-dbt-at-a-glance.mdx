@@ -1,0 +1,112 @@
+---
+title: DBT at a glance
+book: dbt-skills
+order: 1
+minutes: 8
+summary: Four families of skills for emotions that hit like a wave, and the balance between accepting yourself and changing what you do.
+bigIdea: You can't stop feelings from coming, but you can learn to ride them instead of being swept away.
+concepts:
+  - id: dialectical-behavior-therapy
+    label: Dialectical behavior therapy
+    related: [four-skill-families, acceptance-and-change]
+  - id: overwhelming-emotions
+    label: Overwhelming emotions
+    related: [distress-tolerance, cptsd-toolkit/dysregulation, cptsd-toolkit/window-of-tolerance]
+  - id: four-skill-families
+    label: The four skill families
+    related: [distress-tolerance, wise-mind, emotion-regulation, interpersonal-effectiveness]
+  - id: acceptance-and-change
+    label: Acceptance and change
+    related: [radical-acceptance, wise-mind]
+practices:
+  - id: dbt-skills-need
+    label: Which skills do I need most?
+  - id: dbt-change-goals
+    label: Three reactions I want to change
+takeaways:
+  - Some people feel emotions at full volume. That can come from temperament, from early pain, or both, and it can still change.
+  - Pushing feelings down tends to make them bigger, not smaller.
+  - DBT teaches four families of skills, for surviving a crisis, staying present, riding out emotions and handling people.
+  - The heart of DBT is a balance, accepting yourself as you are while working to change what isn't helping.
+  - Reading alone changes nothing. The skills work when you practise them, a little at a time.
+---
+import { Wheel, Venn, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Feelings at full volume
+
+For some people, anger, sadness or fear don't arrive as a ripple. They arrive as a tidal wave. It's understandable to start fearing your own feelings, and to try to hold them down. The trouble is, holding them down usually makes them push back harder.
+
+<Idea title="Where this comes from">
+  A tendency towards intense emotions can be part of how you're wired from birth, and it can also be shaped by trauma or neglect. Either way, the book is clear that it can be worked with.
+</Idea>
+
+## Four families of skills
+
+Dialectical behavior therapy, developed by Marsha Linehan, gathers its tools into four families. Two help you weather the wave; two help you make the waves smaller and steer through life.
+
+<Wheel
+  client:visible
+  title="The four skill families"
+  center="DBT"
+  segments={[
+    { label: "Distress tolerance", color: "var(--hyper)", items: ["Getting through a crisis without making it worse", "Distraction, self-soothing and relaxation", "Radical acceptance of what has already happened", "Chapters 2 to 4"] },
+    { label: "Mindfulness", color: "var(--green)", items: ["Being here, now, instead of in the past or the future", "Noticing thoughts and feelings without judging them", "Finding your wise mind", "Chapters 5 to 7"] },
+    { label: "Emotion regulation", color: "var(--hypo)", items: ["Naming what you feel, clearly", "Watching an emotion without being flooded by it", "Turning the volume down without acting it out", "Chapters 8 and 9"] },
+    { label: "Interpersonal effectiveness", color: "var(--fawn)", items: ["Saying what you need and believe", "Setting limits and saying no", "Solving problems while keeping relationships and self-respect", "Chapters 10 and 11"] },
+  ]}
+/>
+
+After the four families, the book adds two more steps: rehearsing your skills in imagined, realistic situations, and bringing them all together into daily life.
+
+## The balance at the heart of it
+
+"Dialectical" means holding two things that seem to pull against each other, and finding the truth in both. In DBT the pair is acceptance and change.
+
+<Venn
+  client:visible
+  title="Acceptance and change"
+  start={0.2}
+  circles={[
+    { label: "Acceptance", color: "var(--green)", desc: "Seeing yourself and your situation as they really are, without fighting what has already happened.", traits: ["Stops the extra suffering of fighting the past", "Lets you see the facts clearly", "Is not the same as approving or giving up"] },
+    { label: "Change", color: "var(--warm)", desc: "Learning new ways to act when emotions run high, so pain doesn't turn into long suffering.", traits: ["New skills to replace old habits", "Practice, a little every day", "Choices that fit what you value"] },
+  ]}
+  overlap={{ label: "Both at once", desc: "You can accept yourself exactly as you are today and still work to do things differently tomorrow. Neither has to wait for the other.", traits: ["I'm doing the best I can", "and I can learn to do better"] }}
+/>
+
+## Your turn
+
+This book is for anyone who struggles with emotions that feel too big, whether you're in DBT therapy or learning on your own. If you're working alone and the skills feel hard to use, a qualified DBT therapist can help.
+
+<Checklist
+  client:visible
+  id="dbt-skills-need"
+  title="Which skills do I need most?"
+  hint="Tick what sounds like you. Your ticks point to the chapters to start with."
+  items={[
+    "When I'm upset, I do things that make the situation worse later",
+    "I get stuck replaying the past or worrying about the future",
+    "I judge myself harshly, or other people, a lot of the time",
+    "I often can't tell exactly what I'm feeling, only that it's too much",
+    "My emotions swing fast and stay high for a long time",
+    "I find it hard to ask for what I need, or to say no",
+    "My relationships often end up in conflict or distance",
+  ]}
+  result={[
+    { min: 1, text: "Every tick is a place where a skill can help. Start with the chapter that matches your first tick." },
+    { min: 4, text: "That's a lot to carry. Distress tolerance (chapters 2 to 4) is a good first stop, so you have tools for the hard moments while you learn the rest." },
+  ]}
+  reflect="Which one would make the biggest difference if it changed?"
+/>
+
+<Journal
+  client:visible
+  id="dbt-change-goals"
+  title="Three reactions I want to change"
+  hint="Think of what you tend to do when you're upset or overwhelmed that hurts you or others. Naming it is the first commitment."
+  prompts={[
+    "When I'm overwhelmed, one thing I do that I want to replace is…",
+    "A second reaction I'd like to change is…",
+    "A third one is…",
+  ]}
+  rows={2}
+/>

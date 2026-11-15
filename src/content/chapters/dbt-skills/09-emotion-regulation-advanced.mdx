@@ -1,0 +1,117 @@
+---
+title: Riding the wave, then steering
+book: dbt-skills
+order: 9
+minutes: 16
+summary: Watch a feeling rise and fall without judging it, act opposite to the urge it brings, and trace the chain of steps that set it off so you can change one link next time.
+bigIdea: Your feelings are valid; it is the actions they push you toward that you get to choose.
+concepts:
+  - id: emotion-exposure
+    label: Watching emotions without judgment
+    related: [emotion-sequence, wise-mind, cptsd-toolkit/window-of-tolerance]
+  - id: opposite-action
+    label: Opposite action
+    related: [emotion-sequence, cptsd-toolkit/thoughts-feelings-actions]
+  - id: behavior-analysis
+    label: Behavior analysis
+    related: [cptsd-toolkit/triggers, cptsd-toolkit/thoughts-feelings-actions]
+  - id: abc-problem-solving
+    label: ABC problem solving
+    related: [behavior-analysis]
+practices:
+  - id: dbt-watch-the-wave
+    label: Watch the wave
+  - id: dbt-opposite-plan
+    label: My opposite-action plan
+takeaways:
+  - You can stay with a strong feeling, name it and watch it change, without feeding it with judgments.
+  - Acting on an emotional urge usually makes the emotion bigger. Doing the opposite, in body and behaviour, helps it soften.
+  - Opposite action is not pretending. You admit what you feel and then choose a different move.
+  - Most overwhelming emotions come at the end of a chain of small steps. Change one link and the chain breaks.
+  - ABC is a simple way to change a link - brainstorm Alternatives, pick the Best ideas, then Commit to trying them.
+---
+import { Reveal, FlipCards, Cycle, Journal, Idea } from '../../../components/blocks';
+
+## Feel it without fighting it
+
+Most of the pain around a feeling comes from fighting it: judging it, blocking it, or running from it. The first skill here is simply to watch, the way you might watch a wave come in and go out.
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="dbt-watch-the-wave"
+  title="Watch the wave"
+  hint="Pick a feeling that is moderate, not your hardest one. Take about ten minutes."
+  steps={[
+    { title: "Settle with your breath", body: "Breathe slowly into your belly for a minute. Count each out-breath if it helps you stay." },
+    { title: "Find the feeling", body: "Bring to mind the emotion you want to work with, now or from a recent moment. Let it come up a little." },
+    { title: "Notice your body", body: "Where does it live? Heat, pressure, heaviness, a knot? Just notice, without trying to change it." },
+    { title: "Name it", body: "Give it a word: sad, angry, ashamed, scared. If it shifts into another feeling, name that one too." },
+    { title: "Let judgments float past", body: "Thoughts like 'I shouldn't feel this' will come. Picture each one as a leaf on a stream, and let it drift out of sight.", cue: "You are allowed to feel what you feel." },
+    { title: "Stay, even when you want to block it", body: "You may feel a pull to numb out, distract, or act. Notice the pull, and keep watching the feeling instead." },
+    { title: "Watch it change", body: "Feelings rise, peak and fall. Stay until it shifts in strength or quality." },
+    { title: "Close with breath", body: "Finish with a few minutes of slow, mindful breathing. Notice what is different now." },
+  ]}
+/>
+
+<Idea title="Why watching works">
+  When you stop blocking a feeling, you learn you can survive it. Each time, it becomes a little less frightening, and you become a little more confident.
+</Idea>
+
+## Do the opposite of the urge
+
+Every strong emotion comes with an urge to act. Acting on it often feeds the feeling. Opposite action changes your body and behaviour on purpose, which sends a new message to your brain.
+
+<FlipCards
+  client:visible
+  title="Emotion, urge, opposite"
+  hint="Front: the feeling and what it pushes you to do. Back: the opposite move."
+  frontLabel="The feeling and its urge"
+  backLabel="Opposite action"
+  cards={[
+    { tag: "Anger", front: "I want to snap, criticise, and hit back with words.", back: "Soften your voice and face. Step away or acknowledge their side instead of attacking." },
+    { tag: "Fear", front: "I want to avoid it, hunch down, and hide.", back: "Stand tall and move towards the thing you have been avoiding, one small step at a time." },
+    { tag: "Sadness", front: "I want to shut down, stay in bed, and pull away from everyone.", back: "Get active. Make a small plan, reach out to someone, straighten your posture." },
+    { tag: "Guilt that does not fit", front: "I want to punish myself and hide away.", back: "If you did nothing wrong, keep doing the thing that sets off the guilt." },
+    { tag: "Guilt that fits", front: "I want to beat myself up or avoid them.", back: "Make it right: apologise, repair, and then let it be finished." },
+  ]}
+/>
+
+Opposite action has six moves: name what you feel, decide whether it needs turning down, notice what your face, posture and actions are doing, plan the opposite, commit to it for a set time, and keep watching how the feeling changes.
+
+<Journal
+  client:visible
+  id="dbt-opposite-plan"
+  title="My opposite-action plan"
+  hint="Plan ahead for a feeling that visits you often, so you are ready next time."
+  rows={3}
+  prompts={[
+    "Which feeling shows up for me again and again?",
+    "What do I usually do when it takes over (words, posture, actions)?",
+    "What is my opposite action, in specific behaviour?",
+    "How long will I keep it up (a conversation, an evening, a week)?",
+    "Afterwards: what happened to the feeling, and to the situation?",
+  ]}
+/>
+
+## Find the chain behind the feeling
+
+Big emotions rarely come from nowhere. Something happens, a thought follows, a smaller feeling, a reaction, and then the flood. Mapping that chain is called behavior analysis.
+
+<Cycle
+  client:visible
+  title="The chain that leads to an emotional flood"
+  center="the chain"
+  steps={[
+    { label: "Something happens", desc: "An outside event: a comment, a message, a visit, a memory being stirred.", color: "var(--warm)" },
+    { label: "A thought clicks in", desc: "A quick interpretation, often harsh: 'They think I'm useless.' Many links in the chain are inside you, not outside.", color: "var(--brass-2)" },
+    { label: "An earlier feeling", desc: "A first emotion, like shame or hurt, that quietly sets up the next one.", color: "var(--fawn)" },
+    { label: "A reaction", desc: "Something you or they do next: a sharp reply, a door closed, a silence.", color: "var(--hypo)" },
+    { label: "The flood", desc: "The overwhelming emotion that seems to come from nowhere, but sits at the end of the chain.", color: "var(--hyper)" },
+  ]}
+  exit={{ at: 1, label: "Change one link (ABC)", desc: "Pick the link that is easiest to change. A: brainstorm Alternatives. B: choose the Best one or two. C: Commit to using them, and when." }}
+/>
+
+<Idea title="Problem solving starts early">
+  You often cannot control the outside event. But many links, especially thoughts and first reactions, are yours to change before the wave arrives.
+</Idea>

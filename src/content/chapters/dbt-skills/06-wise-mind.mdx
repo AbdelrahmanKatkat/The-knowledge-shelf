@@ -1,0 +1,124 @@
+---
+title: Wise mind and the "how" skills
+book: dbt-skills
+order: 6
+minutes: 16
+summary: Balance feeling and reasoning in wise mind, let go of judgments, and do what actually works, then build a daily habit that survives the usual obstacles.
+bigIdea: Wise mind is not choosing between your feelings and the facts. It is listening to both at once.
+concepts:
+  - id: wise-mind
+    label: Wise mind
+    related: [mindfulness, what-skills, cptsd-toolkit/intuition, cptsd-toolkit/window-of-tolerance]
+  - id: emotion-mind
+    label: Emotion mind and reasonable mind
+    related: [wise-mind, cptsd-toolkit/hyperarousal]
+  - id: nonjudgment
+    label: Nonjudgment and beginner's mind
+    related: [radical-acceptance, cptsd-toolkit/inner-critic, cptsd-toolkit/self-compassion]
+  - id: doing-whats-effective
+    label: Doing what's effective
+    related: [wise-mind]
+  - id: five-hindrances
+    label: The five hindrances
+    related: [mindfulness]
+practices:
+  - id: dbt-wise-mind-breath
+    label: Wise-mind breathing
+  - id: dbt-wise-mind-decision
+    label: A wise-mind decision
+  - id: dbt-judgment-swap
+    label: Swap a judgment for a description
+takeaways:
+  - Emotion mind decides from feelings alone; reasonable mind decides from facts alone. Wise mind uses both.
+  - Many people feel wise mind as a quiet knowing in the belly, below the breastbone. Breathing there can help you find it.
+  - Judgments add pain on top of pain. Describing what happened, without the label, leaves you more room to act.
+  - Doing what's effective means taking the step that moves you toward your goal, even when it feels unnatural.
+  - Wanting, resisting, sleepiness, restlessness and doubt show up for everyone who practises. They are something to notice, not a sign of failure.
+---
+import { Venn, Breathing, Journal, FlipCards, Compare, Idea } from '../../../components/blocks';
+
+## Two minds, and the place they meet
+
+When feelings run the show, we make choices that make sense in the moment and hurt us later, like quitting after one bad day. When pure logic runs the show, we can make "sensible" choices that ignore what we need. DBT gives each of these a name.
+
+<Venn
+  client:visible
+  title="Emotion mind + reasonable mind = wise mind"
+  circles={[
+    { label: "Emotion mind", color: "var(--hyper)", desc: "Deciding only from how you feel right now. Feelings are not the problem; letting them steer alone is.", traits: ["Urgent, all-or-nothing", "Feelings feel like facts", "Hard to see the bigger picture"] },
+    { label: "Reasonable mind", color: "var(--hypo)", desc: "Deciding only from facts and logic. Useful for solving problems, but cold if it ignores what you feel.", traits: ["Calm, analytical", "Looks at evidence and details", "Can overlook what matters to you"] },
+  ]}
+  overlap={{ label: "Wise mind", desc: "Holding your feelings and the facts together, then choosing. It often shows up as a calm sense of knowing what to do.", traits: ["Feelings are heard, not obeyed", "Facts are checked, not worshipped", "Choices you are glad of later"] }}
+/>
+
+<Idea title="Where wise mind lives">
+  The book suggests finding wise mind in the body: place a hand just below the bottom of your breastbone, above the belly button. Many people describe gut feelings coming from there.
+</Idea>
+
+## Find it with your breath
+
+Breathe slowly into the place under your hand. As your breath settles, ask a question and wait, without forcing an answer.
+
+<Breathing client:visible id="dbt-wise-mind-breath" title="Wise-mind breathing" pattern="calm" rounds={6} />
+
+<Journal
+  client:visible
+  id="dbt-wise-mind-decision"
+  title="A wise-mind decision"
+  hint="Use this when you are stuck on a choice."
+  prompts={[
+    "The decision in front of me is…",
+    "Emotion mind says (what I feel and want right now):",
+    "Reasonable mind says (the facts, including ones I tend to ignore):",
+    "After a few slow breaths, wise mind says:",
+  ]}
+/>
+
+## Letting go of judgments
+
+Judgments like "stupid", "awful" or "pathetic" feel like descriptions, but they are opinions that pile extra pain onto a hard moment. Accepting what happened, without the label, is part of what DBT calls radical acceptance. Seeing each moment fresh, as if for the first time, is beginner's mind.
+
+<FlipCards
+  client:visible
+  title="Swap the judgment for a description"
+  frontLabel="Judgment"
+  backLabel="Just the facts"
+  cards={[
+    { tag: "about yourself", front: "I'm so stupid, I ruined the whole meeting.", back: "I forgot one slide and felt embarrassed. The meeting carried on." },
+    { tag: "about others", front: "He is completely selfish.", back: "He did not ask how my day was, and I felt hurt." },
+    { tag: "about a situation", front: "This day is a disaster.", back: "The bus was late and I missed the first ten minutes." },
+    { tag: "about feelings", front: "I shouldn't feel this way, it's pathetic.", back: "I feel sad right now. Sadness is a normal human feeling." },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="dbt-judgment-swap"
+  title="Swap a judgment for a description"
+  prompts={[
+    "A judgment I made today (about me, someone else, or a situation):",
+    "What actually happened, only the facts:",
+    "How I feel when I read the facts instead of the judgment:",
+  ]}
+/>
+
+## Doing what's effective
+
+Sometimes the step that gets you what you need feels awkward: saying calmly how you feel instead of slamming a door, or asking for help instead of going quiet. Doing what's effective means choosing the step that works, even when emotion mind wants something else.
+
+## When practice gets hard
+
+Everyone who practises mindfulness meets the same five visitors. The trick is to notice them, name them, and make them the thing you pay attention to.
+
+<Compare
+  client:visible
+  title="The five hindrances"
+  rowLabels={["What it feels like", "What it says", "Working with it"]}
+  items={[
+    { title: "Wanting", glyph: "✦", color: "var(--warm)", rows: ["Wishing this moment were different right now.", "I should feel calmer than this.", "Notice the wanting itself, with curiosity."] },
+    { title: "Resisting", glyph: "✕", color: "var(--hyper)", rows: ["Irritation, boredom or fear about what is here.", "I hate this, it's pointless.", "Name it as resisting, and soften a little toward it."] },
+    { title: "Sleepiness", glyph: "▼", color: "var(--hypo)", rows: ["Heavy, dull, drifting.", "I'll just rest my eyes.", "Check if you are tired or avoiding something. Sit up, open your eyes."] },
+    { title: "Restlessness", glyph: "≈", color: "var(--fawn)", rows: ["A storm of thoughts and urges to move.", "I need to do something else now.", "Feel it in the body. Let your breath anchor you."] },
+    { title: "Doubt", glyph: "?", color: "var(--brass-2)", rows: ["Uncertainty and fear about practising at all.", "This isn't for me, I can't do it.", "Notice it as a thought, and keep going gently."] },
+  ]}
+/>

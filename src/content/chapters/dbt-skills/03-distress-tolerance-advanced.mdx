@@ -1,0 +1,123 @@
+---
+title: Building a deeper toolkit
+book: dbt-skills
+order: 3
+minutes: 18
+summary: A safe place in your mind, a cue word that relaxes your body, values to steer by, kinder coping thoughts, a check on whether your feeling matches the threat, and a plan for emergencies.
+bigIdea: A strong feeling is a message, not proof, so check how big the threat really is before you act on it.
+concepts:
+  - id: safe-place-visualization
+    label: Safe-place visualisation
+    related: [five-senses-soothing, cptsd-toolkit/safe-space]
+  - id: cue-controlled-relaxation
+    label: Cue-controlled relaxation
+    related: [progressive-muscle-relaxation]
+  - id: values
+    label: Living by your values
+    related: [radical-acceptance]
+  - id: coping-thoughts
+    label: Self-encouraging coping thoughts
+    related: [radical-acceptance, cptsd-toolkit/reframing]
+  - id: feeling-threat-balance
+    label: Feeling-threat balance (FTB-Cope)
+    related: [rest-strategy, emotion-regulation, wise-mind, cptsd-toolkit/triggers]
+  - id: emergency-coping-plan
+    label: Emergency coping plan
+    related: [distress-tolerance, cptsd-toolkit/crisis-plan]
+practices:
+  - id: dbt-safe-place
+    label: Safe-place visualisation
+  - id: dbt-ftb-cope
+    label: FTB-Cope, step by step
+  - id: dbt-emergency-plan
+    label: My emergency coping plan
+takeaways:
+  - Your body responds to what you imagine, so a vividly pictured safe place can calm it for real.
+  - A cue word practised with relaxation can, over weeks, relax your whole body in a few breaths.
+  - Remembering what you value helps you tolerate hard things that matter to you.
+  - Emotions are messages, not facts. When the feeling is far bigger than the threat, cope first and act later.
+  - An emergency plan, ordered from your best skill down, means you don't have to think in the worst moments.
+---
+import { Reveal, FlipCards, Journal, Idea } from '../../../components/blocks';
+
+## A safe place you can carry
+
+Your brain and body often can't tell the difference between something happening and something vividly imagined. That's a problem when you replay painful things, and a gift when you picture somewhere calm. Find a quiet spot, give yourself around twenty minutes, and go one step at a time.
+
+<Reveal
+  client:visible
+  id="dbt-safe-place"
+  kind="practice"
+  title="Safe-place visualisation"
+  hint="Choose your place before you start: real or invented, a beach, a room, a cloud, even just a calming colour."
+  steps={[
+    { title: "Settle", body: "Sit comfortably, feet on the floor, hands resting. Close your eyes if that feels okay.", cue: "Nothing to do but arrive." },
+    { title: "Three slow breaths", body: "Breathe in slowly through your nose so your belly rises, hold for a count of five, then let it out slowly through your mouth. Do this three times, then breathe slowly without holding.", cue: "Belly up, belly down." },
+    { title: "Step inside", body: "Picture yourself entering your safe place. Take your time arriving." },
+    { title: "Look", body: "What do you see? Notice colours, light, shapes, things near and far." },
+    { title: "Listen, smell, feel", body: "What can you hear? Is there a smell in the air? What's the temperature, and what's under your feet or hands?", cue: "Use every sense you can." },
+    { title: "Rest here", body: "Find somewhere to sit or lie in your place. Let your body feel how safe it is. Stay as long as you like." },
+    { title: "Come back slowly", body: "Take a few slow breaths, notice the room around you, and open your eyes when you're ready. You can return any time." },
+  ]}
+/>
+
+<Idea title="Two more quiet skills">
+  Cue-controlled relaxation pairs a word you choose, like "peace", with releasing tension body part by body part. After a few weeks of practice, the word alone and a few breaths can relax your whole body. Taking a time-out matters too: you can't keep pouring for others from an empty jug.
+</Idea>
+
+## Steer by what matters
+
+When you're stuck in the same painful situation again and again, it's easy to forget why you're there at all. Rating how much each part of life matters to you, and how much effort you actually give it, shows where to put more of yourself and where to give less. Faith in something bigger, whether that's a god, the universe or the goodness of people you love, can also bring strength in hard times.
+
+## Talk to yourself like a coach
+
+Coping thoughts remind you that you've survived hard things before and can get through this one. They help most if you catch your distress early.
+
+<FlipCards
+  client:visible
+  title="From alarm to coping thought"
+  frontLabel="The alarm says"
+  backLabel="A coping thought"
+  cards={[
+    { front: "This will never end.", back: "Feelings rise and fall. This one will pass too, even if it doesn't feel like it yet.", tag: "Forever" },
+    { front: "I can't handle this.", back: "I've come through painful things before. I can do hard things while feeling scared.", tag: "Helpless" },
+    { front: "I have to make this feeling stop right now.", back: "This is uncomfortable, and I can let it be here for a few minutes while I breathe.", tag: "Urgent" },
+    { front: "Everything is falling apart.", back: "One thing at a time. What is the next small step?", tag: "Overwhelm" },
+  ]}
+/>
+
+## Is the feeling bigger than the threat?
+
+Strong emotions bring strong urges, and we tend to believe that a strong feeling proves something: big anger means something terrible was done, big fear means real danger. This is emotional reasoning. FTB-Cope checks the feeling against the facts.
+
+<Reveal
+  client:visible
+  id="dbt-ftb-cope"
+  kind="practice"
+  title="FTB-Cope, step by step"
+  hint="Use it whenever a feeling is intense and you have a strong urge to do something."
+  steps={[
+    { title: "Rate the feeling", body: "How intense is it, from 0 to 10, where 10 is the strongest you've ever felt this emotion?" },
+    { title: "Rate the threat", body: "Anger: how much real damage has been done to you or your self-worth? Fear: how harmful could this be, and how likely is that? Guilt or shame: how much harm did you cause, and how far did you stray from your values? Sadness: how serious or lasting is the loss? Take the highest number, 0 to 10." },
+    { title: "Compare", body: "Put the two numbers side by side. Close together means your feeling fits the facts. A big gap, feeling high and threat low, means emotional reasoning is driving." },
+    { title: "Act or cope", body: "If they're balanced, it may be time to act, guided by your values, wise mind or problem solving. If the feeling is much bigger, don't act on the urge. Cope first with REST, distraction, soothing, relaxation, coping thoughts or radical acceptance.", cue: "Big gap: cope. Close match: act wisely." },
+  ]}
+/>
+
+## Your emergency coping plan
+
+Distressing situations often repeat. Plan now, while you're calm, so that in the moment you can just follow the list.
+
+<Journal
+  client:visible
+  id="dbt-emergency-plan"
+  title="My emergency coping plan"
+  hint="List skills in order, most effective first. If the first doesn't help, move to the next."
+  prompts={[
+    "Situations that tend to overwhelm me are…",
+    "When I'm with other people, my four best skills, in order, are…",
+    "When I'm alone, my four best skills, in order, are…",
+    "If none of these work, the people or services I'll contact are…",
+  ]}
+  rows={3}
+/>

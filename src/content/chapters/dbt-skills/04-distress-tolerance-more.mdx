@@ -1,0 +1,119 @@
+---
+title: Calm through the body
+book: dbt-skills
+order: 4
+minutes: 14
+summary: When you're too upset to think, use skills that work through your body instead, like cold on your face, slow breathing, short bursts of exercise, eye movements and tensing then releasing your muscles.
+bigIdea: Some skills don't need you to think clearly. They switch on your body's relaxation response directly.
+concepts:
+  - id: relaxation-response
+    label: The relaxation response
+    related: [cptsd-toolkit/survival-responses, cptsd-toolkit/somatic-regulation, cptsd-toolkit/hyperarousal]
+  - id: diving-response
+    label: Cold and the diving response
+    related: [relaxation-response]
+  - id: slow-breathing
+    label: Slow breathing, six a minute
+    related: [relaxation-response, wise-mind]
+  - id: progressive-muscle-relaxation
+    label: Progressive muscle relaxation
+    related: [cue-controlled-relaxation]
+practices:
+  - id: dbt-slow-breathing
+    label: Slow breathing
+  - id: dbt-pmr
+    label: Progressive muscle relaxation
+  - id: dbt-body-skills
+    label: Which body skills work for me?
+takeaways:
+  - Your nervous system has a survival mode and a relaxation mode. Physical skills can flip the switch even when your mind can't.
+  - A cold compress on the face while briefly holding your breath triggers a reflex that slows the heart.
+  - Breathing around six times a minute, with a longer out-breath, is relaxing for many people.
+  - Short bursts of hard exercise and side-to-side eye movements can also take the edge off distress.
+  - Practise these when calm, keep the ones that work, and add them to your emergency plan. Check with a doctor first if you have heart, blood pressure or breathing conditions, or are pregnant.
+---
+import { StateMap, Breathing, Reveal, Checklist, Idea } from '../../../components/blocks';
+
+## Two switches in your nervous system
+
+Your nervous system has a survival mode, fight, flight or freeze, with a racing heart and tense muscles. It also has a relaxation response that does the opposite. The skills in this chapter work through your body's built-in reflexes, so you don't need to think clearly for them to help. You just need to do them.
+
+<StateMap
+  client:visible
+  title="Turning the body's volume down"
+  hint="Set off the alarm, then try the body skills and watch how each one pulls arousal back down."
+  baseline={45}
+  settle={7}
+  zones={[
+    { label: "Shut down", color: "var(--hypo)", from: 0, to: 22, desc: "Flat, heavy, far away." },
+    { label: "Calm enough", color: "var(--calm)", from: 22, to: 62, desc: "Heart steady, muscles loose. You can think about what to do next." },
+    { label: "Survival mode", color: "var(--hyper)", from: 62, to: 100, desc: "Heart racing, muscles tight, urge to act now." },
+  ]}
+  events={[
+    { label: "A furious phone call", delta: 40 },
+    { label: "Something sets off a bad memory", delta: 28 },
+    { label: "Cold compress on the face", delta: -24 },
+    { label: "Slow breathing, long out-breath", delta: -14 },
+    { label: "Minute of hard exercise, then rest", delta: -16 },
+    { label: "30 seconds of side-to-side eye movements", delta: -9 },
+  ]}
+/>
+
+<Idea title="Check first" tone="care">
+  Cold and intense exercise can change your heart rate and blood pressure quickly. If you have heart, blood pressure or breathing problems, take related medication, or are pregnant, check with a medical professional before trying them. Never put a frozen ice pack straight on your skin, and stop if anything hurts.
+</Idea>
+
+## Cold, movement and the eyes
+
+**Cold.** A very cold, wet cloth on your forehead or cheeks while you hold your breath for a few comfortable seconds mimics diving into cold water, and the body answers by slowing the heart. Holding something icy or running your hands under cold water for a few minutes can also bring relief.
+
+**Hard exercise in short bursts.** About a minute of intense effort followed by a minute of easy recovery, repeated, gives many of the benefits of longer workouts, and many people find it more enjoyable.
+
+**Eye movements.** Keeping your head still and moving your eyes from side to side, about one back-and-forth per second, for around thirty seconds, relaxes many people. Practise it calm first.
+
+## Slow your breathing
+
+Each in-breath nudges your heart rate up a little and each out-breath brings it down. Breathing about six times a minute, with an out-breath longer than the in-breath, is where many people feel most relaxed. Practise for three to five minutes a day so it's ready when you need it.
+
+<Breathing client:visible id="dbt-slow-breathing" title="Slow breathing" pattern="calm" rounds={6} />
+
+## Tense, then let go
+
+Stress shows up as muscle tension, and a muscle can't be tense and relaxed at the same time. Tightening a muscle group on purpose, then releasing it, teaches your body the difference. Pairing each release with your cue word builds the habit from the last chapter.
+
+<Reveal
+  client:visible
+  id="dbt-pmr"
+  kind="practice"
+  title="Progressive muscle relaxation"
+  hint="Tense each area firmly but not painfully for about five seconds, then release and notice the difference for ten to fifteen seconds."
+  steps={[
+    { title: "Hands and arms", body: "Make fists and tighten your forearms and upper arms. Hold. Now let go completely and feel the warmth flow in.", cue: "Tense… and release." },
+    { title: "Shoulders and neck", body: "Lift your shoulders towards your ears. Hold. Drop them and let your neck soften." },
+    { title: "Face", body: "Scrunch your forehead, eyes and jaw. Hold. Let your face go slack, jaw slightly open." },
+    { title: "Chest and stomach", body: "Take a breath and tighten your chest and belly. Hold. Breathe out and let everything sink." },
+    { title: "Back and hips", body: "Gently arch your back and squeeze your buttocks. Hold. Release and settle into the chair." },
+    { title: "Legs and feet", body: "Press your heels down and point your toes. Hold. Release and let your legs feel heavy." },
+    { title: "Whole body", body: "Breathe slowly and scan from head to toe. Say your cue word as you let any last tension go.", cue: "Peace." },
+  ]}
+/>
+
+## Find your keepers
+
+Not every skill works for everyone, and some don't suit every place. You can't use a cold compress while driving, for example. Try each one when calm, then keep the ones that help.
+
+<Checklist
+  client:visible
+  id="dbt-body-skills"
+  title="Which body skills work for me?"
+  hint="Tick the ones you've tried and found helpful. Add your keepers to your emergency coping plan."
+  items={[
+    "Cold compress on my face (the diving response)",
+    "Holding something cold, or cold water on my hands",
+    "A few minutes of hard exercise in short bursts",
+    "Side-to-side eye movements for thirty seconds",
+    "Slow breathing, around six breaths a minute",
+    "Progressive muscle relaxation",
+  ]}
+  reflect="Think of a past moment that overwhelmed you. Which of these could you have used, and how might it have gone differently?"
+/>

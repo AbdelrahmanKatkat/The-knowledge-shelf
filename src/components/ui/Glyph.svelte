@@ -8,6 +8,10 @@
     <rect x="4" y="4" width="192" height="20" rx="3" class="f1" /><rect x="4" y="24" width="192" height="22" rx="0" class="f2" /><rect x="4" y="46" width="192" height="20" rx="3" class="f3" />
     <path d="M6 36 C30 34 40 12 60 14 S90 40 110 36 S140 8 160 12 S185 58 196 56" class="ln" />
     <circle cx="196" cy="56" r="4" class="dot" />
+  {:else if kind === 'Venn'}
+    <circle cx="82" cy="35" r="28" class="ring" /><circle cx="118" cy="35" r="28" class="ring" /><ellipse cx="100" cy="35" rx="10" ry="22" class="on-r" />
+  {:else if kind === 'WeekTracker'}
+    {#each [0, 1, 2] as r}{#each [0, 1, 2, 3, 4, 5, 6] as d}<rect x={30 + d * 21} y={10 + r * 18} width="17" height="14" rx="3" class={(r * 3 + d) % 4 === 0 ? 'on-r' : 'node'} />{/each}{/each}
   {:else if kind === 'Spectrum'}
     <rect x="4" y="22" width="192" height="26" class="f2" /><path d="M4 22H196M4 48H196" class="dash" />
     <path d="M6 35 C26 10 40 10 56 34 S86 62 104 36 S136 14 152 34 S180 50 196 30" class="ln" />

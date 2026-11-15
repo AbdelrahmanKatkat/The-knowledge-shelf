@@ -1,0 +1,120 @@
+---
+title: Kindness, space and stillness
+book: dbt-skills
+order: 7
+minutes: 12
+summary: Deepen mindfulness by paying attention kindly, widening kindness out from yourself to others, and resting in the space and stillness behind your thoughts.
+bigIdea: You are the ocean, not the waves; thoughts and feelings rise and fall in a space that stays.
+concepts:
+  - id: loving-kindness
+    label: Loving-kindness
+    related: [nonjudgment, cptsd-toolkit/self-compassion, cptsd-toolkit/inner-critic]
+  - id: heart-qualities
+    label: Kind attention
+    related: [loving-kindness, nonjudgment, mindfulness]
+  - id: ocean-and-waves
+    label: The ocean and the waves
+    related: [mindfulness, thought-defusion]
+  - id: space-and-stillness
+    label: Space and stillness
+    related: [ocean-and-waves, wise-mind]
+practices:
+  - id: dbt-loving-kindness
+    label: Loving-kindness practice
+  - id: dbt-space-practice
+    label: Noticing space
+  - id: dbt-stillness-practice
+    label: Turning toward stillness
+takeaways:
+  - Mindfulness is not only about what you pay attention to, but how. Kind attention makes it easier to stop judging.
+  - Loving-kindness starts with a simple wish for yourself and slowly widens to others, even difficult people, without excusing harm.
+  - Strong feelings can surface during kindness practice. That is not a mistake; notice each one gently.
+  - Thoughts and feelings are like waves. Your wider awareness is like the ocean that holds them.
+  - Space between sounds, breaths and thoughts is always there. Resting attention in it can bring calm.
+---
+import { Wheel, Layers, Reveal, Idea } from '../../../components/blocks';
+
+## How you pay attention matters
+
+DBT asks you to observe without judging. That is hard when judging is a lifelong habit. Meditation traditions answer this by putting warmth into attention itself, so that noticing becomes a kind of care.
+
+<Wheel
+  client:visible
+  title="Attitudes that make attention kinder"
+  center="Kind attention"
+  segments={[
+    { label: "Patience", color: "var(--green)", items: ["Let things unfold at their own pace.", "Progress in practice is uneven, and that is normal."] },
+    { label: "Fresh eyes", color: "var(--hypo)", items: ["Meet this moment as if for the first time.", "Drop the assumption that you already know how it goes."] },
+    { label: "Acceptance", color: "var(--warm)", items: ["See what is here as it is.", "Acceptance is not approval; it is the starting point for change."] },
+    { label: "Letting go", color: "var(--fawn)", items: ["Loosen your grip on how it should be.", "Allow thoughts and feelings to leave as easily as they came."] },
+    { label: "Warmth", color: "var(--brass-2)", items: ["Gratitude, gentleness, generosity, empathy.", "Kindness toward yourself and toward others."] },
+  ]}
+/>
+
+## Widening circles of kindness
+
+Loving-kindness practice repeats a short, simple wish, like "may I be safe" or "may I live with ease". You start with yourself and, when you are ready, widen the circle.
+
+<Layers
+  client:visible
+  title="Who the wish can reach"
+  hint="Start in the centre. Move outward only when it feels okay."
+  centerLabel="You"
+  layers={[
+    { label: "Yourself", desc: "A wish for your whole self, or for a part that hurts. Say it gently, the way a caring parent talks to a frightened child." },
+    { label: "Someone you love", desc: "A friend or someone who is struggling. Notice how easily the warmth flows here." },
+    { label: "Groups of people", desc: "All your friends, your family, people in your town, everyone who is in pain today." },
+    { label: "Someone difficult", desc: "Wishing a difficult person well does not mean letting them hurt you. It recognises they also want to be happy, and can loosen resentment you carry." },
+  ]}
+/>
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="dbt-loving-kindness"
+  title="Loving-kindness practice"
+  hint="A few minutes is plenty to start. Try it before other practices too."
+  steps={[
+    { title: "Settle", body: "Sit comfortably and notice a few breaths. Soften only as much as feels safe." },
+    { title: "Choose your words", body: "Pick one wish anyone would want: to be safe, to be well, to be at ease, to be happy. Make it your own words if you like." },
+    { title: "Offer it to yourself", body: "Repeat it silently, slowly, as if singing a lullaby. Put your heart into each repetition.", cue: "May I be safe. May I be at ease." },
+    { title: "Widen, if you want", body: "Offer the same wish to someone you love, then to a group, and only later to someone difficult." },
+    { title: "Whatever comes up", body: "Sadness, grief or anger can appear. That is part of it. Honour each feeling and return to your words." },
+  ]}
+/>
+
+<Idea title="If kindness feels hard" tone="care">
+  For many people, being kind to themselves is the hardest circle of all. It is okay to start with someone else and come back to yourself later.
+</Idea>
+
+## The ocean and the waves
+
+Thoughts, judgments, fear and anger are like waves: dramatic, always rising and falling. Your wider awareness is like the ocean they belong to, deep and still underneath. When you notice the space that holds your thoughts, it gets easier not to be swept away by any single one.
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="dbt-space-practice"
+  title="Noticing space"
+  hint="Approach it with curiosity. Nothing special has to happen."
+  steps={[
+    { title: "Breath", body: "Rest your attention on the feeling of breathing for a few breaths." },
+    { title: "Sounds", body: "Widen to all the sounds around you. Let them arrive without naming or judging them." },
+    { title: "Between breaths", body: "Notice the small pause after each in-breath and after each out-breath. Let your attention rest in those gaps." },
+    { title: "Between sounds", body: "Notice how each sound sits in a larger space, near or far, loud or soft. Rest in the space that holds them all." },
+    { title: "Open your eyes", body: "Look around. Notice the space between objects, and the larger space that holds the whole room. Thoughts and feelings sit in a space like this too." },
+  ]}
+/>
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="dbt-stillness-practice"
+  title="Turning toward stillness"
+  steps={[
+    { title: "Anchor", body: "Steady your attention on the breath. When it moves to thoughts or sounds, you do not need to fight or follow. Return with patience." },
+    { title: "Notice stillness", body: "Moments of stillness may appear, brief at first, as calm in the body. Let them come and rest in them." },
+    { title: "Notice silence", body: "Listen for silence between sounds and between thoughts. Let your attention rest there." },
+    { title: "Sounds from silence", body: "Notice how each sound rises out of silence and returns to it. Wait in the silence for the next one." },
+  ]}
+/>

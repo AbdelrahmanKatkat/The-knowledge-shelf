@@ -25,14 +25,14 @@ export async function getChapters(book?: string) {
 /** Count the interactive blocks used in a chapter body (client islands = visuals + practices). */
 export function countBlocks(c: Chapter) {
   const body = c.body ?? '';
-  const visuals = (body.match(/<(StateMap|Spectrum|Cycle|Compare|Layers|FlipCards|Reveal|Wheel|Journey)\b/g) ?? []).length;
-  const practices = (body.match(/<(Breathing|Grounding|Checklist|Journal|Menu|CrisisPlan|TriggerLog|StateCheckin|SelfTree|ThoughtCatcher)\b/g) ?? []).length;
+  const visuals = (body.match(/<(StateMap|Spectrum|Cycle|Compare|Layers|FlipCards|Reveal|Wheel|Venn|Journey)\b/g) ?? []).length;
+  const practices = (body.match(/<(Breathing|Grounding|Checklist|Journal|Menu|CrisisPlan|TriggerLog|StateCheckin|SelfTree|ThoughtCatcher|WeekTracker)\b/g) ?? []).length;
   return { visuals, practices };
 }
 
 /** The chapter's main visual, used for small thumbnails (Inside This Book, Continue). */
 export function chapterGlyph(c: Chapter): string {
-  const m = (c.body ?? '').match(/<(StateMap|Spectrum|Cycle|Compare|Layers|FlipCards|Reveal|Wheel|Breathing|Grounding|CrisisPlan|SelfTree|TriggerLog)(?![A-Za-z])/);
+  const m = (c.body ?? '').match(/<(Venn|WeekTracker|StateMap|Spectrum|Cycle|Compare|Layers|FlipCards|Reveal|Wheel|Breathing|Grounding|CrisisPlan|SelfTree|TriggerLog)(?![A-Za-z])/);
   return m ? m[1] : 'Reveal';
 }
 
@@ -120,6 +120,7 @@ export async function buildTree() {
       chapters: chs.map((c) => ({
         id: c.id, order: c.data.order, title: c.data.title, summary: c.data.summary, bigIdea: c.data.bigIdea,
         href: chapterUrl(c), glyph: chapterGlyph(c),
+        inbound: [...new Set(inbound.get(c.id) ?? [])],
         practices: c.data.practices.map((p) => ({ ...p, href: `${chapterUrl(c)}#${p.id}` })),
         ideas: c.data.concepts.map((k) => ({
           id: k.id, label: k.label,
@@ -130,6 +131,12 @@ export async function buildTree() {
       })),
     };
   };
+  // chapters in other books that link INTO each chapter (so bridges show from both sides)
+  const inbound = new Map<string, string[]>();
+  for (const c of chapters) for (const k of c.data.concepts) for (const r of k.related) {
+    const target = where.get(r.includes('/') ? r : `${c.data.book.id}/${r}`);
+    if (target && target.split('/')[0] !== c.data.book.id) inbound.set(target, [...(inbound.get(target) ?? []), c.id]);
+  }
   const fields = CATEGORIES.map((cat) => ({
     id: cat.id, label: cat.label, icon: cat.icon,
     books: books.filter((b) => b.data.category === cat.id).map(bookNode),

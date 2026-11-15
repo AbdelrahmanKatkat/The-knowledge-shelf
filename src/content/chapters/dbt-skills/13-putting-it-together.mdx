@@ -1,0 +1,112 @@
+---
+title: Putting it all together
+book: dbt-skills
+order: 13
+minutes: 12
+summary: Keep your skills alive with about fifteen minutes of daily practice and a weekly diary card that shows what you felt and which skills you used.
+bigIdea: Skills you use every day become real choices; skills you don't use fade into ideas.
+concepts:
+  - id: four-families
+    label: The four skill families
+    related: [four-skill-families, wise-mind, radical-acceptance, opposite-action, assertiveness-script]
+  - id: daily-practices
+    label: Daily practices
+    related: [four-families, cognitive-rehearsal]
+  - id: diary-card
+    label: DBT diary card
+    related: [daily-practices, behavior-analysis, cptsd-toolkit/triggers]
+practices:
+  - id: dbt-my-daily-practices
+    label: My daily practices
+  - id: dbt-diary-card
+    label: My DBT diary card
+takeaways:
+  - Mindfulness sits at the centre; distress tolerance, emotion regulation and interpersonal effectiveness all lean on it.
+  - About fifteen minutes a day, at the same time, keeps the skills within reach - mindfulness, deep relaxation, self-observation, affirmation and one committed action.
+  - A weekly diary card shows your patterns and which skills you actually used.
+  - Commitment isn't made once. It is made again each day, one day at a time.
+---
+import { Layers, Wheel, Journal, WeekTracker, Idea } from '../../../components/blocks';
+
+## How the skills fit together
+
+Everything in this book belongs to four families. Mindfulness is at the core: the others all depend on noticing what is happening, in you and around you.
+
+<Layers
+  client:visible
+  title="Four families of skills"
+  hint="Start at the centre and move outward."
+  centerLabel="Mindfulness"
+  layers={[
+    { label: "Mindfulness", color: "var(--green)", desc: "Noticing the present moment without judgment, finding wise mind, letting thoughts pass. The foundation for everything else (chapters 5 to 7)." },
+    { label: "Distress tolerance", color: "var(--hypo)", desc: "Getting through a crisis without making it worse: radical acceptance, distraction, self-soothing, relaxation and coping thoughts (chapters 2 to 4)." },
+    { label: "Emotion regulation", color: "var(--warm)", desc: "Understanding emotions, lowering your vulnerability, watching feelings without judging them and acting opposite to harmful urges (chapters 8 and 9)." },
+    { label: "Interpersonal effectiveness", color: "var(--fawn)", desc: "Asking for what you need, saying no, and handling conflict while keeping relationships and self-respect (chapters 10 and 11)." },
+  ]}
+/>
+
+## Fifteen minutes a day
+
+Skills grow stronger with use and fade without it. The answer isn't huge willpower; it's a small daily habit, done at the same time each day, like an appointment with yourself.
+
+<Wheel
+  client:visible
+  title="Your daily practice menu"
+  hint="Pick one item from each part. Together they take about fifteen minutes."
+  center="daily"
+  segments={[
+    { label: "Mindfulness", color: "var(--green)", items: ["Mindful breathing (3 to 5 min)", "Wise-mind meditation"] },
+    { label: "Relaxation", color: "var(--hypo)", items: ["Cue-controlled relaxation (3 min)", "Band-of-light relaxation", "Safe-place visualisation"] },
+    { label: "Observing", color: "var(--warm)", items: ["Defusing from thoughts (3 min)", "Watching an emotion without judgment"] },
+    { label: "Affirmation", color: "var(--fawn)", items: ["Choose a kind, true statement about yourself", "Repeat it five times with slow breaths"] },
+    { label: "Action", color: "var(--brass-2)", items: ["Plan one committed action for today or tomorrow", "Or one way to connect with what gives you meaning"] },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="dbt-my-daily-practices"
+  title="My daily practices"
+  hint="Choose tomorrow's five now. Writing them down is part of the commitment."
+  rows={1}
+  prompts={[
+    "Mindfulness:",
+    "Deep relaxation:",
+    "Self-observation:",
+    "Affirmation:",
+    "Committed action:",
+    "The time each day I'll do them:",
+  ]}
+/>
+
+## Your diary card
+
+A diary card is a simple weekly grid. Each day, rate your strongest feelings and urges, and tick the skills you used. Over a few weeks, patterns appear: which days are hardest, and which skills actually help.
+
+<WeekTracker
+  client:visible
+  id="dbt-diary-card"
+  title="My DBT diary card"
+  hint="Rate feelings and urges 0 to 5 (tap to go up, it wraps back to empty). Tick each skill you used."
+  rows={[
+    { label: "Sadness", group: "Emotions" },
+    { label: "Anger", group: "Emotions" },
+    { label: "Fear or anxiety", group: "Emotions" },
+    { label: "Shame or guilt", group: "Emotions" },
+    { label: "Joy or calm", group: "Emotions" },
+    { label: "Urge to lash out", group: "Urges" },
+    { label: "Urge to shut down or avoid", group: "Urges" },
+    { label: "Urge to do something harmful", group: "Urges" },
+    { label: "Mindfulness or wise mind", kind: "check", group: "Skills I used" },
+    { label: "Radical acceptance", kind: "check", group: "Skills I used" },
+    { label: "Distraction or self-soothing", kind: "check", group: "Skills I used" },
+    { label: "Opposite action", kind: "check", group: "Skills I used" },
+    { label: "Asking or saying no assertively", kind: "check", group: "Skills I used" },
+    { label: "Daily practice done", kind: "check", group: "Skills I used" },
+  ]}
+  note="What helped most this week, and what will I try next week?"
+/>
+
+<Idea title="One day at a time" tone="care">
+  You won't do this perfectly, and you don't need to. Do today's practice today. Tomorrow, make the choice again.
+</Idea>

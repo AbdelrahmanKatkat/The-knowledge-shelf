@@ -1,0 +1,97 @@
+---
+title: Rehearsing skills while you feel it
+book: dbt-skills
+order: 12
+minutes: 12
+summary: Skills learned while calm can vanish when you are upset, so practise them while a feeling is switched on, in a safe and controlled way.
+bigIdea: The skill you rehearse while upset is the skill you will reach for when it counts.
+concepts:
+  - id: state-dependent-learning
+    label: State-dependent learning
+    related: [cptsd-toolkit/window-of-tolerance]
+  - id: cognitive-rehearsal
+    label: Exposure-based cognitive rehearsal
+    related: [state-dependent-learning, emotion-exposure, radical-acceptance, wise-mind]
+  - id: planning-ahead
+    label: Rehearsing for what's coming
+    related: [cognitive-rehearsal, cptsd-toolkit/crisis-plan]
+practices:
+  - id: dbt-rehearsal
+    label: Rehearse a coping skill
+  - id: dbt-plan-ahead
+    label: Rehearse for a coming event
+takeaways:
+  - We remember things best in the state we learned them in. Skills practised only while calm can be hard to find while upset.
+  - Rehearsal means switching on a moderate feeling (around 4 to 6 out of 10), stopping the scene, then coping until it drops two or three points.
+  - Repeat with different scenes. The more you practise, the easier the skill is to reach.
+  - You can rehearse for future events too, and keep only the skills that actually work for you.
+---
+import { StateMap, Reveal, Journal, Idea } from '../../../components/blocks';
+
+## Why calm practice isn't enough
+
+Have you ever known exactly what to do, then forgotten all of it the moment you got upset? That's state-dependent learning: we recall things best in the same state we learned them. So skills practised only when calm can hide when you need them most.
+
+The fix is to practise while the feeling is switched on, a little, on purpose.
+
+## The shape of a rehearsal
+
+Try it below. Bring the scene up until you reach the practice zone, then switch to a coping skill and watch the line come down. Then do it again.
+
+<StateMap
+  client:visible
+  title="One round of rehearsal"
+  hint="Picture the scene to raise the feeling into the practice zone, stop the scene, then cope until it drops."
+  baseline={20}
+  settle={12}
+  zones={[
+    { label: "Calm", color: "var(--calm)", from: 0, to: 40, desc: "Easy to use skills here, but this is not where you will need them most." },
+    { label: "Practice zone (4 to 6)", color: "var(--warm)", from: 40, to: 62, desc: "Strong enough to feel real, safe enough to practise. Switch off the scene and start coping." },
+    { label: "Too much for practice", color: "var(--hyper)", from: 62, to: 100, desc: "Too high to learn from. Stop the scene and use your coping skill straight away." },
+  ]}
+  events={[
+    { label: "Picture the upsetting scene", delta: 22 },
+    { label: "Add more detail: voices, faces", delta: 14 },
+    { label: "Mindful breathing", delta: -10 },
+    { label: "Coping thought or acceptance", delta: -9 },
+  ]}
+/>
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="dbt-rehearsal"
+  title="Rehearse a coping skill"
+  hint="Choose a moderately upsetting memory, not your most painful one. Allow 15 to 20 minutes."
+  steps={[
+    { title: "Choose one skill", body: "Pick a skill you want to strengthen: mindful breathing, radical acceptance, self-soothing, opposite action, a coping thought, wise mind. Make sure you know its steps." },
+    { title: "Choose a scene", body: "Pick a recent upsetting moment where that skill would have helped. It should be easy to picture and stir a medium-sized feeling." },
+    { title: "Step into the scene", body: "Picture where you were, who was there, what was said. Notice sounds and body sensations until the feeling rises." },
+    { title: "Rate it and stop", body: "Rate the feeling from 0 to 10. As soon as it reaches about 4 to 6, switch the scene off.", cue: "You are in charge of the volume." },
+    { title: "Cope", body: "Now put all your attention on the skill, not the scene. Keep going until the feeling drops two or three points." },
+    { title: "Go round again", body: "Return to the scene and repeat the rating and coping. Twice may be enough; often more rounds help. Vary the scenes over the following days." },
+  ]}
+/>
+
+<Idea title="Notice what works" tone="care">
+  Some skills will help a lot, some a little, some not at all for you. That is useful information, not failure. Keep the ones that work.
+</Idea>
+
+## Rehearse for what's coming
+
+You can use the same method before a hard event: a visit, a meeting, a difficult conversation. Imagine it in detail, let the feeling rise to the practice zone, then switch to your chosen skills.
+
+<Journal
+  client:visible
+  id="dbt-plan-ahead"
+  title="Rehearse for a coming event"
+  hint="Fill this in, then rehearse once or twice a day until the event."
+  rows={2}
+  prompts={[
+    "The event I'm dreading, and when it is:",
+    "What I imagine will happen (who, what is said, what I'll feel):",
+    "The one or two skills I'll rehearse:",
+    "The words or cues I'll use (a coping thought, an acceptance statement, a calming word):",
+    "After rehearsing: how high did it go, and how far did it come down?",
+  ]}
+/>

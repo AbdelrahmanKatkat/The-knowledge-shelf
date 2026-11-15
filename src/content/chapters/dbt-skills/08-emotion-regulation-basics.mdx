@@ -1,0 +1,138 @@
+---
+title: How emotions work
+book: dbt-skills
+order: 8
+minutes: 16
+summary: Follow an emotion from the moment something happens to how it affects you later, catch the secondary feelings that pile on, and lower your vulnerability by caring for your body.
+bigIdea: Emotions are messages, not commands; once you can read the message, you get a say in the reply.
+concepts:
+  - id: emotion-sequence
+    label: The emotion sequence
+    related: [primary-secondary-emotions, mindfulness, cptsd-toolkit/triggers, cptsd-toolkit/survival-responses]
+  - id: primary-secondary-emotions
+    label: Primary and secondary emotions
+    related: [emotion-sequence, nonjudgment, cptsd-toolkit/emotional-flashback]
+  - id: emotion-urges
+    label: Action urges
+    related: [emotion-sequence, wise-mind]
+  - id: physical-vulnerability
+    label: Body care lowers vulnerability
+    related: [emotion-sequence, cptsd-toolkit/window-of-tolerance, cptsd-toolkit/somatic-regulation]
+  - id: positive-emotions
+    label: Making room for pleasant emotions
+    related: [physical-vulnerability, cptsd-toolkit/self-soothing]
+practices:
+  - id: dbt-emotion-log
+    label: Emotion log
+  - id: dbt-body-care
+    label: My body-care check
+  - id: dbt-pleasant-moments
+    label: One pleasant thing a day
+takeaways:
+  - An emotion moves through steps. Something happens, you interpret it, your body reacts, an urge appears, you act, and it affects you later.
+  - The step between feeling an urge and acting on it is where skills help most.
+  - Feelings about feelings, like shame about being angry, often hurt more than the first feeling. Spot the primary emotion first.
+  - Emotions, thoughts and actions feed each other. A kinder thought or a healthier action can turn a vicious cycle around.
+  - Food, sleep, movement, substances and pain all change how easily you get overwhelmed. Caring for your body is emotion regulation.
+---
+import { Cycle, Compare, TriggerLog, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Emotions are an instant news service
+
+Emotions are quick signals from your body about what is happening. They helped our ancestors survive: fear makes you run from the angry dog before you have time to think. They can also misfire, warning you about danger that is long gone.
+
+The book breaks every emotional moment into the same steps. Watch the loop, then click any step.
+
+<Cycle
+  client:visible
+  title="From event to after-effect"
+  center="An emotion"
+  seconds={3.5}
+  steps={[
+    { label: "Something happens", color: "var(--brass-2)", desc: "An event outside you, or a memory or thought inside you. Describe it plainly, like a camera would." },
+    { label: "You make sense of it", color: "var(--hypo)", desc: "Why do you think it happened? Your interpretation shapes the feeling that follows." },
+    { label: "You feel it", color: "var(--fawn)", desc: "An emotion with a name, and sensations in your body: heat, tightness, heaviness, racing." },
+    { label: "An urge appears", color: "var(--warm)", desc: "What the emotion wants you to do: shout, hide, run, cry. An urge is not yet an action." },
+    { label: "You act", color: "var(--hyper)", desc: "What you actually did and said. This is where you have the most choice." },
+    { label: "It affects you later", color: "var(--green)", desc: "How the emotion and your actions left you afterwards: relieved, ashamed, calmer, worse." },
+  ]}
+  exit={{ at: 3, label: "Pause between urge and action", desc: "Noticing and naming the feeling before you act gives you a moment to choose a different response, using the skills from this book." }}
+/>
+
+## Feelings about feelings
+
+Your first, fast reaction is the primary emotion. What often hurts more is the chain that follows: feelings about having that feeling.
+
+<Compare
+  client:visible
+  title="Primary and secondary emotions"
+  rowLabels={["What it is", "How fast", "Example", "What helps"]}
+  items={[
+    { title: "Primary emotion", glyph: "●", color: "var(--hypo)", tagline: "the first reaction", rows: ["Your direct reaction to what happened.", "Instant, no thinking needed.", "Feeling anxious when asked to give a talk.", "Name it, and cope with it before others pile on."] },
+    { title: "Secondary emotions", glyph: "◎", color: "var(--hyper)", tagline: "feelings about the feeling", rows: ["Reactions to your own first emotion.", "Build up over minutes, hours or days.", "Then feeling low about being anxious, worthless for not coping, guilty for making a fuss.", "Notice the chain, and meet the first feeling without judging it."] },
+  ]}
+/>
+
+<Idea title="Mixed feelings are normal">
+  You can feel two emotions about the same thing, like excitement and anger when someone from your past gets in touch. Each pulls a different way. Naming both helps you decide with wise mind.
+</Idea>
+
+## Catch an emotion
+
+Fill this in after an emotional moment, once things have settled. Over a few entries, you start to see your own patterns.
+
+<TriggerLog
+  client:visible
+  id="dbt-emotion-log"
+  title="Emotion log"
+  fields={[
+    { key: "happened", label: "What happened?", ph: "Just the facts, like a camera" },
+    { key: "why", label: "Why do I think it happened?", ph: "My interpretation" },
+    { key: "felt", label: "What did I feel, emotionally and in my body?", ph: "e.g. ashamed, hot face" },
+    { key: "urge", label: "What did I want to do?", ph: "The urge" },
+    { key: "did", label: "What did I actually do and say?", ph: "" },
+    { key: "later", label: "How did it affect me later?", ph: "" },
+  ]}
+/>
+
+## Your body sets the volume
+
+The same event feels very different when you are exhausted, hungry, hungover or in pain. Caring for your body is one of the most practical ways to lower how often emotions overwhelm you.
+
+<Checklist
+  client:visible
+  id="dbt-body-care"
+  title="My body-care check"
+  hint="Tick what is true for you this week. Choose one unticked item to work on."
+  items={[
+    "I am eating regular, balanced meals, not skipping or bingeing.",
+    "I am not using alcohol or drugs to change how I feel.",
+    "I am moving my body most days, even a short walk.",
+    "I am getting enough sleep, at roughly the same times.",
+    "I am limiting caffeine and screens before bed.",
+    "I am looking after any illness or pain, and following my treatment.",
+  ]}
+  reflect="One small change I will try this week:"
+  result={[
+    { min: 0, text: "Every tick counts. Start with just one." },
+    { min: 3, text: "A solid base. Which one would make the biggest difference next?" },
+    { min: 6, text: "You are giving your body what it needs to ride out hard feelings." },
+  ]}
+/>
+
+## Make room for pleasant feelings
+
+When distressing emotions take up most of the space, pleasant ones get filtered out or never get a chance. The book's advice is simple: do one pleasant thing for yourself every day, and notice how it feels.
+
+<Journal
+  client:visible
+  id="dbt-pleasant-moments"
+  title="One pleasant thing a day"
+  hint="A bath, a walk by water, a film, a favourite meal, an early night."
+  prompts={[
+    "What I did for myself today:",
+    "How I felt during and after:",
+    "What I thought about it:",
+  ]}
+  rows={2}
+/>

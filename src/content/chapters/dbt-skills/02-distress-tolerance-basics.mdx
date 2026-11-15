@@ -1,0 +1,124 @@
+---
+title: Surviving the wave
+book: dbt-skills
+order: 2
+minutes: 15
+summary: Why quick-fix coping turns pain into long suffering, and the first skills that get you through a crisis instead, from REST and radical acceptance to distraction and soothing your senses.
+bigIdea: Pain can't always be avoided, but a lot of suffering can.
+concepts:
+  - id: distress-tolerance
+    label: Distress tolerance
+    related: [overwhelming-emotions, cptsd-toolkit/distress-tolerance, emergency-coping-plan]
+  - id: pain-vs-suffering
+    label: Pain versus suffering
+    related: [radical-acceptance]
+  - id: rest-strategy
+    label: The REST strategy
+    related: [feeling-threat-balance, wise-mind]
+  - id: radical-acceptance
+    label: Radical acceptance
+    related: [acceptance-and-change, wise-mind]
+  - id: distraction
+    label: Distraction (not avoidance)
+    related: [rest-strategy]
+  - id: five-senses-soothing
+    label: Soothing through the five senses
+    related: [cptsd-toolkit/self-soothing, safe-place-visualization]
+practices:
+  - id: dbt-distraction-plan
+    label: My distraction plan
+  - id: dbt-radical-acceptance
+    label: Practising radical acceptance
+takeaways:
+  - Self-destructive coping can bring brief relief, but its costs turn short pain into long suffering.
+  - REST (Relax, Evaluate, Set an intention, Take action) opens a gap between the urge and what you do next.
+  - Radical acceptance means seeing what has happened as it really is. It is not approving of it.
+  - Distraction buys time for the wave to settle. Unlike avoidance, you still plan to deal with the problem later.
+  - Self-soothing through your five senses refuels you, and teaches you to treat yourself kindly.
+---
+import { Cycle, Wheel, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## The loop that keeps pain going
+
+When emotions are overwhelming, it's hard to think clearly, so people reach for whatever stops the pain fastest: numbing, lashing out, hiding away, hurting themselves. It makes sense. The problem is what happens next.
+
+<Cycle
+  client:visible
+  title="How quick-fix coping keeps pain going"
+  center="pain → suffering"
+  steps={[
+    { label: "Pain arrives", desc: "An argument, a rejection, a memory. The feeling hits fast and hard.", color: "var(--hyper)" },
+    { label: "Urge to escape", desc: "Everything in you wants the feeling gone, right now.", color: "var(--warm)" },
+    { label: "Quick fix", desc: "Replaying it, isolating, drinking, snapping at someone, hurting yourself, giving up on things you enjoy.", color: "var(--fawn)" },
+    { label: "Brief relief", desc: "For a moment it works. The volume drops a little.", color: "var(--hypo)" },
+    { label: "The costs arrive", desc: "Shame, damaged relationships, health or money problems, more loneliness. The original pain is still there, with more on top.", color: "var(--hyper)" },
+  ]}
+  exit={{ at: 1, label: "REST", desc: "Relax: stop, pause, breathe, don't do what you'd normally do. Evaluate: what's actually happening, how do I feel, is anyone in danger? Set an intention: what do I need right now, which skill will I try? Take action: do it slowly and on purpose. If it doesn't work the first time, REST again." }}
+/>
+
+<Idea title="Pain and suffering are not the same">
+  Two friends have the same argument. One is upset for a few hours and lets it go. The other replays it for days and starts the fight again when they next meet. Both felt the pain. Only one carried it into suffering.
+</Idea>
+
+## Radical acceptance
+
+Blaming, raging at or criticising a situation doesn't undo it. It's like wearing dark glasses indoors: you miss the details, and you get stuck fighting a past that can't change. Radical acceptance means looking at yourself and the situation as they really are, as the result of a long chain of events, without judging.
+
+That isn't the same as agreeing with what happened. If you need to leave a harmful situation, leave it. Acceptance just stops you wasting energy on "it shouldn't be like this" so you can focus on what you can do now.
+
+<Checklist
+  client:visible
+  id="dbt-radical-acceptance"
+  title="Practising radical acceptance"
+  hint="Start small. Tick the ones you're willing to try this week, and practise noticing without judging."
+  items={[
+    "Sit in slow traffic or a long queue without commentary",
+    "Read or watch one news story and simply notice it, without criticising",
+    "Recall a mildly annoying moment from this week and describe it plainly, facts only",
+    "When I catch myself thinking 'this shouldn't be happening', add: 'and it is'",
+    "Pick a short phrase to remind myself, like 'it already happened; what now?'",
+  ]}
+  reflect="What did you notice when you stopped fighting the moment?"
+/>
+
+## Distraction buys time
+
+Distraction gives the wave time to pass, so you can respond instead of react. It's not avoidance: you still mean to deal with the problem, just once your emotions have come down to a level you can work with.
+
+<Menu
+  client:visible
+  id="dbt-distraction-plan"
+  title="My distraction plan"
+  hint="Pick the few that actually work for you in each kind of distraction. In a hard moment you won't have to think, just pick from your list."
+  when="When I need to"
+  then="I can"
+  states={[
+    { id: "enjoy", label: "Do something pleasant", color: "var(--green)", ideas: ["Go for a walk somewhere green", "Put on a favourite album", "Cook or bake something simple", "Watch a comforting show", "Play a game", "Draw, colour or doodle"] },
+    { id: "others", label: "Turn towards someone else", color: "var(--fawn)", ideas: ["Message a friend and ask about their day", "Do a small kind thing for someone", "Go somewhere with people around, like a cafe", "Play with or care for a pet"] },
+    { id: "thoughts", label: "Fill my mind", color: "var(--hypo)", ideas: ["Remember a happy moment in detail", "Do a puzzle or crossword", "Read a few pages of a book", "Name everything blue in the room"] },
+    { id: "leave", label: "Step away", color: "var(--warm)", ideas: ["Leave the room before I say something I'll regret", "Go outside for ten minutes", "Take a drive or a bus ride with music on"] },
+    { id: "tasks", label: "Keep my hands busy", color: "var(--brass-2)", ideas: ["Tidy one drawer", "Do the washing up", "Water the plants", "Sort a pile of papers"] },
+    { id: "count", label: "Count something", color: "var(--gold)", ideas: ["Count my breaths up to ten, then start again", "Count cars of one colour", "Count backwards from 300 in sevens"] },
+  ]}
+/>
+
+<Idea title="If the urge is to hurt yourself" tone="care">
+  The book suggests strong but harmless sensations as a safer stand-in while you learn other skills, such as squeezing an ice cube or shouting into a pillow, and treats stopping self-harm as one of the most important first steps. If you're at risk right now, contact your local emergency number or a crisis line.
+</Idea>
+
+## Soothe yourself through your senses
+
+Before you can solve a problem, you often need to calm down enough to think. Soothing your senses is like refilling the tank. It's also practice in being kind to yourself, which many people were never shown.
+
+<Wheel
+  client:visible
+  title="A self-soothing kit for the five senses"
+  center="Soothe"
+  segments={[
+    { label: "Smell", color: "var(--fawn)", items: ["A candle or oil you love", "Fresh coffee or baking", "The smell of rain or cut grass", "Someone's familiar scent"] },
+    { label: "Sight", color: "var(--green)", items: ["Photos of people or places you love", "Watching clouds, water or a fire", "A tidy, softly lit corner", "Art or nature pictures"] },
+    { label: "Hearing", color: "var(--hypo)", items: ["Calming music", "Rain or ocean sounds", "A gentle podcast or audiobook", "A friend's voice"] },
+    { label: "Taste", color: "var(--warm)", items: ["A warm drink, sipped slowly", "A favourite comfort food, eaten mindfully", "Something sour or minty that wakes you up"] },
+    { label: "Touch", color: "var(--brass-2)", items: ["A soft blanket or jumper", "A warm bath or shower", "Holding a smooth stone", "Stroking a pet"] },
+  ]}
+/>

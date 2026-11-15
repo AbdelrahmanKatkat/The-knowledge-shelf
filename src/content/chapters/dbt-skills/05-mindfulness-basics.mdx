@@ -1,0 +1,127 @@
+---
+title: Mindfulness, the core skill
+book: dbt-skills
+order: 5
+minutes: 14
+summary: Learn to notice what is happening right now, inside and outside you, and to tell a thought from a feeling from a body sensation.
+bigIdea: You cannot change what you cannot see, and mindfulness is how you learn to see it.
+concepts:
+  - id: mindfulness
+    label: Mindfulness
+    related: [wise-mind, radical-acceptance, cptsd-toolkit/body-signals]
+  - id: what-skills
+    label: The "what" skills
+    related: [mindfulness, wise-mind]
+  - id: thought-defusion
+    label: Thought defusion
+    related: [mindfulness, cptsd-toolkit/thinking-traps, cptsd-toolkit/reframing]
+  - id: inner-outer-awareness
+    label: Inner and outer awareness
+    related: [mindfulness, cptsd-toolkit/body-signals]
+practices:
+  - id: dbt-single-object
+    label: Focus on a single object
+  - id: dbt-thought-defusion
+    label: Let thoughts float by
+  - id: dbt-mindful-noticing
+    label: Thought, feeling or sensation?
+takeaways:
+  - Mindfulness means paying attention to this moment, on purpose, without grading it as good or bad.
+  - Much of daily life runs on autopilot. Noticing that is already the first step out of it.
+  - Your experience has three streams you can learn to tell apart. Thoughts, emotions and body sensations each feel different.
+  - Thoughts are events in the mind, not orders. You can watch them come and go without having to follow them.
+  - These skills grow with short, regular practice, not long or perfect sessions.
+---
+import { Wheel, Compare, Reveal, Journal, Idea } from '../../../components/blocks';
+
+## Living on autopilot
+
+Think of the last time you drove home and couldn't remember the trip. Or read a page and realised nothing went in. Most of us spend a lot of the day somewhere other than where we are.
+
+For people with strong emotions, autopilot is costly. The mind races ahead to what might go wrong, or replays what already did, and feelings pile up before you notice them.
+
+<Idea title="What mindfulness is">
+  Paying attention to the present moment, on purpose, without judging what you find. It is a skill, so it can be practised and it gets easier.
+</Idea>
+
+## Three streams of experience
+
+At any moment, three things are happening inside you. Learning to tell them apart is the heart of the basic skills in this chapter.
+
+<Compare
+  client:visible
+  title="Thought, feeling or sensation?"
+  rowLabels={["What it is", "How it shows up", "An example", "What to say when you notice it"]}
+  items={[
+    { title: "Thoughts", glyph: "◌", color: "var(--hypo)", tagline: "words and pictures in the mind", rows: ["Ideas, memories, plans, judgments, stories.", "As sentences or images, often fast and repeating.", "This is going to go badly.", "I am having the thought that this will go badly."] },
+    { title: "Emotions", glyph: "♡", color: "var(--fawn)", tagline: "feelings with a name", rows: ["Signals like fear, sadness, anger, joy.", "As a mood or a pull toward doing something.", "A wave of worry before a meeting.", "I notice worry is here."] },
+    { title: "Body sensations", glyph: "●", color: "var(--warm)", tagline: "what the body reports", rows: ["Tightness, warmth, tingling, heaviness.", "In a place in the body, often changing.", "A knot in the stomach.", "I feel a tight knot in my stomach."] },
+  ]}
+/>
+
+When you can say which stream you are noticing, you have a little space between you and it. That space is where choice lives.
+
+## The "what" skills
+
+DBT names the basic mindfulness skills by what you do with your attention. Click around the wheel.
+
+<Wheel
+  client:visible
+  title="What you do when you are mindful"
+  center="This moment"
+  segments={[
+    { label: "Focus", color: "var(--green)", items: ["Bring attention to one thing at a time.", "When it wanders, notice where it went.", "Gently bring it back, as often as needed."] },
+    { label: "Notice", color: "var(--hypo)", items: ["Observe what is inside you: thoughts, feelings, sensations.", "Observe what is outside you: sounds, sights, touch.", "Just see it, without trying to change it yet."] },
+    { label: "Name", color: "var(--warm)", items: ["Put plain words to what you notice.", "Separate the fact from the story about it.", "A name for a feeling makes it easier to hold."] },
+    { label: "Flow", color: "var(--fawn)", items: ["Follow your awareness moment by moment.", "Let one experience give way to the next.", "Join in fully with what you are doing."] },
+  ]}
+/>
+
+## Practise it
+
+Start small. One minute of attention to one ordinary object trains the same muscle you will later use with strong emotions.
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="dbt-single-object"
+  title="Focus on a single object"
+  hint="Pick something small near you: a cup, a pen, a stone. About three minutes."
+  steps={[
+    { title: "Pick it up", body: "Choose an object you can hold. Settle into your seat and let your breathing slow a little." },
+    { title: "Look", body: "Study its surface as if you had never seen one before. Colours, shine, edges, marks, shadows.", cue: "Is there something you never noticed before?" },
+    { title: "Feel", body: "Turn it in your hand. Notice weight, temperature, texture, where it is smooth and where it is rough." },
+    { title: "When the mind wanders", body: "It will. Notice where it went, without scolding yourself, and bring your attention back to the object." },
+    { title: "Finish", body: "Put the object down. Notice how your body feels now compared with a few minutes ago." },
+  ]}
+/>
+
+Next, the same idea with your thoughts. Instead of following each one, you watch them pass, like leaves on a stream.
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="dbt-thought-defusion"
+  title="Let thoughts float by"
+  hint="Three to five minutes. Eyes open or closed, whatever feels safe."
+  steps={[
+    { title: "Choose an image", body: "Picture something that carries things away: leaves on a stream, clouds crossing the sky, boxes on a conveyor belt." },
+    { title: "Notice a thought", body: "When a thought shows up, place it on a leaf, a cloud or a box. Words or a picture both work." },
+    { title: "Let it go", body: "Watch it drift out of sight. You do not need to argue with it or solve it." },
+    { title: "Repeat", body: "Do the same with the next thought, and the next. If you get caught up in one, that is fine. Notice, and place it on the stream." },
+    { title: "Come back", body: "Take a slower breath, look around the room, and notice that the thoughts came and went while you stayed." },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="dbt-mindful-noticing"
+  title="Thought, feeling or sensation?"
+  hint="Try this once a day for a week. A few words is enough."
+  prompts={[
+    "Right now, a thought I notice is…",
+    "Right now, an emotion I notice is…",
+    "Right now, a sensation in my body is… (and where)",
+    "Which of the three was hardest to notice?",
+  ]}
+/>

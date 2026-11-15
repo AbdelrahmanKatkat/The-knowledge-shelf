@@ -1,0 +1,116 @@
+---
+title: Relationships that work both ways
+book: dbt-skills
+order: 10
+minutes: 14
+summary: Notice what is happening between you and others, see whether you lean passive or aggressive, and balance what you want with what they want and what you think you should do.
+bigIdea: A healthy relationship has room for your needs and theirs at the same time.
+concepts:
+  - id: mindful-attention
+    label: Mindful attention in relationships
+    related: [wise-mind]
+  - id: passive-aggressive-styles
+    label: Passive and aggressive styles
+    related: [cptsd-toolkit/survival-responses, cptsd-toolkit/people-pleasing]
+  - id: want-ratios
+    label: I want, they want, I should
+    related: [cptsd-toolkit/boundaries, cptsd-toolkit/inner-critic]
+  - id: interpersonal-values
+    label: Interpersonal values
+    related: [cptsd-toolkit/identity]
+  - id: interpersonal-blocks
+    label: Blocks to effectiveness
+    related: [assertiveness-script]
+practices:
+  - id: dbt-shoulds-check
+    label: My "shoulds" check
+  - id: dbt-relationship-balance
+    label: Balancing a relationship
+takeaways:
+  - Paying attention to faces, voices and your own feelings lets you spot trouble before it becomes a blow-up or a walk-out.
+  - Passive and aggressive styles both leave someone's needs ignored, and both wear relationships down.
+  - Relationships work best when what you want and what they want are roughly in balance, and when your "shoulds" do not crowd out your own needs.
+  - Knowing how you want to treat people, and acting on it, protects your self-respect even when things get hard.
+---
+import { Compare, Wheel, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Notice what is happening between you
+
+Relationships send signals all the time: a look away, a flat voice, your own stomach tightening. Mindful attention means noticing those signals and, when something seems off, gently checking it out rather than guessing.
+
+<Idea title="Check, don't guess">
+  A simple question like "How are we doing?" or "I noticed you seem quiet, is that right?" can correct a wrong assumption before it turns into a fight.
+</Idea>
+
+## Two old patterns, and a third way
+
+When needs clash, most of us lean one of two ways. Both are understandable. Both have a cost.
+
+<Compare
+  client:visible
+  title="Passive, aggressive, assertive"
+  rowLabels={["What it looks like", "What you are hoping for", "What it costs"]}
+  items={[
+    { title: "Passive", glyph: "▼", color: "var(--hypo)", tagline: "keep the peace", rows: ["Going along with things you don't want, staying pleasant no matter what, swallowing your needs.", "To avoid conflict and keep people close.", "Your needs get lost. Resentment builds quietly until it leaks out or you pull away."] },
+    { title: "Aggressive", glyph: "▲", color: "var(--hyper)", tagline: "win the point", rows: ["Giving people a piece of your mind, pushing until they listen, punishing when they let you down.", "To stop the pain fast and finally be heard.", "People feel attacked and back off. You may get your way once and lose trust for longer."] },
+    { title: "Assertive", glyph: "●", color: "var(--calm)", tagline: "both of us count", rows: ["Saying clearly what you want, listening to what they want, and looking for a deal that works for both.", "A relationship that lasts and feels fair.", "It takes practice and some courage. The next chapter shows you how."] },
+  ]}
+/>
+
+## Keep the balance
+
+Three balances matter. **What I want versus what they want**: if one side always wins, the relationship tips over. **What I want versus what I should do**: a life of only duty turns into a burden you dream of escaping.
+
+<Checklist
+  client:visible
+  id="dbt-shoulds-check"
+  title='My "shoulds" check'
+  hint="Tick any belief that sounds like a rule you live by."
+  items={[
+    "I should put other people's needs ahead of my own.",
+    "I should do whatever it takes when someone I care about is hurting.",
+    "I should always be kind and considerate, no matter what.",
+    "I shouldn't say no; it's rude.",
+    "I shouldn't show feelings that might upset someone.",
+    "I should never disappoint or offend anyone.",
+    "I should keep quiet about what I need to keep things smooth.",
+  ]}
+  result={[
+    { min: 1, text: "Each tick is a rule that can quietly push your needs aside. Kindness to others doesn't require ignoring yourself." },
+    { min: 4, text: "Many of your rules put others first. No wonder relationships can feel heavy. It's okay to loosen them a little." },
+  ]}
+  reflect="Which rule would I most like to soften, and what would I do differently?"
+/>
+
+<Journal
+  client:visible
+  id="dbt-relationship-balance"
+  title="Balancing a relationship"
+  hint="Pick one important relationship and look at it honestly."
+  rows={3}
+  prompts={[
+    "In this relationship, what do I want or need?",
+    "What does the other person want or need?",
+    "Whose wants usually win? How does that leave each of us feeling?",
+    "How do I want to treat this person, and how do I want to be treated (my values here)?",
+    "Where do I act against those values, and what could I do instead?",
+  ]}
+/>
+
+## What gets in the way
+
+Knowing the skills is not the same as using them. Click each part of the wheel to see a common block.
+
+<Wheel
+  client:visible
+  title="Blocks to being effective"
+  center="blocks"
+  segments={[
+    { label: "Old habits", color: "var(--hyper)", items: ["Aggressive habits: attacking because it once worked.", "Passive habits: giving in because it once felt safer."] },
+    { label: "Big emotion", color: "var(--warm)", items: ["When feelings flood, skills are hard to reach.", "Calm your body first (earlier chapters), then talk."] },
+    { label: "Unclear needs", color: "var(--brass-2)", items: ["If you don't know what you want, you can't ask for it.", "Notice yearning or discomfort and put it into words."] },
+    { label: "Fear", color: "var(--hypo)", items: ["Worrying about anger, rejection or loss.", "Imagining the worst before anything has happened."] },
+    { label: "Toxic ties", color: "var(--fawn)", items: ["Some relationships punish every request.", "Skills help, but sometimes the healthiest step is distance."] },
+    { label: "Myths", color: "var(--green)", items: ["Needing things means something is wrong with me.", "Asking is selfish; I couldn't bear a no."] },
+  ]}
+/>

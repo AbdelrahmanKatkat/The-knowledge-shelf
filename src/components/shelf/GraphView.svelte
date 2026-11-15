@@ -23,6 +23,9 @@
   const level = $derived(book ? 'book' : field ? 'field' : 'shelf');
   const levelKey = $derived(`${fieldId}|${bookSlug}`);
   const fieldOf = (id: string) => tree.fields.find((f) => f.id === id)!;
+  /** every chapter on the shelf, for links that cross into another book */
+  const allChapters = new Map(tree.fields.flatMap((f) => f.books.flatMap((b) => b.chapters.map((c) => [c.id, { c, b, f }] as const))));
+  const bookOfId = (chId: string) => chId.split('/')[0];
   const inner = (svg: string) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 
   const polar = (i: number, n: number, r: number, start = -Math.PI / 2) => {
@@ -45,12 +48,29 @@
   const arcs = $derived.by(() => {
     const m = new Map<string, { a: string; b: string; w: number }>();
     for (const n of chNodes) for (const k of n.c.ideas) for (const t of k.links) {
+      if (book && bookOfId(t) !== book.slug) continue;
       const [a, b] = [n.c.id, t].sort();
       const key = a + '|' + b;
       m.set(key, { a, b, w: (m.get(key)?.w ?? 0) + 1 });
     }
     return [...m.values()];
   });
+  /** Other books this book's ideas lead to, drawn as bridge nodes in the corners. */
+  const bridges = $derived.by(() => {
+    if (!book) return [];
+    const m = new Map<string, Set<string>>();
+    const add = (other: string, from: string) => { if (other !== book.slug) { if (!m.has(other)) m.set(other, new Set()); m.get(other)!.add(from); } };
+    for (const n of chNodes) {
+      for (const k of n.c.ideas) for (const t of k.links) add(bookOfId(t), n.c.id);
+      for (const t of n.c.inbound) add(bookOfId(t), n.c.id);
+    }
+    const corners = [[905, 78], [95, 78], [905, 590], [95, 590]];
+    return [...m.entries()].slice(0, 4).map(([slug, from], i) => {
+      const hit = [...allChapters.values()].find((x) => x.b.slug === slug)!;
+      return { slug, title: hit.b.title, author: hit.b.author, motif: hit.b.motif, field: hit.f.id, from: [...from], x: corners[i][0], y: corners[i][1], color: hit.b.color };
+    });
+  });
+  const focusId = $derived(chapter?.id ?? hover);
   const linkedTo = $derived(new Set(chapter ? arcs.filter((x) => x.a === chapter.id || x.b === chapter.id).flatMap((x) => [x.a, x.b]) : []));
   const sel = $derived(chapter ? chNodes.find((n) => n.c.id === chapter.id) ?? null : null);
   /** Ideas of the selected chapter fan inward between the chapter and the centre. */
@@ -99,7 +119,12 @@
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   });
-  const chTitle = (id: string) => book?.chapters.find((c) => c.id === id)?.title ?? '';
+  const chTitle = (id: string) => {
+    const x = allChapters.get(id);
+    if (!x) return '';
+    return x.b.slug === book?.slug ? x.c.title : `${x.b.title} › ${x.c.title}`;
+  };
+  function goChapter(id: string) { const x = allChapters.get(id); if (x) go(x.f.id, x.b.slug, id); }
   const totalIdeas = (c: TreeChapter) => c.ideas.length;
 </script>
 
@@ -167,14 +192,27 @@
               {@const a = chPos(l.a)}
               {@const b = chPos(l.b)}
               {#if a && b}
-                <path d={curve(a.x, a.y, b.x, b.y)} class="arc" class:hot={chapter && (l.a === chapter.id || l.b === chapter.id)} class:dim={chapter && !(l.a === chapter.id || l.b === chapter.id)} style="stroke-width:{0.8 + l.w * 0.7}" />
+                <path d={curve(a.x, a.y, b.x, b.y)} class="arc" class:hot={focusId && (l.a === focusId || l.b === focusId)} class:dim={focusId && !(l.a === focusId || l.b === focusId)} style="stroke-width:{0.8 + l.w * 0.7}" />
               {/if}
+            {/each}
+            {#each bridges as br, i (br.slug)}
+              {#each br.from as fid (fid)}
+                {@const fp = chPos(fid)}
+                {#if fp && focusId === fid}<path d={curve(fp.x, fp.y, br.x, br.y, -0.15)} class="bridge-ln hot" />{/if}
+              {/each}
+              <g class="pop node bridge" style="--x:{br.x}px;--y:{br.y}px;--i:{i + 12}" role="button" tabindex="0" aria-label="Linked book: {br.title}"
+                onclick={() => go(br.field, br.slug)} onkeydown={(e) => e.key === 'Enter' && go(br.field, br.slug)}>
+                <rect x="-26" y="-36" width="52" height="72" rx="3" class="cv-frame" />
+                <svg x="-22" y="-32" width="44" height="64" viewBox="0 0 200 290">{@html inner(coverSvg(br, 'gb-' + br.slug))}</svg>
+                <text y="54" class="sm">{br.title.length > 22 ? br.title.slice(0, 20) + '…' : br.title}</text>
+                <text y="70" class="sm bridge-n">{br.from.length} linked {br.from.length === 1 ? 'chapter' : 'chapters'}</text>
+              </g>
             {/each}
             {#if sel}
               {#each ideaNodes as n (n.k.id)}
                 <line x1={sel.x} y1={sel.y} x2={n.x} y2={n.y} class="idea-ln" />
                 {#each n.k.links as t (t)}
-                  {@const tp = chPos(t)}
+                  {@const tp = chPos(t) ?? bridges.find((br) => br.slug === bookOfId(t))}
                   {#if tp}<path d={curve(n.x, n.y, tp.x, tp.y, 0.15)} class="arc hot thin" />{/if}
                 {/each}
               {/each}
@@ -213,7 +251,7 @@
       {/key}
     </svg>
     <p class="hint">
-      {#if level === 'shelf'}Click a field to see its books.{:else if level === 'field'}Click a book to see its chapters. Dashed circles are neighbouring fields.{:else if !chapter}Chapters run clockwise in reading order. Lines join chapters that share ideas. Click one.{:else}Its ideas fan inward; gold lines show which chapters each idea leads to. Esc goes back.{/if}
+      {#if level === 'shelf'}Click a field to see its books.{:else if level === 'field'}Click a book to see its chapters. Dashed circles are neighbouring fields.{:else if !chapter}Chapters run clockwise in reading order. Hover a chapter to see what it connects to (pink leads to another book). Click one to open its ideas.{:else}Its ideas fan inward; gold lines show which chapters each idea leads to. Esc goes back.{/if}
     </p>
   </div>
 
@@ -245,7 +283,7 @@
       {#if book.status === 'soon'}
         <p class="muted">Coming soon to the shelf.</p>
       {:else}
-        <p class="muted">{book.chapters.length} chapters · {book.chapters.reduce((s, c) => s + totalIdeas(c), 0)} ideas · {arcs.length} links between chapters</p>
+        <p class="muted">{book.chapters.length} chapters · {book.chapters.reduce((s, c) => s + totalIdeas(c), 0)} ideas · {arcs.length} links between chapters{bridges.length ? ` · bridges to ${bridges.map((b) => b.title).join(', ')}` : ''}</p>
         <a class="btn primary small" href={book.href}>{@html icon('play', 14)} Open book</a>
         <ol class="list chs">
           {#each book.chapters as c (c.id)}
@@ -261,9 +299,13 @@
       <p class="sub">Ideas here</p>
       <ul class="ideas">
         {#each chapter.ideas as k (k.id)}
-          <li><b>{k.label}</b>{#if k.links.length}<span>leads to {#each k.links as t, j (t)}<button onclick={() => go(fieldId, bookSlug, t)}>{chTitle(t)}</button>{j < k.links.length - 1 ? ', ' : ''}{/each}</span>{/if}</li>
+          <li><b>{k.label}</b>{#if k.links.length}<span>leads to {#each k.links as t, j (t)}<button class:ext={bookOfId(t) !== book?.slug} onclick={() => goChapter(t)}>{chTitle(t)}</button>{j < k.links.length - 1 ? ', ' : ''}{/each}</span>{/if}</li>
         {/each}
       </ul>
+      {#if chapter.inbound.length}
+        <p class="sub">Also explored in</p>
+        <ul class="ideas">{#each chapter.inbound as t (t)}<li class="in"><span><button class="ext" onclick={() => goChapter(t)}>{chTitle(t)}</button></span></li>{/each}</ul>
+      {/if}
       {#if chapter.practices.length}
         <p class="sub">Practices</p>
         <ul class="list">{#each chapter.practices as p (p.id)}<li><a href={p.href}>{@html icon('hand', 18)} <span>{p.label}</span></a></li>{/each}</ul>
@@ -319,10 +361,17 @@
   .numt { font: 700 16px var(--font-body); }
   .chl { font: 500 14.5px var(--font-body); fill: var(--muted); transition: fill 0.2s, opacity 0.2s; }
   .chl.on { fill: var(--cream); font-weight: 700; }
-  .arc { fill: none; stroke: #82a9db; opacity: 0.35; transition: opacity 0.25s; }
+  .arc { fill: none; stroke: #82a9db; opacity: 0.16; transition: opacity 0.25s; }
   .arc.hot { stroke: #e3c584; opacity: 0.9; }
   .arc.dim { opacity: 0.07; }
   .arc.thin { stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .bridge-ln { fill: none; stroke: var(--fawn); stroke-width: 1.3; stroke-dasharray: 3 5; opacity: 0.45; }
+  .bridge-ln.hot { opacity: 0.95; stroke-width: 2; }
+  .bridge-ln.dim { opacity: 0.08; }
+  .bridge .cv-frame { stroke: var(--fawn); }
+  .bridge-n { fill: var(--fawn); }
+  .ideas span button.ext { color: var(--fawn); }
+  .ideas li.in { border-left-color: var(--fawn); }
   .idea rect { fill: rgba(14, 38, 28, 0.97); stroke: #82a9db; stroke-width: 1.4; }
   .idea circle { fill: #82a9db; }
   .idea-ln { stroke: #82a9db; stroke-width: 1.2; opacity: 0.6; }

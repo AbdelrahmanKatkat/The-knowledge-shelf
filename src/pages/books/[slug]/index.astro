@@ -1,0 +1,143 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import SupportBanner from '../../../components/ui/SupportBanner.astro';
+import { getBooks, getChapters, chapterUrl, chapterSlug, countBlocks } from '../../../lib/library';
+import { coverSvg } from '../../../lib/cover';
+import { categoryOf } from '../../../data/categories';
+import { url } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const books = await getBooks();
+  return books.map((book) => ({ params: { slug: book.id }, props: { book } }));
+}
+const { book } = Astro.props as { book: Awaited<ReturnType<typeof getBooks>>[number] };
+const d = book.data;
+const chapters = await getChapters(book.id);
+const totals = { visuals: chapters.map(countBlocks).reduce((a, c) => a + c.visuals, 0), practices: chapters.reduce((a, c) => a + c.data.practices.length, 0) };
+const minutes = chapters.reduce((s, c) => s + c.data.minutes, 0);
+const toolbox = chapters.flatMap((c) => c.data.practices.map((p) => ({ ...p, chapter: c })));
+---
+<Base title={d.title} description={d.blurb} reading>
+  <nav class="crumbs"><a href={url('')}>Library</a> <Icon name="chevron" size={14} /> <span>{categoryOf(d.category).label}</span></nav>
+  {d.sensitive && <SupportBanner />}
+
+  <section class="hero panel" data-pagefind-body data-book={book.id}>
+    <div class="cover" set:html={coverSvg(d, book.id)} />
+    <div class="info">
+      <p class="eyebrow">{categoryOf(d.category).label}{d.status === 'soon' ? ' · coming soon' : ''}</p>
+      <h1>{d.title}</h1>
+      {d.subtitle && <p class="sub">{d.subtitle}</p>}
+      <p class="by">by {d.author}{d.year ? ` · ${d.year}` : ''}</p>
+      <p class="blurb">{d.blurb}</p>
+      <div class="stats">
+        <span><b>{chapters.length || '—'}</b> chapters</span>
+        <span><b>{totals.visuals || '—'}</b> interactive visuals</span>
+        <span><b>{totals.practices || '—'}</b> practices</span>
+        <span><b>{minutes ? `~${Math.round(minutes / 6) / 10} h` : '—'}</b> to explore</span>
+      </div>
+      <div class="bar"><i id="book-progress" style="width:0%"></i></div>
+      <div class="cta">
+        {chapters.length > 0
+          ? <a class="btn primary" id="start" href={chapterUrl(chapters[0])}><Icon name="play" size={16} /> <span>Start exploring</span></a>
+          : <a class="btn primary" href={url('request/')}><Icon name="heart" size={16} /> Ask for this book first</a>}
+        {chapters.length > 0 && <a class="btn" href={`${url('graph/')}?focus=book:${book.id}`}><Icon name="graph" size={16} /> See the ideas map</a>}
+      </div>
+      <p class="credit"><Icon name="info" size={14} /> A visual companion written in our own words. All ideas belong to the original {d.author.includes(',') ? 'authors' : 'author'}; please read and support the book itself{d.link ? <> (<a href={d.link} target="_blank" rel="noopener">get it here</a>)</> : ''}.</p>
+    </div>
+  </section>
+
+  {chapters.length > 0 && (
+    <section class="journey">
+      <h2>The journey</h2>
+      <ol class="trail">
+        {chapters.map((c, i) => (
+          <li class:list={[i % 2 ? 'r' : 'l']} data-ch={chapterSlug(c)}>
+            <span class="stop" aria-hidden="true">{c.data.order}</span>
+            <a class="stop-card panel" href={chapterUrl(c)}>
+              <span class="eyebrow">Chapter {c.data.order} · {c.data.minutes} min</span>
+              <span class="st">{c.data.title}</span>
+              <span class="si">“{c.data.bigIdea}”</span>
+              <span class="sp">{c.data.practices.map((p) => <span class="chip"><Icon name="hand" size={12} /> {p.label}</span>)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {toolbox.length > 0 && (
+    <section class="toolbox">
+      <h2>Your toolbox</h2>
+      <p class="muted">Every practice in this book, in one place. What you write in them stays on your device.</p>
+      <div class="tools">
+        {toolbox.map((t) => (
+          <a class="tool panel" href={`${chapterUrl(t.chapter)}#${t.id}`}>
+            <Icon name="hand" size={22} />
+            <span><b>{t.label}</b><small>Chapter {t.chapter.data.order} · {t.chapter.data.title}</small></span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { getProgress, getLastVisited } from '../../../lib/store';
+  const hero = document.querySelector<HTMLElement>('[data-book]');
+  if (hero) {
+    const book = hero.dataset.book!;
+    const done = new Set(getProgress()[book] ?? []);
+    const stops = document.querySelectorAll<HTMLElement>('.trail li');
+    stops.forEach((li) => li.classList.toggle('done', done.has(li.dataset.ch!)));
+    const bar = document.getElementById('book-progress');
+    if (bar && stops.length) bar.style.width = `${Math.round((done.size / stops.length) * 100)}%`;
+    const last = getLastVisited()[book];
+    const start = document.getElementById('start') as HTMLAnchorElement | null;
+    const target = last && document.querySelector<HTMLAnchorElement>(`.trail li[data-ch="${last.chapter}"] a`);
+    if (start && target) { start.href = target.href; start.querySelector('span')!.textContent = 'Continue where you left off'; }
+  }
+</script>
+
+<style>
+  .crumbs { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; }
+  .hero { display: grid; grid-template-columns: 230px 1fr; gap: 32px; padding: 28px; }
+  .cover :global(svg) { width: 100%; height: auto; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.5)); }
+  .sub { font-family: var(--font-display); font-style: italic; color: var(--brass-2); font-size: 1.15rem; margin-top: -4px; }
+  .by { color: var(--muted); }
+  .blurb { max-width: 64ch; font-size: 1.05rem; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 6px 0 12px; color: var(--muted); }
+  .stats b { color: var(--text); font-size: 1.2rem; font-family: var(--font-display); }
+  .bar { max-width: 420px; height: 8px; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 14px; }
+  .credit { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; color: var(--faint); max-width: 70ch; margin: 0; }
+  .credit :global(.ico) { margin-top: 3px; }
+  .journey, .toolbox { margin-top: 44px; }
+  .trail { list-style: none; padding: 0; margin: 20px 0 0; position: relative; display: grid; gap: 4px; }
+  .trail::before { content: ''; position: absolute; left: 50%; top: 10px; bottom: 10px; width: 2px; transform: translateX(-1px); background: repeating-linear-gradient(var(--line-strong) 0 6px, transparent 6px 12px); }
+  .trail li { display: grid; grid-template-columns: 1fr 52px 1fr; align-items: center; }
+  .stop { grid-column: 2; justify-self: center; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-3); border: 2px solid var(--brass); font-weight: 700; z-index: 1; transition: all 0.3s; }
+  .trail li:global(.done) .stop { background: var(--green); border-color: var(--green); color: var(--ink); box-shadow: 0 0 12px rgba(134, 211, 148, 0.6); }
+  .stop-card { grid-row: 1; padding: 14px 16px; display: grid; gap: 4px; text-decoration: none; color: var(--text); transition: transform 0.2s, border-color 0.2s; }
+  .stop-card:hover { transform: translateY(-2px); border-color: var(--brass); }
+  .l .stop-card { grid-column: 1; }
+  .r .stop-card { grid-column: 3; }
+  .st { font: 600 1.15rem var(--font-display); }
+  .si { font-style: italic; color: var(--muted); font-size: 0.92rem; }
+  .sp { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .sp .chip { font-size: 0.72rem; color: var(--green); border-color: rgba(134, 211, 148, 0.4); }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+  .tool { display: flex; gap: 12px; align-items: center; padding: 14px; text-decoration: none; color: var(--text); transition: border-color 0.2s; }
+  .tool:hover { border-color: var(--green); }
+  .tool :global(.ico) { color: var(--green); }
+  .tool span { display: grid; }
+  .tool small { color: var(--muted); }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; padding: 18px; }
+    .cover { max-width: 170px; }
+    .trail::before { left: 20px; }
+    .trail li { grid-template-columns: 40px 1fr; gap: 10px; }
+    .stop { grid-column: 1; }
+    .l .stop-card, .r .stop-card { grid-column: 2; }
+  }
+</style>

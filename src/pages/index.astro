@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import LibraryApp from '../components/shelf/LibraryApp.svelte';
+import { librarySummary } from '../lib/library';
+import { CATEGORIES } from '../data/categories';
+import { url } from '../lib/url';
+
+const books = await librarySummary();
+const categories = CATEGORIES.map((c) => ({ ...c }));
+---
+<Base active="library">
+  <LibraryApp client:load books={books} categories={categories} requestHref={url('request/')} graphHref={url('graph/')} exploreHref={url('explore/')} />
+</Base>

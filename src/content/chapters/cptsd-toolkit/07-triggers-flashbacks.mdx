@@ -1,0 +1,112 @@
+---
+title: Triggers and flashbacks
+book: cptsd-toolkit
+order: 7
+minutes: 14
+summary: See how a small reminder can set off a whole chain in body and mind, where the loop can be broken, and how its ripples reach every part of daily life.
+bigIdea: A trigger is your brain reading today's road with yesterday's map.
+concepts:
+  - id: triggers
+    label: Triggers
+    related: [survival-responses, flashbacks, thinking-traps]
+  - id: flashbacks
+    label: Flashbacks
+    related: [triggers, emotional-flashback, dysregulation]
+  - id: emotional-flashback
+    label: Emotional flashbacks
+    related: [flashbacks, shame]
+  - id: central-cycle
+    label: The trigger-to-flashback cycle
+    related: [triggers, flashbacks, grounding]
+practices:
+  - id: trigger-log
+    label: Pattern reflection log
+takeaways:
+  - Triggers can come from outside (sights, sounds, smells, people), inside (feelings, thoughts, dreams), the context (time, season, social cues) or your own body sensations.
+  - Flashbacks are not always pictures. Many are sudden floods of feeling, body sensations, or a sense of being somewhere else.
+  - The loop runs trigger, danger, survival response, flashback, disconnection, shame. Grounding and reconnection are the way out.
+  - The ripples spread into emotions, relationships, identity, work and joy. Seeing the map helps you choose where to put your energy.
+---
+import { Cycle, Compare, Layers, TriggerLog, Idea } from '../../../components/blocks';
+
+## Old maps, new roads
+
+A **trigger** is anything that reminds your nervous system of past danger. The part of the brain that spots threats and stores emotional memories raises the alarm based on what happened before. Sometimes it's wrong, but it can't tell.
+
+Triggers come in four flavours: **outside** you (a smell, a voice, a season), **inside** you (a feeling, a thought, a dream), the **context** (time of day, a social dynamic) and your **body** itself (a racing heart can trigger more fear).
+
+## The central cycle
+
+Once set off, the reaction runs as a loop. Watch it go round, then find the way out.
+
+<Cycle
+  client:visible
+  title="From trigger to flashback, and back again"
+  center="The loop"
+  steps={[
+    { label: 'Trigger', color: 'var(--warm)', desc: 'Something reminds your system of the past: a sound, a tone of voice, a feeling, even a sensation in your own body.' },
+    { label: 'Perceived danger', color: 'var(--hyper)', desc: 'The alarm goes off. Your body decides, before you can think, that you are not safe.' },
+    { label: 'Survival response', color: 'var(--hyper)', desc: 'Fight, flight, freeze or fawn takes over, automatically.' },
+    { label: 'Flashback', color: 'var(--fawn)', desc: 'The past floods into the present: images, feelings or body sensations from then, happening now.' },
+    { label: 'Disconnection', color: 'var(--hypo)', desc: 'You lose touch with the room, with people, sometimes with yourself.' },
+    { label: 'Shame', color: 'var(--hypo)', desc: 'Afterwards comes the blame: "I overreacted, what is wrong with me?" That shame makes the next trigger more likely.' },
+  ]}
+  exit={{ at: 3, label: 'Grounding and reconnection', desc: 'Coming back to your senses, your breath and safe people tells your body it is now, not then. Any step of the loop can be the place you pause and step out.' }}
+/>
+
+<Idea title="Seeing the loop is half the work">
+  You can't stop triggers from happening. But once you can name the stage you're in, you get a moment to pause and choose a tool.
+</Idea>
+
+## Not every flashback is a movie
+
+Many people with complex trauma expect flashbacks to look like a scene replaying. Often they don't.
+
+<Compare
+  client:visible
+  title="Four ways a flashback can arrive"
+  rowLabels={['What it is like', 'Why it is easy to miss']}
+  items={[
+    { title: 'Visual', glyph: '◉', color: 'var(--warm)', tagline: 'a scene replaying', rows: ['Like watching the event play in your mind.', 'It is the one people expect, so the others go unnoticed.'] },
+    { title: 'Emotional', glyph: '≋', color: 'var(--fawn)', tagline: 'a sudden flood', rows: ['A wave of shame, panic, dread, rage or grief, far bigger than what is happening.', 'There is no picture, so it feels like "just me overreacting".'] },
+    { title: 'Somatic', glyph: '◈', color: 'var(--hyper)', tagline: 'the body remembers', rows: ['Physical sensations with no obvious cause.', 'It can feel like being unwell rather than remembering.'] },
+    { title: 'Dissociative', glyph: '◌', color: 'var(--hypo)', tagline: 'somewhere else', rows: ['Feeling cut off from the present, as if you are not really here.', 'Being far away makes it hard to notice anything at all.'] },
+  ]}
+/>
+
+## Ripples in the pond
+
+The cycle doesn't stay in one moment. Like a stone dropped in water, it sends rings out into the rest of your life.
+
+<Layers
+  client:visible
+  title="How the cycle ripples through daily life"
+  shape="rings"
+  centerLabel="The cycle"
+  layers={[
+    { label: 'The central cycle', desc: 'Trigger, danger, survival response, flashback, disconnection, shame. Everything else spreads out from here.' },
+    { label: 'Emotions', desc: 'Jumpiness, mood swings, irritability or shutting down, finding it hard to settle, feeling either too much or nothing at all.' },
+    { label: 'Relationships', desc: 'Reacting strongly to rejection or control, pleasing, avoiding or lashing out, finding closeness feel unsafe.' },
+    { label: 'Sense of self', desc: 'Wondering who you even are, shame about how you reacted, questioning your worth, losing touch with your values.' },
+    { label: 'Work and routines', desc: 'Poor focus or memory, avoiding places and tasks linked to triggers, exhaustion, being seen as unreliable when overwhelmed.' },
+    { label: 'Joy and rest', desc: 'Losing interest, feeling you don\'t deserve rest, anxiety eating into free time, fun not feeling safe or allowed.' },
+  ]}
+/>
+
+## Map your own patterns
+
+Fill this in after the wave has passed, never in the middle of it. A few entries are enough for patterns to start showing.
+
+<TriggerLog
+  client:visible
+  id="trigger-log"
+  title="Pattern reflection log"
+  fields={[
+    { key: 'before', label: 'What happened just before I felt off?', ph: 'e.g. a text arrived and my stomach knotted' },
+    { key: 'body', label: 'What did I feel in my body?', ph: 'e.g. racing heart, cold hands, tight jaw' },
+    { key: 'story', label: 'What did my mind start telling me?', ph: 'e.g. "they are going to leave"' },
+    { key: 'did', label: 'What did I do next?', ph: 'e.g. shut down, argued, scrolled' },
+    { key: 'past', label: 'What might this link to from my past?', ph: 'e.g. not being believed' },
+    { key: 'need', label: 'What does my nervous system need now?', ph: 'e.g. silence, a hug, slow breaths' },
+  ]}
+/>

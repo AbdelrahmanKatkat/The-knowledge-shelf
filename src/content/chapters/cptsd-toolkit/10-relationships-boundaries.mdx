@@ -1,0 +1,107 @@
+---
+title: Relationships, boundaries and hidden patterns
+book: cptsd-toolkit
+order: 10
+minutes: 14
+summary: See how early relationships taught your nervous system to stay safe with people, why boundaries can feel dangerous, and how one thought can quietly steer a whole day.
+bigIdea: The way you connect was learned under pressure, and what was learned can slowly be relearned.
+concepts:
+  - id: attachment
+    label: Attachment patterns
+    related: [survival-responses, boundaries]
+  - id: boundaries
+    label: Boundaries as doors
+    related: [people-pleasing, attachment]
+  - id: people-pleasing
+    label: People-pleasing
+    related: [survival-responses, boundaries]
+  - id: thoughts-feelings-actions
+    label: Thoughts, feelings, actions
+    related: [attachment, triggers]
+practices:
+  - id: ants-on-a-path
+    label: Ants on a path
+  - id: draw-your-ants
+    label: Draw your ANTs
+takeaways:
+  - If closeness once came with fear or inconsistency, your nervous system learned to survive relationships rather than relax in them.
+  - Anxious, avoidant and disorganised patterns are adaptations to unsafe bonds, not personal failings.
+  - Boundaries are not walls. They are doors you choose to open or close, and guilt after setting one is normal at first.
+  - A thought sparks a feeling, the feeling drives an action, and the result can make the thought feel even truer. Noticing the loop is how you loosen it.
+---
+import { Compare, Cycle, Reveal, Journal, Idea } from '../../../components/blocks';
+
+## Learning to survive people
+
+When the people who were meant to keep you safe were also a source of fear, your body learned a careful rule: closeness is risky. Love might need to be earned, chased, or kept at a distance.
+
+Today that can make relationships feel like a performance, a battlefield, a puzzle where you can't tell healthy from familiar, or a place where you slowly disappear.
+
+<Compare
+  client:visible
+  title="Three patterns trauma can teach"
+  rowLabels={['The fear underneath', 'What you might do', 'What it was protecting']}
+  items={[
+    { title: 'Anxious', glyph: '↻', color: 'var(--warm)', tagline: 'hold on tight', rows: ["Being left, or not being enough.", 'Give too much, check in constantly, doubt your worth.', 'A bond that felt like it could vanish at any moment.'] },
+    { title: 'Avoidant', glyph: '↔', color: 'var(--hypo)', tagline: 'keep a safe distance', rows: ['Needing someone and being let down.', 'Hide your needs, stay self-reliant, back away when it gets close.', 'You, from hurt that came with closeness.'] },
+    { title: 'Disorganised', glyph: '⇄', color: 'var(--fawn)', tagline: 'come close, go away', rows: ['Connection is both vital and dangerous.', 'Reach out, then pull back, sometimes in the same moment.', 'A child who needed the very people who frightened them.'] },
+  ]}
+/>
+
+<Idea title="Echoes, not flaws">
+  These patterns aren't random. They are what a nervous system builds when it has to navigate unsafe bonds. Seeing them clearly is where choice begins.
+</Idea>
+
+## Boundaries are doors
+
+If saying no was punished, or having needs got you in trouble, boundaries can now feel mean, risky, or like rejecting someone. But a boundary doesn't shut people out. It lets you decide what comes in and what stays out, and it protects the parts of you that are only just finding their voice.
+
+Each time you hold one, you teach yourself and others how you want to be treated. It often feels uncomfortable at first, simply because it's new.
+
+## The loop under the surface
+
+One thought tugs on a feeling. The feeling pushes an action. What happens next seems to prove the thought right, and the loop tightens. After trauma this often runs on autopilot.
+
+<Cycle
+  client:visible
+  title="Thought, feeling, action"
+  center="the web"
+  steps={[
+    { label: 'Thought', color: 'var(--brass-2)', desc: 'A quick story pops up, often harsh: "I\'ve messed this up."' },
+    { label: 'Feeling', color: 'var(--hyper)', desc: 'The body answers: dread, shame, heat in the chest, or numbness.' },
+    { label: 'Action', color: 'var(--warm)', desc: 'You do something to cope: avoid, withdraw, over-apologise, try to control.' },
+    { label: 'Result', color: 'var(--hypo)', desc: 'Something happens because of the action, maybe distance or an awkward silence.' },
+    { label: 'Stronger belief', color: 'var(--fawn)', desc: 'The result seems to confirm the first thought, so next time it fires faster.' },
+  ]}
+  exit={{ at: 0, label: 'Pause and notice', desc: 'Catch the thought as a thought, not a fact. Name it, breathe, and choose your next step on purpose instead of on autopilot.' }}
+/>
+
+## Ants on a path
+
+Automatic negative thoughts (ANTs) are small, fast and convincing. You often don't see them until they've already pulled you off course. This exercise gives them a shape you can look at.
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="draw-your-ants"
+  title="Draw your ANTs"
+  hint="You need a blank page and a pen. Take your time with each step."
+  steps={[
+    { title: 'Scatter some ants', body: 'Draw a few tiny ants or dots anywhere on the page. Each one is an automatic negative thought.' },
+    { title: 'Draw your path', body: 'Pick a starting point and draw a line across the page. This is your day, or something you set out to do.' },
+    { title: 'Go around, not through', body: 'When your line meets an ant, curve around it. Don\'t rub it out and don\'t force through it. Notice it and adapt.' },
+    { title: 'Look at the line', body: 'See how the small detours changed its shape, and notice that it still reached the other side.', cue: 'The ants were there. You kept going anyway.' },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="ants-on-a-path"
+  title="Ants on a path: reflections"
+  prompts={[
+    'What did my ants stand for?',
+    'How often does one small thought change my whole day, or a decision?',
+    'Could my line still reach the other side?',
+    'What might help one ant shrink, even a little?',
+  ]}
+/>

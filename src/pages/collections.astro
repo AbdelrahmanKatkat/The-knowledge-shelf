@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getBooks, bookUrl } from '../lib/library';
+import { coverSvg } from '../lib/cover';
+import { CATEGORIES } from '../data/categories';
+import { url } from '../lib/url';
+const books = await getBooks();
+---
+<Base title="Collections" active="collections" description="Books on the shelf, grouped by field.">
+  <h1><em class="hl">Collections</em></h1>
+  <p class="muted lead">The shelf is organised by field. Empty shelves are waiting for their first book.</p>
+  {CATEGORIES.map((c) => {
+    const bs = books.filter((b) => b.data.category === c.id);
+    return (
+      <section class:list={['coll', 'panel', { empty: !bs.length }]}>
+        <h2><Icon name={c.icon} size={24} /> {c.label} <small>{bs.length} {bs.length === 1 ? 'book' : 'books'}</small></h2>
+        {bs.length ? (
+          <div class="row">
+            {bs.map((b) => (
+              <a class="b" href={bookUrl(b.id)}>
+                <span class="cv" set:html={coverSvg(b.data, `c-${b.id}`)} />
+                <span class="bt">{b.data.title}</span>
+                <small>{b.data.status === 'soon' ? 'Coming soon' : b.data.author}</small>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="muted">No books here yet. <a href={url('request/')}>Suggest one</a>.</p>
+        )}
+      </section>
+    );
+  })}
+</Base>
+<style>
+  h1 { margin-bottom: 4px; }
+  .lead { margin-bottom: 18px; }
+  .coll { padding: 18px 20px; margin-bottom: 14px; }
+  .coll.empty { opacity: 0.7; }
+  .coll h2 { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; }
+  .coll h2 :global(.ico) { color: var(--brass); }
+  .coll h2 small { font: 500 0.85rem var(--font-body); color: var(--muted); margin-left: auto; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; }
+  .b { width: 130px; display: grid; gap: 4px; color: var(--text); text-decoration: none; }
+  .cv :global(svg) { width: 100%; height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45)); transition: transform 0.2s; }
+  .b:hover .cv :global(svg) { transform: translateY(-4px); }
+  .bt { font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
+  .b small { color: var(--muted); }
+</style>

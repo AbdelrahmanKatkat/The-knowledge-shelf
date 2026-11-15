@@ -1,0 +1,114 @@
+---
+title: The window of tolerance
+book: cptsd-toolkit
+order: 2
+minutes: 14
+summary: There is a zone where life feels manageable. See how trauma narrows it, how you slip out above or below, and what slowly makes it wider.
+bigIdea: Healing is not never leaving the window; it is growing it, and finding your way back sooner.
+concepts:
+  - id: window-of-tolerance
+    label: Window of tolerance
+    related: [survival-responses, hyperarousal, hypoarousal]
+  - id: hyperarousal
+    label: Hyperarousal
+    related: [survival-responses, gas-and-brake]
+  - id: hypoarousal
+    label: Hypoarousal
+    related: [survival-responses, dysregulation]
+  - id: co-regulation
+    label: Co-regulation
+    related: [window-of-tolerance, self-soothing]
+practices:
+  - id: wot-checkin
+    label: Which state am I in?
+  - id: quick-reset
+    label: Quick reset (5-4-3-2-1)
+  - id: nervous-system-map
+    label: My nervous system map
+takeaways:
+  - The window of tolerance is the zone where you can think, feel and cope without being overwhelmed.
+  - "Above it is hyperarousal (fight, flight): too much. Below it is hypoarousal (freeze, shutdown): too little. Fawn can show up in either."
+  - Trauma narrows the window, so smaller things push you out of it. That is a nervous system carrying too much, not a broken person.
+  - Grounding, therapy, soothing, regulation tools, safe people and steady routines all widen the window over time.
+  - Naming where you are is already the first step back.
+---
+import { Spectrum, StateCheckin, Grounding, Journal, Idea } from '../../../components/blocks';
+
+## A zone where life feels manageable
+
+Inside your window you can still have a hard day. You just stay present enough to think, feel and respond. When something pushes you past its edges, survival mode takes over.
+
+Turn up the load below. Then tick the tools and watch the window widen, so the same day stays inside it more often.
+
+<Spectrum
+  client:visible
+  title="Same day, different window"
+  above={{ label: 'Hyperarousal', color: 'var(--hyper)', desc: 'Too much: anxious, angry, panicky, racing heart and thoughts. Fight or flight.' }}
+  within={{ label: 'Window of tolerance', color: 'var(--calm)', desc: 'Calm enough and alert enough. You can think clearly, feel and cope.' }}
+  below={{ label: 'Hypoarousal', color: 'var(--hypo)', desc: 'Too little: numb, flat, far away, exhausted, like you are not really there. Freeze.' }}
+  tools={['Grounding', 'Therapy', 'Self-soothing', 'Regulation tools (cold water, humming, stretching)', 'Safe, steady people', 'Sleep, food and routine']}
+/>
+
+<Idea title="Fawn can go either way">
+  People-pleasing can come with a racing, anxious body (above the window) or with a numb, go-along-with-it flatness (below it). Context decides.
+</Idea>
+
+## Why the window matters
+
+Once you can see the window, labels like *too emotional*, *cold*, *lazy* or *dramatic* start to fall away. What's left is a nervous system doing its best with what it was given.
+
+Safe people help too. Being around someone calm can steady your body without words. This is **co-regulation**, and it's one of the oldest ways humans settle.
+
+## Where am I right now?
+
+<StateCheckin
+  client:visible
+  id="wot-checkin"
+  states={[
+    { id: 'hyper', label: 'Above the window', color: 'var(--hyper)', meaning: 'Your gas pedal is down. Your body is getting ready to fight or run.', try: ['Make your out-breath longer than your in-breath', 'Hold something cold, or splash cold water on your face', 'Walk, stretch or squeeze a pillow to use up the energy'] },
+    { id: 'window', label: 'Inside the window', color: 'var(--calm)', meaning: 'You are here enough to think and feel. A good moment to notice what is helping.', try: ['Notice what got you here, so you can find it again', 'Do one small kind thing for your body', 'Fill in your nervous system map below'] },
+    { id: 'hypo', label: 'Below the window', color: 'var(--hypo)', meaning: 'Your system has pressed the emergency brake. Energy is low and you may feel far away.', try: ['Gentle activation: hum, sway, or play a song you know', 'A warm drink held in both hands', 'Look around and name what you can see'] },
+  ]}
+  signals={[
+    { label: 'Racing heart', state: 'hyper' },
+    { label: 'Thoughts spiralling', state: 'hyper' },
+    { label: 'Snappy or irritable', state: 'hyper' },
+    { label: 'Can\'t sit still', state: 'hyper' },
+    { label: 'Tight jaw or chest', state: 'hyper' },
+    { label: 'Breathing steadily', state: 'window' },
+    { label: 'Can think it through', state: 'window' },
+    { label: 'Feel connected to people', state: 'window' },
+    { label: 'Feelings are there but manageable', state: 'window' },
+    { label: 'Numb', state: 'hypo' },
+    { label: 'Spaced out or foggy', state: 'hypo' },
+    { label: 'Heavy, hard to move', state: 'hypo' },
+    { label: 'Nothing feels real', state: 'hypo' },
+    { label: 'No energy or motivation', state: 'hypo' },
+  ]}
+/>
+
+## The quick way back
+
+When you notice you've slipped out, don't analyse yet. First name it: *fight, flight, freeze or fawn?* Then come back through your senses. It tells your brain you are here, now, not back there.
+
+<Grounding client:visible id="quick-reset" title="Quick reset: 5 · 4 · 3 · 2 · 1" />
+
+If even that feels too far away, try something smaller: a hum, a long sigh, a stretch, or cold water on your face.
+
+## Map your own states
+
+Everyone's window looks a little different. Getting specific about yours turns a vague *I'm not OK* into something you can recognise early.
+
+<Journal
+  client:visible
+  id="nervous-system-map"
+  title="My nervous system map"
+  rows={3}
+  prompts={[
+    'Above the window (fight, flight, fawn): what do I feel in my body, think, and do?',
+    'Inside the window: what does regulated feel like for me, in my body and in how I act?',
+    'Below the window (freeze, shutdown, fawn): what do I feel, think, and do?',
+    'What tends to push me out of the window, up or down?',
+    'Where do I spend most of my time, and what helps me come back?',
+  ]}
+/>

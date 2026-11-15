@@ -1,0 +1,113 @@
+---
+title: From survival to self-kindness
+book: cptsd-toolkit
+order: 4
+minutes: 15
+summary: Compassion is more than a soft feeling. It is noticing your own pain, meeting it with care, and then doing something to protect yourself.
+bigIdea: Compassion is not a reward you earn by being perfect; it is a practice you choose, again and again.
+concepts:
+  - id: self-compassion
+    label: Self-compassion
+    related: [inner-critic, self-soothing, inner-child]
+  - id: inner-critic
+    label: The inner critic
+    related: [self-compassion, survival-responses]
+  - id: anatomy-of-compassion
+    label: Awareness, kindness, action
+    related: [self-compassion, boundaries]
+  - id: rest-as-resistance
+    label: Rest as resistance
+    related: [self-compassion, inner-critic]
+practices:
+  - id: elements-practice
+    label: Wood, fire and water
+  - id: compassion-in-action
+    label: Compassion in action
+takeaways:
+  - Compassion has three parts that work best together - noticing that you're struggling, responding kindly, and taking action that protects you.
+  - Many people can be gentle with others long before they can be gentle with themselves. That gap is normal and it can close.
+  - Compassion lives in ordinary choices - stopping work on time, eating lunch, resting without earning it.
+  - Old rules like "rest is lazy" came from somewhere. Naming where they came from loosens their grip, and you can rewrite them.
+  - Choosing tenderness over pushing through is a quiet act of resistance, and repetition matters more than intensity.
+---
+import { Reveal, Cycle, FlipCards, Journal, Idea } from '../../../components/blocks';
+
+## Calm is not the whole story
+
+Soothing gets your body back to calm. But if your inner voice attacks you the moment you rest, your system never fully believes it's safe. Compassion is what turns calm into actual healing.
+
+<Idea title="A useful pause">
+  When your inner voice is harsh, ask: *would I say this to a child I love?* The pause that question creates is where compassion starts.
+</Idea>
+
+## A practice in imagination
+
+This one is guided imagery: no materials needed. Three elements are waiting for you. Notice which one you're drawn to first, and trust that.
+
+<Reveal
+  client:visible
+  id="elements-practice"
+  kind="practice"
+  title="Wood, fire and water"
+  steps={[
+    { title: 'Meet the three elements', body: 'Picture wood and kindling (solid, steady), a fire (alive, warm, full of energy) and water (cool, flowing, gentle). Which one pulls at you?' },
+    { title: 'Gather the wood', body: 'Imagine collecting the pieces one by one. Each one is a strength, a skill or a time you got through something. Arrange them so they can hold a flame.' },
+    { title: 'Light the fire', body: 'Light it gently. Feel its warmth as courage and energy, not danger. Let it light up the way ahead.' },
+    { title: 'Pour the water', body: 'Let water run over your hands or into the earth. Notice how it refreshes and restores you.' },
+    { title: 'Invite a younger you', body: 'Bring to mind a part of you that carried fear or pain. Imagine them beside you, unsure but curious. Show them how to build warmth, and offer them water. Watch them soften.' },
+    { title: 'Let whatever happens, happen', body: 'You might feel moved, restless, or you might laugh. All of it is fine. Just notice your body and breath.' },
+    { title: 'Carry it with you', body: 'Look at the fire you built and the water you poured. These are resources you already have.', cue: 'I have what I need to care for myself.' },
+  ]}
+/>
+
+## The loop compassion interrupts
+
+<Cycle
+  client:visible
+  title="The push-through loop"
+  center="the old way"
+  steps={[
+    { label: 'Struggling', desc: 'You are tired, hurting or overwhelmed, and your body is sending signals.', color: 'var(--hypo)' },
+    { label: 'Harsh voice', desc: 'The inner critic says you are lazy, weak or too much for feeling this way.', color: 'var(--hyper)' },
+    { label: 'Push through', desc: 'You ignore the signals: skip the meal, work the extra hour, say yes again.', color: 'var(--warm)' },
+    { label: 'Run down', desc: 'Exhaustion and shame grow, which gives the critic more to say next time.', color: 'var(--fawn)' },
+  ]}
+  exit={{ at: 1, label: 'Notice, be kind, act', desc: 'Notice the struggle without judging it. Speak to yourself the way you would to someone you love. Then do one thing that protects you: rest, eat, say no, take a break before burnout.' }}
+/>
+
+These three moves - **awareness, kindness, action** - are the core of self-compassion. Each one helps. Together, they change how you treat yourself.
+
+## Rewriting the rule book
+
+Many harsh rules were handed to us by families, schools, jobs or trauma itself. Naming where a rule came from separates it from who you are. Turn each card over.
+
+<FlipCards
+  client:visible
+  title="Old rules, new rules"
+  frontLabel="The old rule"
+  backLabel="A kinder rewrite"
+  cards={[
+    { front: 'If I rest, I am lazy.', back: 'Rest is part of being alive. I do not have to earn it.', tag: 'productivity' },
+    { front: 'I have to be useful to be loved.', back: 'I am worth caring about even when I am still.', tag: 'worth' },
+    { front: 'My needs are too much.', back: 'My needs are information, not a burden.', tag: 'shame' },
+    { front: 'I should be able to push through this.', back: 'Pain is a signal to listen to, not a test to pass.', tag: 'endurance' },
+  ]}
+/>
+
+Pick the rewrite that hits hardest, or write your own. Put it somewhere you will see it: a sticky note, your lock screen, the mirror.
+
+## Compassion in action
+
+<Journal
+  client:visible
+  id="compassion-in-action"
+  title="Compassion in action"
+  rows={3}
+  prompts={[
+    'Awareness: what signs tell me I am struggling? What do I usually ignore or push through?',
+    'Kindness: if I treated myself like someone I love, what would I say or do right now?',
+    'Action: where have I been overriding my body lately? What is one small boundary or action I can take today?',
+    'All three together: think of a recent hard moment. How might it have gone if I had noticed, been kind and acted?',
+    'An old rule I want to rewrite, where it came from, and my new version:',
+  ]}
+/>

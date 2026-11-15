@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+*.pdf
+*.png
+!public/**/*.png
+.DS_Store
+.env
+assets/

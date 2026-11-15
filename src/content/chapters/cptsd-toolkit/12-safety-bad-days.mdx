@@ -1,0 +1,176 @@
+---
+title: Safety and tools for the bad days
+book: cptsd-toolkit
+order: 12
+minutes: 15
+summary: A toolbox for the hardest days, plus a safe place and a crisis plan you build ahead of time so a bad day doesn't have to think.
+bigIdea: On the hardest days you don't have to fix anything. You only have to get through the next breath.
+concepts:
+  - id: safe-space
+    label: A safe space
+    related: [self-soothing, window-of-tolerance]
+  - id: distress-tolerance
+    label: Getting through without making it worse
+    related: [survival-responses, self-soothing]
+  - id: factory-reset
+    label: The factory reset
+    related: [gas-and-brake, self-soothing]
+  - id: crisis-plan
+    label: Crisis plan
+    related: [support, distress-tolerance]
+practices:
+  - id: bad-day-grounding
+    label: 5-4-3-2-1 grounding
+  - id: bad-day-breathing
+    label: Box breathing
+  - id: factory-reset
+    label: Factory reset
+  - id: balloon-release
+    label: The balloon release
+  - id: safe-place
+    label: Safe place visualisation
+  - id: care-package
+    label: Emergency care package
+  - id: friend-voice
+    label: What would I say to a friend?
+  - id: when-i-feel
+    label: When I feel… I will try…
+  - id: crisis-plan
+    label: My crisis plan
+takeaways:
+  - Safety can be built. A real or imagined place your body recognises as safe is something you can return to.
+  - Struggling doesn't mean you are broken, and needing support doesn't mean you are weak.
+  - Different tools help on different days. A toolkit with options beats one perfect technique.
+  - Make your plans on a calmer day, so the hard day only has to follow them.
+---
+import { Grounding, Breathing, Reveal, Checklist, Journal, Menu, CrisisPlan, Idea } from '../../../components/blocks';
+
+<Idea title="If today is a bad day" tone="care">
+  You don't have to read this page. Scroll to a tool, pick one, and try it. If it doesn't help, try another. That's allowed.
+</Idea>
+
+## Come back to the room
+
+<Grounding client:visible id="bad-day-grounding" title="5 · 4 · 3 · 2 · 1 grounding" />
+
+## Slow the breath
+
+<Breathing client:visible id="bad-day-breathing" title="Box breathing" pattern="box" rounds={5} />
+
+## The factory reset
+
+A quick way to tap the brake when your body is revving.
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="factory-reset"
+  title="Factory reset"
+  hint="Two or three rounds is enough. Pause between them."
+  steps={[
+    { title: 'Breathe in fully', body: 'Breathe in through your nose until your lungs feel full.' },
+    { title: 'Add a little sip', body: 'Take one more short, quick sniff of air on top, even though you already feel full.' },
+    { title: 'Let it all go', body: 'Breathe out slowly and completely, and let your shoulders drop.' },
+    { title: 'Optional: something cold', body: 'If it\'s safe for you, hold cool water on your hands, face or neck.' },
+    { title: 'Notice', body: 'Pause. What changed in your body, even slightly? Repeat if you like.' },
+  ]}
+/>
+
+## Let a thought float away
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="balloon-release"
+  title="The balloon release"
+  hint="For a thought or feeling that keeps circling."
+  steps={[
+    { title: 'Name it', body: 'Say the thought or feeling plainly to yourself, for example: this is the fear that I won\'t be loved.' },
+    { title: 'Fill the balloon', body: 'Picture a balloon in your hands. Imagine breathing that thought into it until it is full.' },
+    { title: 'Let go of the string', body: 'When you are ready, open your hand and watch it rise, smaller and smaller, until it is gone.' },
+    { title: 'Remind yourself', body: 'I can let this go, even if only for now.', cue: 'It can come back. You can let it go again.' },
+  ]}
+/>
+
+## A visit to your safe place
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="safe-place"
+  title="Safe place visualisation"
+  hint="Real, imagined, or a bit of both. No rules, just yours."
+  steps={[
+    { title: 'Find the place', body: 'Close your eyes if that feels okay, and picture somewhere you feel completely safe.' },
+    { title: 'Look around', body: 'What do you see? Light or dark, warm colours or cool, nature or familiar things?' },
+    { title: 'Feel it', body: 'What surrounds your skin? A soft blanket, warm sun, a cool breeze, grass under your feet?' },
+    { title: 'Listen and breathe in', body: 'What can you hear: rain, waves, music, silence? What is in the air: lavender, pine, old books, clean sheets?' },
+    { title: 'Notice your body here', body: 'Calm, protected, grounded, warm? Stay for a few breaths.' },
+    { title: 'Take a reminder with you', body: 'Keep something that brings it back: a photo on your phone, a piece of fabric, a scent. You can return any time.', cue: 'Safe is not weak. Safe is powerful.' },
+  ]}
+/>
+
+## Build an emergency care package
+
+Gather a box or basket on a calmer day and keep it somewhere easy to reach.
+
+<Checklist
+  client:visible
+  id="care-package"
+  title="My emergency care package"
+  hint="Tick what's already in your box. Aim for something for each sense."
+  items={[
+    'Something to look at: calming photos, a favourite saying, fairy lights',
+    'Something to listen to: a calming playlist, white noise, headphones or earplugs',
+    'Something to touch: a soft blanket, a fidget toy, a smooth stone, an old pet toy',
+    'Something to smell: lavender, a scented lotion, a candle',
+    'Something to taste: mints, herbal tea, sour sweets',
+    'Something for the mind: grounding scripts, kind reminders, therapy notes',
+    'A letter from my okay self to my struggling self',
+  ]}
+  reflect="Where will I keep it, so I can find it on a hard day?"
+/>
+
+## When I feel… I will try…
+
+A menu for urges and big feelings. Some ideas come from a distress tolerance jar: little notes you pull out when you need to get through without making things worse.
+
+<Menu
+  client:visible
+  id="when-i-feel"
+  title="When I feel… I will try…"
+  when="When I feel"
+  then="I will try"
+  states={[
+    { id: 'wired', label: 'Panicky or wired', color: 'var(--hyper)', ideas: ['Splash cold water on my face', 'Run my wrists under cold water', 'Ten jumping jacks or wall push-ups', 'Count backwards from 100 in threes', 'Box breathing'] },
+    { id: 'urge', label: 'Like lashing out or hurting myself', color: 'var(--warm)', ideas: ['Scream into a pillow', 'Rip up paper', 'Step outside for two minutes', 'Text someone I trust', 'Remind myself: this feeling will pass'] },
+    { id: 'numb', label: 'Numb or far away', color: 'var(--hypo)', ideas: ['Smell something strong, like citrus or peppermint', '5-4-3-2-1 grounding', 'Hum or sigh out loud', 'Pet my dog or cat', 'Hold something cold'] },
+    { id: 'harsh', label: 'Hard on myself', color: 'var(--fawn)', ideas: ['Ask what I would say to a friend', 'Watch something funny', 'Read my letter from my okay self', 'Wrap up in a blanket'] },
+  ]}
+/>
+
+## What would I say to a friend?
+
+When the inner voice turns harsh, pause and imagine a friend feeling exactly this. Then say those words to yourself, out loud if you can.
+
+<Journal
+  client:visible
+  id="friend-voice"
+  title="What would I say to a friend?"
+  rows={3}
+  prompts={[
+    'What am I telling myself right now?',
+    'If a friend felt this way, what would I say to them?',
+    'Now I say it to myself:',
+  ]}
+/>
+
+## Your crisis plan
+
+<Idea title="One breath, then the next" tone="care">
+  Fill this in on a calmer day. In a crisis you don't need to fix everything. You just need to get through the next breath. If you are in danger right now, contact your local emergency number or a crisis line.
+</Idea>
+
+<CrisisPlan client:visible id="crisis-plan" title="My crisis plan" />
+
+You're not broken. You're unfinished, and still writing your story. Come back to this page whenever you need it.

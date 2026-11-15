@@ -1,0 +1,183 @@
+---
+import '../styles/global.css';
+import Icon from '../components/ui/Icon.astro';
+import { url } from '../lib/url';
+import { getBooks, getChapters } from '../lib/library';
+import { frameCss } from '../lib/frames';
+
+interface Props { title?: string; description?: string; active?: string; reading?: boolean }
+const { title, description = 'A visual library: books turned into diagrams, animations and practices you can use.', active = '', reading = false } = Astro.props;
+const pageTitle = title ? `${title} · The Knowledge Shelf` : 'The Knowledge Shelf';
+const books = await getBooks();
+const chapters = await getChapters();
+const live = books.filter((b) => b.data.status === 'live').length;
+const fields = new Set(books.map((b) => b.data.category)).size;
+const nav = [
+  { id: 'library', label: 'Library', icon: 'book', href: url('') },
+  { id: 'explore', label: 'Explore', icon: 'compass', href: url('explore/') },
+  { id: 'graph', label: 'Knowledge Graph', icon: 'graph', href: url('graph/') },
+  { id: 'collections', label: 'Collections', icon: 'layers', href: url('collections/') },
+  { id: 'about', label: 'About', icon: 'info', href: url('about/') },
+];
+const base = import.meta.env.BASE_URL;
+const bgVars = `--bg-img:url(${url('img/library.webp')});--bg-img-sm:url(${url('img/library-sm.webp')})`;
+---
+<!doctype html>
+<html lang="en" style={bgVars}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{pageTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  <link rel="preload" as="image" href={url('img/library.webp')} media="(min-width: 901px)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style set:html={frameCss()}></style>
+  <slot name="head" />
+</head>
+<body class:list={{ reading }}>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="site-inner">
+      <a class="brand" href={url('')}>
+        <span class="brand-mark"><Icon name="book" size={46} /></span>
+        <span>
+          <span class="brand-name">The Knowledge Shelf</span>
+          <span class="brand-sub">A visual library for understanding</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        {nav.map((n) => (
+          <a href={n.href} class:list={['nav-link', { active: active === n.id }]} aria-current={active === n.id ? 'page' : undefined}>
+            <Icon name={n.icon} size={22} /><span>{n.label}</span>
+          </a>
+        ))}
+      </nav>
+      <button class="search-btn" id="search-open" type="button" aria-label="Search">
+        <Icon name="search" size={20} /><span class="search-ph">Search books, ideas, practices…</span><kbd>Ctrl K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <slot />
+  </main>
+
+  <footer class="site">
+    <div class="site-inner foot">
+      <span><Icon name="github" size={22} /> Static HTML + Markdown <i class="sep">•</i> Published on <b>GitHub Pages</b></span>
+      <span class="foot-stats">
+        <span><span class="dot"></span> v0.2</span>
+        <span><Icon name="book" size={20} /> {live} {live === 1 ? 'Book' : 'Books'} live · {chapters.length} chapters</span>
+        <span><Icon name="layers" size={20} /> {fields} {fields === 1 ? 'Collection' : 'Collections'}</span>
+      </span>
+    </div>
+  </footer>
+
+  <dialog id="search" class="search-dlg" aria-label="Search the library">
+    <div class="search-box panel">
+      <div class="search-top"><span class="eyebrow">Search the shelf</span><button class="icon-btn" id="search-close" aria-label="Close search"><Icon name="x" size={18} /></button></div>
+      <div id="pf"><p class="muted">Loading search…</p></div>
+    </div>
+  </dialog>
+
+  <script is:inline define:vars={{ base }}>
+    var dlg = document.getElementById('search');
+    var started = false;
+    function focusInput() { setTimeout(function () { var i = dlg.querySelector('input'); if (i) i.focus(); }, 60); }
+    function openSearch() {
+      dlg.showModal();
+      if (started) return focusInput();
+      started = true;
+      var b = base.endsWith('/') ? base : base + '/';
+      var css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = b + 'pagefind/pagefind-ui.css';
+      document.head.appendChild(css);
+      var s = document.createElement('script');
+      s.src = b + 'pagefind/pagefind-ui.js';
+      s.onload = function () {
+        document.getElementById('pf').innerHTML = '';
+        new window.PagefindUI({ element: '#pf', showSubResults: true, showImages: false, resetStyles: false });
+        focusInput();
+      };
+      s.onerror = function () {
+        document.getElementById('pf').innerHTML = '<p class="muted">Search works on the built site: run <code>npm run build</code> then <code>npm run preview</code>.</p>';
+      };
+      document.head.appendChild(s);
+    }
+    document.getElementById('search-open').addEventListener('click', openSearch);
+    document.getElementById('search-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+    });
+  </script>
+</body>
+</html>
+
+<style is:global>
+  header.site {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(180deg, rgba(6, 18, 12, 0.92), rgba(6, 18, 12, 0.78));
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(201, 164, 92, 0.35);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+  .site-inner { max-width: var(--maxw); margin: 0 auto; padding: 10px 28px; display: flex; align-items: center; gap: 22px; }
+  .brand { display: flex; align-items: center; gap: 14px; color: var(--text); text-decoration: none !important; flex: none; }
+  .brand-mark { color: var(--brass-2); display: flex; }
+  .brand-name { display: block; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 2.15rem; line-height: 1; color: var(--cream); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+  .brand-sub { display: block; font-size: 0.98rem; color: var(--cream); opacity: 0.85; margin-top: 3px; }
+  .site-nav {
+    display: flex; gap: 4px; padding: 5px; margin: 0 auto;
+    border: 1px solid rgba(201, 164, 92, 0.45); border-radius: 16px;
+    background: linear-gradient(180deg, rgba(14, 40, 27, 0.85), rgba(8, 24, 16, 0.85));
+    box-shadow: inset 0 1px 0 rgba(255, 230, 180, 0.08);
+  }
+  .nav-link { display: flex; align-items: center; gap: 9px; padding: 8px 18px; border-radius: 12px; color: var(--cream); font-family: var(--font-display); font-weight: 500; font-size: 1.28rem; text-decoration: none !important; white-space: nowrap; }
+  .nav-link:hover { background: rgba(201, 164, 92, 0.12); }
+  .nav-link.active { background: linear-gradient(180deg, #fbf0d2, #e9d4a0); color: var(--ink); box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(0, 0, 0, 0.4); }
+  .search-btn { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(201, 164, 92, 0.5); background: rgba(6, 18, 12, 0.75); color: var(--cream); cursor: pointer; min-width: 300px; flex: none; }
+  .search-btn:hover { border-color: var(--brass-2); }
+  .search-btn kbd { margin-left: auto; font: 600 0.78rem var(--font-body); padding: 2px 7px; border: 1px solid var(--line-strong); border-radius: 6px; background: rgba(0, 0, 0, 0.3); }
+  .icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: transparent; cursor: pointer; color: var(--text); flex: none; }
+  .icon-btn:hover { border-color: var(--brass); }
+  .page { max-width: var(--maxw); margin: 0 auto; padding: 22px 28px 50px; }
+  footer.site {
+    color: var(--cream); font-size: 1.05rem;
+    background: linear-gradient(180deg, rgba(6, 18, 12, 0.88), rgba(4, 12, 8, 0.95));
+    border-top: 1px solid rgba(201, 164, 92, 0.4);
+  }
+  .foot { justify-content: space-between; flex-wrap: wrap; padding: 14px 28px; }
+  .foot span { display: inline-flex; align-items: center; gap: 10px; }
+  .foot .sep { font-style: normal; opacity: 0.6; }
+  .foot-stats { gap: 0 !important; flex-wrap: wrap; }
+  .foot-stats > span { padding: 0 18px; border-left: 1px solid rgba(201, 164, 92, 0.3); }
+  .foot-stats > span:first-child { border-left: 0; }
+  .foot .dot { width: 10px; height: 10px; border-radius: 50%; background: #a6e06a; box-shadow: 0 0 8px #a6e06a; }
+  .search-dlg { border: 0; padding: 0; background: transparent; width: min(760px, calc(100vw - 32px)); margin-top: 10vh; color: var(--text); overflow: visible; }
+  .search-dlg::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
+  .search-box { padding: 22px; max-height: 75vh; overflow: auto; }
+  .search-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  #pf { --pagefind-ui-scale: .9; --pagefind-ui-primary: var(--brass-2); --pagefind-ui-text: var(--text); --pagefind-ui-background: #0c2318; --pagefind-ui-border: var(--line-strong); --pagefind-ui-tag: var(--panel-3); --pagefind-ui-font: var(--font-body); }
+  #pf mark { background: rgba(201, 164, 92, 0.35); color: inherit; }
+
+  @media (max-width: 1560px) { .search-ph, .search-btn kbd { display: none; } .search-btn { min-width: 0; } .nav-link { padding: 8px 13px; font-size: 1.18rem; } }
+  @media (max-width: 1240px) {
+    .site-inner { flex-wrap: wrap; }
+    .search-btn { margin-left: auto; }
+    .site-nav { order: 3; width: 100%; overflow-x: auto; margin: 0; scrollbar-width: none; }
+  }
+  @media (max-width: 600px) {
+    .site-inner { padding: 8px 16px; gap: 10px; }
+    .brand-sub { display: none; }
+    .brand-name { font-size: 1.5rem; }
+    .brand-mark svg { width: 32px; height: 32px; }
+    .nav-link { padding: 7px 10px; font-size: 1.05rem; }
+    .page { padding: 14px 16px 44px; }
+    .foot { padding: 12px 16px; font-size: 0.95rem; }
+    .foot-stats > span { padding: 0 10px; }
+  }
+</style>

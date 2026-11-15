@@ -1,0 +1,78 @@
+---
+title: When your mind tells stories
+book: cptsd-toolkit
+order: 6
+minutes: 12
+summary: Trauma turns the mind into a convincing storyteller. Meet the most common thinking traps and practise answering them with something truer and kinder.
+bigIdea: A thought can be loud and feel real without being true.
+concepts:
+  - id: thinking-traps
+    label: Thinking traps
+    related: [reframing, survival-responses, triggers]
+  - id: shame
+    label: Shame and guilt loops
+    related: [thinking-traps, self-compassion]
+  - id: intrusive-thoughts
+    label: Intrusive thoughts
+    related: [thinking-traps, window-of-tolerance]
+  - id: reframing
+    label: Reframing
+    related: [thinking-traps, self-compassion]
+practices:
+  - id: thought-catcher
+    label: Catch and reframe a thought
+takeaways:
+  - After trauma the mind keeps telling old survival stories. They sound convincing because they once helped you make sense of danger.
+  - Shame says you are bad. The truer story is that bad things happened to you.
+  - Catastrophising, all-or-nothing thinking and avoidance are protection running in the wrong decade, not proof of who you are.
+  - Intrusive thoughts upset you precisely because they go against your values. They are noise from an overloaded system, not intent.
+  - You don't need to force positive thoughts. Aim for balanced ones, said in a kind voice.
+---
+import { FlipCards, ThoughtCatcher, Idea } from '../../../components/blocks';
+
+## The storyteller in your head
+
+When you've lived through a lot, your mind becomes a storyteller. It isn't trying to hurt you. It is using the stories it built to survive: *you're a burden, you're too much, it's all about to fall apart.*
+
+The trouble is that these stories were written for a past that has ended. Turn each card over to see the trap, and another way of looking at it.
+
+<FlipCards
+  client:visible
+  title="Thinking traps and what's underneath"
+  frontLabel="The thought"
+  backLabel="A truer, kinder view"
+  cards={[
+    { tag: 'Shame', front: 'I am broken. I ruin everything.', back: 'Shame is what is left over when you were hurt or blamed. Something bad happened to you; that does not make you bad.' },
+    { tag: 'Guilt loop', front: 'I should have done more. If only I had said something.', back: 'This is hindsight talking. In the moment your body chose fight, flight, freeze or fawn for you. You survived it; you were not in control of it.' },
+    { tag: 'Catastrophising', front: "They haven't replied. They must hate me.", back: 'Your threat detector is turned up high. There are many ordinary reasons for silence, and you can cope with not knowing yet.' },
+    { tag: 'All-or-nothing', front: "If it isn't perfect, I have failed.", back: 'Extremes kept you safe in chaos. Real life, and healing, happen in the grey areas in between.' },
+    { tag: 'Avoidance', front: "I can't cope with that. Safer to stay home.", back: 'Avoiding calms you today but shrinks your world tomorrow. You are not fragile; you just need more small, safe experiences of coping.' },
+    { tag: 'Intrusive thought', front: 'What if I hurt someone? I must be a terrible person.', back: 'Unwanted thoughts are noise from a system in overdrive. They upset you because they clash with who you are. That is the evidence.' },
+  ]}
+/>
+
+<Idea title="Loud is not the same as true">
+  The more you fight a thought, the stronger it seems. It loses power when you stop treating it as a fact and start treating it as a symptom.
+</Idea>
+
+## Which one is loudest?
+
+Before you start the practice, notice which of these traps feels most familiar right now. Starting with the loudest one makes this feel less like homework and more like getting to know yourself.
+
+## Catch one, gently
+
+Look underneath the thought for the wound it comes from, then say it again in a balanced, compassionate voice. One thought is enough.
+
+<ThoughtCatcher
+  client:visible
+  id="thought-catcher"
+  title="Catch and reframe a thought"
+  traps={[
+    { label: 'Shame', ask: 'Is this about what I did, or about what happened to me? What would I say if it had happened to someone I love?' },
+    { label: 'Guilt loop', ask: 'What did I actually know and control back then, not what I know now?' },
+    { label: 'Catastrophising', ask: 'What are three other, ordinary explanations? What is actually happening right now?' },
+    { label: 'All-or-nothing', ask: 'What would the grey-area version look like? What went partly right?' },
+    { label: 'Avoidance', ask: 'What is one small, safe step toward this that I could cope with?' },
+    { label: 'Intrusive thought', ask: 'Does this thought match my values, or go against them? What does my distress about it tell me?' },
+  ]}
+/>

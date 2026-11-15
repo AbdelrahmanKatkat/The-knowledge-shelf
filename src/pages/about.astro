@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/ui/Icon.astro';
+import { url } from '../lib/url';
+---
+<Base title="About" active="about">
+  <div class="about">
+    <h1>About <em class="hl">the shelf</em></h1>
+    <p class="lead">The Knowledge Shelf turns books into things you can <b>see, move and use</b>. Instead of summarising a book in more words, each chapter becomes a few interactive diagrams and practices, so the idea clicks and stays.</p>
+
+    <div class="cards">
+      <div class="panel c"><Icon name="cube" size={26} /><h3>See it</h3><p>Every chapter is built around visuals you can play with: press a button and watch a nervous system react, drag a slider and see a window widen.</p></div>
+      <div class="panel c"><Icon name="hand" size={26} /><h3>Practise it</h3><p>Exercises become tools: a breathing guide, a grounding walk-through, a crisis plan you can print. You can come back to them any time.</p></div>
+      <div class="panel c"><Icon name="graph" size={26} /><h3>Connect it</h3><p>Ideas are linked across chapters and books in the knowledge graph, so you can see how one book's ideas meet another's.</p></div>
+    </div>
+
+    <section>
+      <h2><Icon name="shield" size={22} /> Your privacy</h2>
+      <p>No accounts, no tracking. Your progress, notes, journals and plans are saved <b>only in your own browser</b>. Clearing your browser data removes them, so use the "Save file" buttons to keep a copy of anything important.</p>
+    </section>
+
+    <section>
+      <h2><Icon name="book" size={22} /> Respecting the authors</h2>
+      <p>These pages are visual companions written in our own words. The ideas belong to the original authors. Nothing here replaces reading the book itself, and every book page credits its author. If you are an author and want something changed, please get in touch through the repository.</p>
+    </section>
+
+    <section id="support" class="panel support">
+      <h2><Icon name="heart" size={22} /> If you need support now</h2>
+      <p>Some books here deal with trauma and mental health. They are learning companions, <b>not therapy, diagnosis or medical advice</b>.</p>
+      <ul>
+        <li>If you are in immediate danger, call your local emergency number.</li>
+        <li>Find a free, confidential helpline in your country at <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.</li>
+        <li>UK &amp; Ireland: Samaritans, call <b>116 123</b>. US: call or text <b>988</b>.</li>
+        <li>For ongoing support, a GP, doctor or trauma-informed therapist can help you find the right care.</li>
+      </ul>
+    </section>
+
+    <p class="muted foot">Built as a static site with Astro and published on GitHub Pages. <a href={url('request/')}>Request a book</a>.</p>
+  </div>
+</Base>
+<style>
+  .about { max-width: 900px; }
+  h1 { margin-bottom: 8px; }
+  .lead { font-size: 1.15rem; max-width: 65ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 26px 0; }
+  .c { padding: 18px; }
+  .c :global(.ico) { color: var(--brass); }
+  .c h3 { margin: 8px 0 4px; }
+  .c p { color: var(--muted); margin: 0; font-size: 0.95rem; }
+  section { margin-top: 30px; }
+  section h2 { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; }
+  section h2 :global(.ico) { color: var(--brass); }
+  .support { padding: 20px; border-color: rgba(217, 167, 199, 0.45); scroll-margin-top: 90px; }
+  .support h2 :global(.ico) { color: var(--fawn); }
+  .support li { margin: 6px 0; }
+  .foot { margin-top: 30px; }
+</style>

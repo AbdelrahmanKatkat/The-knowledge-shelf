@@ -1,0 +1,102 @@
+---
+title: Self-soothing that actually works
+book: cptsd-toolkit
+order: 3
+minutes: 16
+summary: Calm your nervous system through body, breath, senses, voice and mind, then build a menu of what helps you in each survival state.
+bigIdea: Real soothing doesn't just quiet the alarm; it teaches your body, slowly, that it is safe.
+concepts:
+  - id: self-soothing
+    label: Self-soothing
+    related: [window-of-tolerance, survival-responses]
+  - id: somatic-regulation
+    label: Somatic (body-first) regulation
+    related: [self-soothing, gas-and-brake]
+  - id: vagus-nerve
+    label: Vagus nerve and voice
+    related: [gas-and-brake, somatic-regulation]
+practices:
+  - id: soothing-breath
+    label: Gentle breathing
+  - id: body-reset
+    label: Five-minute body reset
+  - id: soothing-menu
+    label: My self-soothing menu
+takeaways:
+  - Some coping brings fast relief but costs a lot later (endless scrolling, numbing, lashing out). It quiets the panic without calming the body.
+  - Real soothing often feels odd or slow at first, but it builds strength that lasts.
+  - You can regulate through five doors - body, breath, senses, voice and mind - and you only need one that works today.
+  - Different states need different help. Freeze needs gentle activation; fight needs somewhere for the energy to go.
+  - A short personal menu, written on a calm day, beats trying to remember techniques in a crisis.
+---
+import { Wheel, Breathing, Reveal, Menu, Idea } from '../../../components/blocks';
+
+## Relief versus soothing
+
+When you're overwhelmed, you reach for whatever works fastest. Many of those quick fixes made sense once, because nobody showed you anything better. They just don't leave your nervous system any calmer.
+
+This chapter hands you sturdier tools. They won't stop the storm, but they help you meet it with more strength and less harm.
+
+<Idea title="Let it feel strange">
+  Humming, swaying or tapping can feel silly at first. You might laugh. That's fine; laughing is your body loosening up too.
+</Idea>
+
+## Five doors back to calm
+
+<Wheel
+  client:visible
+  title="Ways to regulate"
+  center="you"
+  segments={[
+    { label: 'Body', color: 'var(--green)', items: ['Gentle tapping on the side of your hand or under your eyes while naming what you feel', 'Slow rocking or swaying side to side', 'Stretches like cat-cow or child\'s pose', 'A hand on your chest with one slow breath'] },
+    { label: 'Breath', color: 'var(--hypo)', items: ['Notice your natural breath without changing it', 'Count softly to 3 or 4 on the out-breath only', 'A low hum or sigh as you breathe out', 'Raise your arms as you breathe in, lower them as you breathe out'] },
+    { label: 'Senses', color: 'var(--warm)', items: ['A calming smell, like citrus or lavender', 'The weight of a heavy blanket', 'Steady background sound: rain, waves, a familiar show', 'Cool water on your face or wrists (gently)', 'Something to hold: a smooth stone, a fidget, soft fabric'] },
+    { label: 'Voice', color: 'var(--fawn)', items: ['Hum softly for half a minute', 'A deep, open "voo" sound', 'Sing something slow you know well', 'Read something gentle out loud'] },
+    { label: 'Mind', color: 'var(--brass-2)', items: ['5-4-3-2-1: come back through your senses', 'Ask: what is actually true right now?', 'Write to the part of you that is scared or angry: what do you need?'] },
+  ]}
+/>
+
+Your voice is a surprisingly good door. Humming and low sounds vibrate around the **vagus nerve**, a main line of the calming, brake-pedal side of your nervous system.
+
+## Breathing without forcing
+
+If big breathing exercises make your chest tight or bring panic, skip them. Make the out-breath a little longer and let the in-breath look after itself.
+
+<Breathing client:visible id="soothing-breath" title="Breathe out a little longer" pattern="calm" rounds={5} />
+
+## A small body-first sequence
+
+**Somatic** approaches work with what's happening in your body right now, instead of thinking your way out. Try this gently, and skip any step that doesn't feel OK.
+
+<Reveal
+  client:visible
+  id="body-reset"
+  kind="practice"
+  title="Five-minute body reset"
+  steps={[
+    { title: 'Look around', body: 'Turn your head slowly and let your eyes land on things that feel neutral or nice. Name a few of them.', cue: 'I can look around. I am not trapped.' },
+    { title: 'Tense, then let go', body: 'Squeeze your fists for a few seconds, then release. Do the same with your shoulders, then your legs. Notice the difference.' },
+    { title: 'Butterfly hug', body: 'Cross your arms so your hands rest on opposite shoulders. Tap left, right, left, right, slowly, while you breathe.' },
+    { title: 'Feel what holds you', body: 'Feet flat on the floor. Press down a little. Notice the floor, the chair, the support under you.', cue: 'Something is holding me up.' },
+    { title: 'Back and forth', body: 'Find a spot in your body that feels tense, then a spot that feels neutral. Move your attention slowly between the two.', cue: 'Discomfort is not the only thing here, and it does not last forever.' },
+    { title: 'Shake it off', body: 'If you can, stand and shake out your hands, arms and legs, any way that feels right. There is no wrong way.' },
+  ]}
+/>
+
+## What helps in each state
+
+<Idea title="Match the help to the state">
+  Being told to *just relax* rarely helps fight. Being told to *snap out of it* rarely helps freeze. Each state needs its own kind of care.
+</Idea>
+
+<Menu
+  client:visible
+  id="soothing-menu"
+  title="My self-soothing menu"
+  states={[
+    { id: 'fight', label: 'Fight', color: 'var(--hyper)', ideas: ['A fast walk', 'Squeeze or punch a pillow', 'Breathe out slowly, counting to four', 'Shake out my arms', 'Step away from the conversation for ten minutes'] },
+    { id: 'flight', label: 'Flight', color: 'var(--warm)', ideas: ['Hold an ice cube', 'Longer out-breaths', 'Feet flat, press into the floor', 'Turn off the news and the feed', 'Child\'s pose under a heavy blanket'] },
+    { id: 'freeze', label: 'Freeze', color: 'var(--hypo)', ideas: ['A warm drink in both hands', 'Hum or put on soft music', 'Rock gently', 'Hand on chest, one slow breath', 'Gentle tapping'] },
+    { id: 'fawn', label: 'Fawn', color: 'var(--fawn)', ideas: ['Write: what do I need right now?', 'Remind myself: I don\'t have to fix everything', 'Some time alone before replying to anyone', 'Read something kind out loud', 'A slow stretch'] },
+  ]}
+/>

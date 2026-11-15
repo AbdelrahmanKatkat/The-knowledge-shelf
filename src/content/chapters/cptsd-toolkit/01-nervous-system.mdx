@@ -1,0 +1,117 @@
+---
+title: Your nervous system, the guardian
+book: cptsd-toolkit
+order: 1
+minutes: 12
+summary: Your body has a gas pedal and a brake. See how they work, why trauma can jam them, and what fight, flight, freeze and fawn are really for.
+bigIdea: Your reactions are not a character flaw. They are a body that learned to keep you alive.
+concepts:
+  - id: autonomic-nervous-system
+    label: Autonomic nervous system
+    related: [survival-responses, window-of-tolerance]
+  - id: gas-and-brake
+    label: Gas pedal and brake
+    related: [autonomic-nervous-system]
+  - id: dysregulation
+    label: Dysregulation
+    related: [window-of-tolerance, triggers]
+  - id: survival-responses
+    label: Fight, flight, freeze, fawn
+    related: [window-of-tolerance, triggers, people-pleasing]
+practices:
+  - id: survival-reflection
+    label: What survival looked like for me
+takeaways:
+  - Your autonomic nervous system works below thought. It decides how to react in milliseconds, before you choose anything.
+  - The sympathetic branch is the gas pedal (get ready to act). The parasympathetic branch is the brake (rest, or in overwhelm, shut down).
+  - After long or repeated trauma the pedals can get sticky, so everyday stress can feel like danger.
+  - Fight, flight, freeze and fawn were clever adaptations. Naming them is the first step to working with them instead of against them.
+---
+import { StateMap, Compare, Journal, Idea } from '../../../components/blocks';
+
+## A guardian that never sleeps
+
+Under everything you do, part of your nervous system is quietly scanning: *safe or not safe?* It runs your heart, breath and digestion without asking you. It's called the **autonomic** nervous system, "autonomic" as in *automatic*.
+
+Try it below. Each button is something your guardian might notice. Watch where the line goes, and what happens to the heart and breath.
+
+<StateMap
+  client:visible
+  title="Your guardian at work"
+  baseline={45}
+  zones={[
+    { label: 'Shutdown', color: 'var(--hypo)', from: 0, to: 25, desc: 'The emergency brake. Energy drains away: numb, foggy, far away, hard to move or speak.' },
+    { label: 'Safe and connected', color: 'var(--calm)', from: 25, to: 65, desc: 'Breath slow, heart steady. You can think, feel and connect with people.' },
+    { label: 'Fight or flight', color: 'var(--hyper)', from: 65, to: 100, desc: 'Gas pedal down. Heart races, muscles tense, digestion pauses. The body is ready to act.' },
+  ]}
+  events={[
+    { label: 'A sudden loud bang', delta: 42 },
+    { label: 'A sharp message from someone', delta: 24 },
+    { label: 'A kind, familiar voice', delta: -18 },
+    { label: 'A long, slow exhale', delta: -14 },
+  ]}
+  collapse={{ above: 88, to: 12, after: 2.5, label: 'Too much for too long: the system slams on the emergency brake. This is freeze or shutdown, and it is not a choice.' }}
+/>
+
+Press the loud bang two or three times in a row. When it's too much for too long, the system doesn't keep climbing. It **drops** into shutdown. That drop surprises many people, and it explains a lot about freezing.
+
+## Two pedals
+
+The autonomic nervous system has two branches. The easiest way to picture them is a car.
+
+<Compare
+  client:visible
+  title="Gas pedal and brake"
+  rowLabels={['Its job', 'Heart and breath', 'Digestion', 'What it feels like']}
+  items={[
+    { title: 'Sympathetic', glyph: '▲', color: 'var(--hyper)', tagline: 'the gas pedal', rows: ['Get you ready to act against a threat, real or imagined.', 'Heart speeds up, breathing gets fast and shallow.', 'Pauses: energy goes to the muscles instead.', 'Wired, tense, tingly, alert.'] },
+    { title: 'Parasympathetic: safe', glyph: '●', color: 'var(--calm)', tagline: 'the gentle brake', rows: ['Rest, recover, repair and connect once things are safe.', 'Heart steadies, breath slows and deepens.', 'Starts up again.', 'Settled, present, open to people.'] },
+    { title: 'Parasympathetic: shutdown', glyph: '▼', color: 'var(--hypo)', tagline: 'the emergency brake', rows: ['Save you when fighting or running feels impossible.', 'Everything slows right down.', 'Can feel heavy or "off".', 'Numb, far away, frozen, exhausted.'] },
+  ]}
+/>
+
+<Idea title="The brake has two settings">
+  The calming side has two branches: a gentle one that lets you feel safe and social (often called *ventral vagal*), and an emergency one that shuts you down (often called *dorsal vagal*). Both are trying to help.
+</Idea>
+
+## When the pedals get sticky
+
+After long or repeated trauma, the system can stay on guard even when you're safe now. It may jump to full gas over a small thing, or flip quickly between gas and emergency brake. This is what **dysregulation** means.
+
+<Idea title="Not your fault" tone="care">
+  You might not *feel* in danger, yet your body acts as if you are. That's your nervous system doing what it learned, to protect you. If this lands hard right now, pause and notice one breath.
+</Idea>
+
+## Four ways to survive
+
+When the guardian decides there's a threat, it picks a strategy, automatically. These strategies were useful once. They can become a problem when they fire again and again in everyday life.
+
+<Compare
+  client:visible
+  title="Fight, flight, freeze and fawn"
+  rowLabels={['What it is trying to do', 'In the body', 'How it can show up now', 'What it protected']}
+  items={[
+    { title: 'Fight', glyph: '✊', color: 'var(--hyper)', tagline: 'push the danger away', rows: ['Confront the threat, with words or force.', 'Adrenaline surge, tight jaw, fists, chest.', 'Snapping, defensiveness, needing control, quick anger.', 'Vulnerability. Anger stood in front of the hurt.'] },
+    { title: 'Flight', glyph: '➜', color: 'var(--warm)', tagline: 'get away', rows: ['Escape, physically or in your head.', 'Restless legs, racing thoughts, can\'t sit still.', 'Constant busyness, worry, perfectionism, avoiding conflict.', 'Being caught. Staying ahead felt safer.'] },
+    { title: 'Freeze', glyph: '■', color: 'var(--hypo)', tagline: 'go still and unseen', rows: ['Stop moving until the danger passes.', 'Heavy, stuck, numb, hard to speak.', 'Shutting down under pressure, spacing out, can\'t start tasks.', 'You, when neither fighting nor running was possible.'] },
+    { title: 'Fawn', glyph: '♡', color: 'var(--fawn)', tagline: 'keep the danger happy', rows: ['Stay safe by pleasing the people who feel unsafe.', 'Tuned outward, scanning faces and moods.', 'Over-apologising, saying yes when you mean no, losing yourself.', 'Your connection to people you depended on.'] },
+  ]}
+/>
+
+Freeze isn't laziness. Fawn isn't weakness. Each one is the nervous system choosing what it believes will keep you alive. Fawn is a bit different from the other three: it's *learned*, usually where conflict felt dangerous and being loved depended on going along.
+
+## Your turn
+
+You're not looking for a diagnosis here. You're getting to know your own patterns, gently.
+
+<Journal
+  client:visible
+  id="survival-reflection"
+  title="What survival looked like for me"
+  prompts={[
+    'Which of the four do I notice in myself most: fight, flight, freeze or fawn?',
+    'Does it change depending on who I am with, or where I am?',
+    'Back then, what was this response protecting me from?',
+    'If I thanked it instead of blaming it, what would I say?',
+  ]}
+/>

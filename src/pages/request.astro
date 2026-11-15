@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import RequestForm from '../components/ui/RequestForm.svelte';
+---
+<Base title="Request a book">
+  <h1>Request a <em class="hl">book</em></h1>
+  <p class="muted lead">Which book should be turned into diagrams and practices next? Requests help decide what goes on the shelf.</p>
+  <RequestForm client:load />
+</Base>
+<style>
+  h1 { font-style: italic; margin-bottom: 4px; }
+  .lead { max-width: 60ch; margin-bottom: 20px; }
+</style>

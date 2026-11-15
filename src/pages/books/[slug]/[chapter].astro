@@ -1,0 +1,179 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import SupportBanner from '../../../components/ui/SupportBanner.astro';
+import NotesDrawer from '../../../components/ui/NotesDrawer.svelte';
+import { getBooks, getChapters, chapterSlug, chapterUrl, bookUrl, countBlocks, type Chapter } from '../../../lib/library';
+import { url } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const books = (await getBooks()).filter((b) => b.data.status === 'live');
+  const paths = [];
+  for (const book of books) {
+    const chapters = await getChapters(book.id);
+    for (const [i, chapter] of chapters.entries()) {
+      paths.push({ params: { slug: book.id, chapter: chapterSlug(chapter) }, props: { book, chapter, chapters, index: i } });
+    }
+  }
+  return paths;
+}
+
+const { book, chapter, chapters, index } = Astro.props as { book: Awaited<ReturnType<typeof getBooks>>[number]; chapter: Chapter; chapters: Chapter[]; index: number };
+const { Content, headings } = await render(chapter);
+const prev = chapters[index - 1];
+const next = chapters[index + 1];
+const counts = countBlocks(chapter);
+const d = chapter.data;
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={`${d.title} · ${book.data.title}`} description={d.summary} reading>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={url('')}>Library</a><Icon name="chevron" size={14} /><a href={bookUrl(book.id)}>{book.data.title}</a><Icon name="chevron" size={14} /><span>Chapter {d.order}</span>
+  </nav>
+  {book.data.sensitive && <SupportBanner />}
+
+  <div class="layout" data-book={book.id} data-chapter={chapterSlug(chapter)}>
+    <aside class="chapter-nav panel">
+      <a class="book-link" href={bookUrl(book.id)}><Icon name="book" size={18} /> {book.data.title}</a>
+      <ol>
+        {chapters.map((c) => (
+          <li>
+            <a href={chapterUrl(c)} class:list={{ cur: c.id === chapter.id }} data-ch={chapterSlug(c)} aria-current={c.id === chapter.id ? 'page' : undefined}>
+              <span class="num">{String(c.data.order).padStart(2, '0')}</span>
+              <span class="t">{c.data.title}</span>
+              <span class="ok"><Icon name="check" size={16} /></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </aside>
+
+    <article class="main" data-pagefind-body>
+      <header class="ch-hero panel">
+        <span class="ch-num" aria-hidden="true">{String(d.order).padStart(2, '0')}</span>
+        <div>
+          <p class="eyebrow">Chapter {d.order} · {book.data.title}</p>
+          <h1>{d.title}</h1>
+          <p class="summary">{d.summary}</p>
+          <div class="chips">
+            <span class="chip"><Icon name="clock" size={14} /> {d.minutes} min</span>
+            {counts.visuals > 0 && <span class="chip"><Icon name="cube" size={14} /> {counts.visuals} interactive {counts.visuals === 1 ? 'visual' : 'visuals'}</span>}
+            {d.practices.length > 0 && <span class="chip"><Icon name="hand" size={14} /> {d.practices.length} {d.practices.length === 1 ? 'practice' : 'practices'}</span>}
+          </div>
+        </div>
+        <blockquote class="big-idea"><span class="eyebrow">The big idea</span>{d.bigIdea}</blockquote>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      {d.takeaways.length > 0 && (
+        <section class="takeaways panel">
+          <h2><Icon name="sparkle" size={22} /> Take with you</h2>
+          <ul>{d.takeaways.map((t) => <li><Icon name="check" size={18} /><span>{t}</span></li>)}</ul>
+        </section>
+      )}
+
+      <div class="done-row no-print">
+        <button class="btn" id="mark-done" type="button" aria-pressed="false"><Icon name="check" size={18} /> <span>Mark chapter as explored</span></button>
+      </div>
+
+      <nav class="pn no-print" aria-label="Chapter navigation">
+        {prev ? <a class="pn-l" href={chapterUrl(prev)}><small>Previous</small><span>{prev.data.title}</span></a> : <span />}
+        {next ? <a class="pn-r" href={chapterUrl(next)}><small>Next</small><span>{next.data.title}</span></a> : <a class="pn-r" href={bookUrl(book.id)}><small>Finished</small><span>Back to the book</span></a>}
+      </nav>
+    </article>
+
+    <aside class="toc no-print">
+      {toc.length > 0 && (
+        <div class="panel toc-box">
+          <p class="eyebrow">On this page</p>
+          <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </div>
+      )}
+      {d.concepts.length > 0 && (
+        <div class="panel toc-box">
+          <p class="eyebrow">Ideas in this chapter</p>
+          <div class="concepts">{d.concepts.map((k) => <a class="chip" href={`${url('graph/')}?focus=concept:${book.id}/${k.id}`}>{k.label}</a>)}</div>
+        </div>
+      )}
+    </aside>
+  </div>
+
+  <NotesDrawer client:idle book={book.id} bookTitle={book.data.title} chapter={chapterSlug(chapter)} chapterTitle={d.title} />
+</Base>
+
+<script>
+  import { getProgress, setChapterDone, setLastVisited } from '../../../lib/store';
+  const root = document.querySelector<HTMLElement>('.layout')!;
+  const book = root.dataset.book!, ch = root.dataset.chapter!;
+  const btn = document.getElementById('mark-done')!;
+  setLastVisited(book, ch);
+  function paint() {
+    const done = new Set(getProgress()[book] ?? []);
+    document.querySelectorAll<HTMLElement>('.chapter-nav a[data-ch]').forEach((a) => a.classList.toggle('done', done.has(a.dataset.ch!)));
+    const isDone = done.has(ch);
+    btn.setAttribute('aria-pressed', String(isDone));
+    btn.classList.toggle('primary', isDone);
+    btn.querySelector('span')!.textContent = isDone ? 'Explored · tap to undo' : 'Mark chapter as explored';
+  }
+  btn.addEventListener('click', () => {
+    setChapterDone(book, ch, btn.getAttribute('aria-pressed') !== 'true');
+    paint();
+  });
+  paint();
+</script>
+
+<style>
+  .crumbs { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; }
+  .crumbs :global(.ico) { color: var(--faint); }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr) 230px; gap: 26px; align-items: start; }
+  .chapter-nav { position: sticky; top: 90px; padding: 12px; max-height: calc(100vh - 110px); overflow: auto; }
+  .book-link { display: flex; gap: 8px; align-items: center; font-family: var(--font-display); font-weight: 600; color: var(--brass-2); padding: 4px 6px 10px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+  .chapter-nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .chapter-nav a { display: flex; gap: 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; color: var(--text); font-size: 0.9rem; text-decoration: none; }
+  .chapter-nav a:hover { background: rgba(201, 164, 92, 0.08); }
+  .chapter-nav a.cur { background: rgba(201, 164, 92, 0.14); box-shadow: inset 2px 0 0 var(--brass); }
+  .chapter-nav .num { color: var(--brass); font-weight: 600; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .chapter-nav .t { flex: 1; }
+  .chapter-nav .ok { color: var(--green); visibility: hidden; align-self: center; display: flex; }
+  .chapter-nav a:global(.done) .ok { visibility: visible; }
+  .ch-hero { padding: 24px; display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; margin-bottom: 10px; overflow: hidden; }
+  .ch-num { font: italic 600 5.2rem/0.9 var(--font-display); color: transparent; -webkit-text-stroke: 1.5px var(--brass); opacity: 0.8; }
+  .ch-hero h1 { margin: 2px 0 8px; }
+  .summary { color: var(--muted); font-size: 1.05rem; max-width: 62ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .big-idea { grid-column: 1 / -1; margin: 14px 0 0; padding: 14px 18px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); border-left: 3px solid var(--green); font: italic 500 1.25rem/1.4 var(--font-display); color: var(--text); }
+  .big-idea .eyebrow { display: block; font-style: normal; color: var(--green); margin-bottom: 4px; font-family: var(--font-body); }
+  .takeaways { padding: 20px; margin-top: 36px; }
+  .takeaways h2 { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; }
+  .takeaways h2 :global(.ico) { color: var(--brass); }
+  .takeaways ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .takeaways li { display: flex; gap: 10px; }
+  .takeaways li :global(.ico) { color: var(--green); margin-top: 3px; }
+  .done-row { display: flex; justify-content: center; margin: 26px 0 12px; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .pn a { display: grid; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; transition: border-color 0.2s; }
+  .pn a:hover { border-color: var(--brass); }
+  .pn small { color: var(--muted); }
+  .pn span { font-family: var(--font-display); font-weight: 600; }
+  .pn-r { text-align: right; }
+  .toc { position: sticky; top: 90px; display: grid; gap: 14px; }
+  .toc-box { padding: 14px; }
+  .toc ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+  .toc ul a { color: var(--muted); }
+  .toc ul a:hover { color: var(--text); }
+  .concepts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .concepts .chip { text-decoration: none; }
+  .concepts .chip:hover { color: var(--text); border-color: var(--brass); }
+  @media (max-width: 1200px) { .layout { grid-template-columns: 230px minmax(0, 1fr); } .toc { display: none; } }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .chapter-nav { position: static; max-height: none; order: 2; }
+    .ch-hero { grid-template-columns: 1fr; padding: 18px; }
+    .ch-num { font-size: 3.2rem; }
+    .pn { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import ExploreApp from '../components/shelf/ExploreApp.svelte';
+import { buildTree } from '../lib/library';
+import { url } from '../lib/url';
+const tree = await buildTree();
+---
+<Base title="Explore" active="explore" description="Browse the shelf by field, book and chapter: every practice and idea.">
+  <header class="ph">
+    <h1>Explore by <em class="hl">field</em>, then book, then chapter</h1>
+    <p>Pick a field, choose a book, and open only the chapters you want. Or search across everything.</p>
+  </header>
+  <ExploreApp client:load tree={tree} graphHref={url('graph/')} requestHref={url('request/')} />
+</Base>
+<style>
+  .ph { margin-bottom: 18px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); }
+  .ph h1 { font-style: italic; margin-bottom: 4px; color: var(--cream); }
+  .ph p { margin: 0; font-size: 1.15rem; color: var(--cream); }
+</style>

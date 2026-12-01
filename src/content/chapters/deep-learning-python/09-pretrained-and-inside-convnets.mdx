@@ -1,0 +1,117 @@
+---
+title: Borrowing a trained network, and looking inside
+book: deep-learning-python
+order: 9
+minutes: 16
+summary: Reuse a convnet trained on a huge photo collection, either as a fixed feature maker or by gently retraining its top layers, then peek at what its filters and heatmaps actually respond to.
+bigIdea: A network trained on millions of pictures already knows edges, textures and shapes, so you can start from its knowledge instead of from random weights.
+concepts:
+  - id: pretrained-convnet
+    label: Pretrained convnet
+    related: [small-data-convnet, data-augmentation, feature-extraction, fine-tuning, pretrained-embeddings]
+  - id: feature-extraction
+    label: Feature extraction
+    related: [pretrained-convnet, fine-tuning, feature-map, layers-of-representations]
+  - id: fine-tuning
+    label: Fine-tuning
+    related: [feature-extraction, learning-rate, overfitting-underfitting, pretrained-convnet]
+  - id: intermediate-activations
+    label: Intermediate activations
+    related: [feature-map, convolution, filter-visualisation]
+  - id: filter-visualisation
+    label: Filter visualisation
+    related: [convolution, gradient-descent, intermediate-activations]
+  - id: class-activation-map
+    label: Class activation map
+    related: [intermediate-activations, filter-visualisation, feature-map, anthropomorphising-models]
+practices:
+  - id: dl-transfer-plan
+    label: Transfer-learning plan
+  - id: dl-unfreeze-steps
+    label: Unfreeze step by step
+takeaways:
+  - A pretrained convnet has a general part (the convolutional base) and a task-specific top. The base is what you borrow.
+  - Feature extraction freezes the base and trains only a new small classifier on top.
+  - Fine-tuning also unfreezes the last few base layers, with a very small learning rate, to adapt them gently.
+  - Never unfreeze before the new top is trained, or random noise flows backwards and wrecks good weights.
+  - Looking at activations, filters and heatmaps helps you check what a model really uses to decide.
+---
+import { Reveal, Compare, FlipCards, Checklist, Layers, Idea } from '../../../components/blocks';
+
+## Two ways to borrow
+
+Training a convnet from nothing needs a lot of pictures. Someone has already trained big ones on millions of photos. Their early layers learned generic things like edges and textures, which are useful for almost any picture task.
+
+<Layers
+  client:visible
+  title="What is general, what is specific"
+  shape="stack"
+  layers={[
+    { label: "Early layers", desc: "Edges and colours. Useful for nearly every image problem.", color: "var(--hypo)" },
+    { label: "Middle layers", desc: "Textures and shapes. Mostly reusable.", color: "var(--warm)" },
+    { label: "Last conv layers", desc: "Parts tied to the original categories. Worth adapting.", color: "var(--fawn)" },
+    { label: "Original top", desc: "Decides among the old categories. Throw it away and add your own.", color: "var(--hyper)" },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Feature extraction or fine-tuning?"
+  rowLabels={["What is trained", "Data needed", "Risk", "When it fits"]}
+  items={[
+    { title: "Feature extraction", glyph: "❄", color: "var(--calm)", rows: ["Only the new top", "A few hundred pictures can work", "Low", "Your pictures resemble the original ones"] },
+    { title: "Fine-tuning", glyph: "✎", color: "var(--warm)", rows: ["New top plus last conv layers", "More pictures help", "Higher, can overfit", "You need the last drop of accuracy or your images differ a bit"] },
+  ]}
+/>
+
+## The careful order of fine-tuning
+
+The new top starts with random weights, so its first errors are large. If the borrowed layers were open to change at that point, those big errors would scramble them. So the order matters.
+
+<Reveal
+  client:visible
+  id="dl-unfreeze-steps"
+  kind="practice"
+  title="Unfreeze step by step"
+  hint="Step through, then decide which step you are on in your own project."
+  steps={[
+    { title: "1. Freeze the base", body: "Lock every borrowed layer so nothing in it can change.", cue: "Nothing borrowed moves." },
+    { title: "2. Train the new top", body: "Train only your small classifier until it gives sensible answers.", cue: "Top is trained." },
+    { title: "3. Unfreeze the last block", body: "Open just the last few conv layers. Leave the early ones locked, since they hold general knowledge.", cue: "Few layers open." },
+    { title: "4. Retrain very gently", body: "Use a tiny learning rate so the borrowed weights only shift a little.", cue: "Small steps only." },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="dl-transfer-plan"
+  title="Transfer-learning plan"
+  items={[
+    "I chose a pretrained base trained on pictures similar to mine.",
+    "I dropped its old top and added one of my own matching my question.",
+    "I froze the base before training anything.",
+    "I trained the top first, then, only if needed, unfroze the last block with a small learning rate.",
+    "I kept a validation set and watched it while fine-tuning.",
+  ]}
+  result={[{ min: 5, text: "A safe order. Go and train." }]}
+/>
+
+## Looking inside the network
+
+A model is not a black box you must trust blindly. Three tricks let you see what happens inside a convnet.
+
+<FlipCards
+  client:visible
+  title="Three ways to peek inside"
+  frontLabel="The trick"
+  backLabel="What you learn"
+  cards={[
+    { tag: "activations", front: "Show the feature maps for one picture, layer by layer", back: "Early maps look like the picture with edges highlighted. Deeper maps get sparse and abstract, keeping what matters and dropping the look." },
+    { tag: "filters", front: "Search for the picture that excites one filter most", back: "You get a pattern the filter loves: simple strokes early on, textures and feather-like swirls deeper." },
+    { tag: "heatmaps", front: "Colour the regions that pushed the network toward its answer", back: "Shows whether it looked at the animal or at the background. A great way to catch a lazy shortcut." },
+  ]}
+/>
+
+<Idea title="Why bother">
+  If a heatmap shows your model is looking at a watermark instead of the object, no accuracy number would have warned you. Looking inside is a cheap sanity check.
+</Idea>

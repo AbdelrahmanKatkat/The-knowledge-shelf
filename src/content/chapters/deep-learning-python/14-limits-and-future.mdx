@@ -1,0 +1,126 @@
+---
+title: Limits and future
+book: deep-learning-python
+order: 14
+minutes: 13
+summary: A clear-eyed review of what deep learning really does, where it falls short, why we should not treat models as little minds, and how to keep learning as the field moves.
+bigIdea: A deep network is a huge, smooth pattern-matcher. It is powerful inside the territory it has seen and brittle outside it.
+concepts:
+  - id: key-concepts-review
+    label: Key concepts in review
+    related: [ai-ml-dl, layers-of-representations, gradient-descent, overfitting-underfitting, ml-workflow, convolution, recurrent-network]
+  - id: anthropomorphising-models
+    label: Anthropomorphising models
+    related: [local-generalisation, overfitting-underfitting]
+  - id: local-generalisation
+    label: Local generalisation
+    related: [anthropomorphising-models, data-augmentation, latent-space, learning-from-examples]
+  - id: future-of-deep-learning
+    label: The future of deep learning
+    related: [local-generalisation, why-now, pretrained-convnet]
+  - id: staying-up-to-date
+    label: Staying up to date
+    related: [future-of-deep-learning, ml-workflow]
+practices:
+  - id: dl-key-ideas
+    label: Key ideas check
+  - id: dl-learning-plan
+    label: My learning plan
+takeaways:
+  - Deep learning chains simple geometric transformations, trained by gradient descent, to map inputs to outputs. Nothing in it is magic, and nothing in it understands.
+  - "Models generalise locally: they behave well near their training examples and can fail strangely far from them, including on inputs made to fool them."
+  - Treating a model as if it has beliefs or intentions leads to wrong expectations about where it will break.
+  - More data, better data and cleverer reuse, such as pretrained parts, move the boundary of what works, but they do not remove it.
+  - The surest way to stay current is to build small projects, read other people's work and compete or collaborate on real problems.
+---
+import { Checklist, Compare, FlipCards, Reveal, Journal, Idea } from '../../../components/blocks';
+
+## The whole book in a few lines
+
+You have met a lot of ideas. Here they are as one story: data becomes tensors, layers transform them, a loss scores the result, an optimiser nudges weights to lower the loss, and validation data tells you whether the learning generalises. Convolutions suit images, recurrent and one-dimensional convolutions suit sequences, and embeddings turn words into useful coordinates.
+
+<Checklist
+  client:visible
+  id="dl-key-ideas"
+  title="Key ideas check"
+  hint="Tick what you could explain to a friend in your own words."
+  items={[
+    "Why a network needs a loss score and what the optimiser does with it",
+    "What a tensor shape means and how a batch fits in",
+    "How to tell overfitting from underfitting on a training curve",
+    "Why I pick the last layer and loss from the type of problem",
+    "What a convolution filter does and why pooling helps",
+    "Why pretrained parts save data and time",
+    "What an embedding is and why it beats one-hot words",
+    "What temperature changes when a model generates",
+  ]}
+  reflect="The idea I would most like to revisit:"
+  result={[
+    { min: 4, text: "A solid grasp. Pick the unticked items for your next read-through." },
+    { min: 8, text: "You can teach this. Try building something that uses several of them." },
+  ]}
+/>
+
+## What a model actually is
+
+Deep learning is easy to over-read. A trained network is a long chain of simple geometric moves, like stretching, rotating and folding space, tuned until the examples land where they should. That can be extremely useful, yet it is a different thing from understanding.
+
+<Compare
+  client:visible
+  title="What it is, and what it is not"
+  rowLabels={["How it works", "Where it shines", "Where it breaks"]}
+  items={[
+    { title: "A deep network", glyph: "◈", color: "var(--calm)", rows: ["Smooth mapping from inputs to outputs, tuned on examples.", "Close to examples it has seen, with plenty of data.", "Far from its training data, or on inputs crafted to confuse it."] },
+    { title: "A mind", glyph: "☼", color: "var(--warm)", rows: ["Builds abstract models of the world and reasons about them.", "Handles brand-new situations from a few examples.", "Not something current networks do."] },
+  ]}
+/>
+
+<FlipCards
+  client:visible
+  title="Myths and reality"
+  frontLabel="Myth"
+  backLabel="Reality"
+  cards={[
+    { tag: "understanding", front: "The model understands the picture.", back: "It maps pixels to labels that matched during training. It has no idea what a cat is." },
+    { tag: "intentions", front: "The model decided to ignore the rare class.", back: "It had little data for that class, so the numbers favoured the common ones. No decision, only statistics." },
+    { tag: "generalising", front: "If it works on my test set, it works everywhere.", back: "It works on data like the test set. New conditions can break it without warning." },
+    { tag: "scale", front: "Enough layers will eventually give general intelligence.", back: "Bigger models extend the range of local patterns they can store. They do not turn pattern-matching into reasoning." },
+  ]}
+/>
+
+<Idea title="Local generalisation">
+  A network is smooth between the examples it has seen, like a sheet of rubber pinned at many points. Between the pins it behaves sensibly. Far from them, nobody pinned the sheet, so its shape is a guess.
+</Idea>
+
+## Where things may go
+
+Expect models that reuse reusable parts instead of starting blank, more automated search for model designs, and training that mixes the strengths of several approaches. Hype rises faster than evidence, so read claims with a calm eye.
+
+<Reveal
+  client:visible
+  title="How to read a bold claim about AI"
+  steps={[
+    { title: "What was it tested on?", body: "Check whether the test data truly resembles the data the model will meet in real life.", cue: "Narrow tests flatter models." },
+    { title: "What is the baseline?", body: "Ask how a simple method scores. A fancy result next to a weak baseline proves little.", cue: "Compare to something honest." },
+    { title: "What happens off the map?", body: "Look for how it behaves with unusual or adversarial inputs, not only typical ones.", cue: "Strength lives where the data lives." },
+    { title: "Is anyone checking?", body: "Prefer results others have reproduced, with code and data you can inspect.", cue: "Claims that survive reuse are the strong ones." },
+  ]}
+/>
+
+## Your next steps
+
+Skills grow by use. A small project with real data teaches more than another week of reading, and sharing it with others sharpens it further.
+
+<Journal
+  client:visible
+  id="dl-learning-plan"
+  title="My learning plan"
+  hint="Be specific and small. A plan you can start this week beats a grand one."
+  prompts={[
+    "A small project I want to build in the next month:",
+    "The data I will use, and where I will get it:",
+    "The part of this book I will review first:",
+    "Where I will read or follow other practitioners:",
+    "Someone I could share my progress with:",
+  ]}
+/>

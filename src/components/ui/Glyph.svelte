@@ -10,6 +10,27 @@
     <circle cx="196" cy="56" r="4" class="dot" />
   {:else if kind === 'Venn'}
     <circle cx="82" cy="35" r="28" class="ring" /><circle cx="118" cy="35" r="28" class="ring" /><ellipse cx="100" cy="35" rx="10" ry="22" class="on-r" />
+  {:else if kind === 'GradientDescent'}
+    <path d="M6 14 C40 70 70 70 100 34 S160 -4 194 40" class="ln" /><circle cx="52" cy="48" r="6" class="dot" /><path d="M30 28l12 14M68 56l8 2" class="dash" />
+  {:else if kind === 'Neuron'}
+    {#each [14, 35, 56] as y}<path d="M30 {y}L128 35" class="thin" /><circle cx="22" cy={y} r="8" class="node" />{/each}
+    <circle cx="142" cy="35" r="16" class="on-r" /><path d="M162 35h28" class="ln" />
+  {:else if kind === 'TensorShapes'}
+    {#each [0, 1, 2] as i}<rect x={60 + i * 14} y={34 - i * 12} width="56" height="34" rx="3" class={i === 2 ? 'on-r' : 'node'} />{/each}
+    <path d="M70 52h36M70 60h24" class="thin" />
+  {:else if kind === 'FitCurve'}
+    {#each [[20, 50], [44, 28], [70, 40], [96, 18], [124, 36], [152, 14], [178, 26]] as [x, y]}<circle cx={x} cy={y} r="4" class="dot" />{/each}
+    <path d="M10 56 C50 8 90 70 130 24 S170 20 192 14" class="ln" />
+  {:else if kind === 'TrainCurves'}
+    <path d="M10 10V60H192" class="dash" /><path d="M12 14C40 52 70 56 192 58" class="ln" /><path d="M12 22C40 46 70 44 110 40S160 30 192 18" class="thin" />
+  {:else if kind === 'ConvLab'}
+    {#each [0, 1, 2, 3] as r}{#each [0, 1, 2, 3] as c}<rect x={14 + c * 16} y={6 + r * 14} width="14" height="12" rx="2" class={(r + c) % 3 === 0 ? 'on-r' : 'node'} />{/each}{/each}
+    <path d="M90 35h28" class="dash" /><rect x="128" y="18" width="34" height="34" rx="3" class="ring" /><rect x="136" y="26" width="18" height="18" rx="2" class="on-r" />
+  {:else if kind === 'Temperature'}
+    {#each [48, 36, 24, 14, 8, 4] as hh, i}<rect x={20 + i * 29} y={62 - hh} width="20" height={hh} rx="3" class={i === 0 ? 'on-r' : 'node'} />{/each}
+  {:else if kind === 'ProblemPicker'}
+    <circle cx="30" cy="35" r="10" class="node" /><path d="M40 35h30M70 35l40-20M70 35h40M70 35l40 20" class="thin" />
+    {#each [15, 35, 55] as y}<rect x="112" y={y - 7} width="70" height="14" rx="7" class={y === 35 ? 'on-r' : 'node'} />{/each}
   {:else if kind === 'WeekTracker'}
     {#each [0, 1, 2] as r}{#each [0, 1, 2, 3, 4, 5, 6] as d}<rect x={30 + d * 21} y={10 + r * 18} width="17" height="14" rx="3" class={(r * 3 + d) % 4 === 0 ? 'on-r' : 'node'} />{/each}{/each}
   {:else if kind === 'Spectrum'}

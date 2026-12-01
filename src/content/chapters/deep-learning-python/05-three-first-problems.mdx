@@ -1,0 +1,126 @@
+---
+title: Three first problems
+book: deep-learning-python
+order: 5
+minutes: 15
+summary: Sort a problem into yes/no, one-of-many or a number, pick the matching last layer and loss, and test honestly when you have very little data.
+bigIdea: Almost every first network is one of three shapes, and the shape is decided by what you want the last layer to say.
+concepts:
+  - id: binary-classification
+    label: Binary classification
+    related: [last-layer-and-loss, one-hot-encoding, loss-function, activation-functions]
+  - id: multiclass-classification
+    label: Multiclass classification
+    related: [binary-classification, one-hot-encoding, last-layer-and-loss, layers]
+  - id: regression
+    label: Regression
+    related: [last-layer-and-loss, data-preprocessing, k-fold-validation, loss-function]
+  - id: one-hot-encoding
+    label: One-hot encoding
+    related: [multiclass-classification, tensors, one-hot-words]
+  - id: last-layer-and-loss
+    label: Last layer and loss
+    related: [binary-classification, multiclass-classification, regression, loss-function, optimizer]
+  - id: k-fold-validation
+    label: K-fold validation
+    related: [train-validation-test, regression, validation-protocol, overfitting-underfitting]
+practices:
+  - id: dl-recipe-picker
+    label: Pick a recipe for my problem
+  - id: dl-problem-sort
+    label: Sort my own problems
+takeaways:
+  - "Ask first what the answer looks like: a yes/no, one label out of many, or a plain number. That choice fixes the last layer and the loss."
+  - Yes/no uses one sigmoid unit; one-of-many uses one softmax unit per class; a number uses one unit with no squashing.
+  - Words and labels must become numbers first. One-hot encoding turns a category into a row of zeros with a single one.
+  - Numbers on wildly different scales confuse a network, so standardise each column before training.
+  - With only a few hundred examples, a single split is a coin flip. K-fold validation rotates the held-out slice and averages the scores.
+---
+import { Compare, Reveal, Checklist, ProblemPicker, Layers, Idea } from '../../../components/blocks';
+
+## Three questions, three shapes
+
+The three classic starter tasks ask very different things: is this review positive, which of dozens of topics is this news story about, and what will this house sell for? Notice what the answer looks like, because that decides almost everything else.
+
+<Compare
+  client:visible
+  title="Three problems, three recipes"
+  rowLabels={["The question", "Last layer", "Loss to minimise", "Honest score to watch"]}
+  items={[
+    { title: "Yes or no", glyph: "1", color: "var(--green)", tagline: "Is this review kind or harsh?", rows: ["Two possible answers.", "One unit that squashes its output to a probability between 0 and 1.", "Binary cross-entropy: punishes confident wrong answers hard.", "Accuracy, if both answers are about equally common."] },
+    { title: "One of many", glyph: "N", color: "var(--calm)", tagline: "Which of 40 topics is this story?", rows: ["Many answers, exactly one is right.", "One unit per topic, probabilities that add up to 1.", "Categorical cross-entropy: distance between predicted and true spread.", "Accuracy, and whether the right topic is at least in the top few guesses."] },
+    { title: "A number", glyph: "#", color: "var(--warm)", tagline: "What will this house cost?", rows: ["Any value on a continuous scale.", "One unit, no squashing, so it can output anything.", "Mean squared error: big misses count extra.", "Mean absolute error: the average miss in real units, like thousands of dollars."] },
+  ]}
+/>
+
+<Idea title="Why a squash for yes/no">
+  A sigmoid bends any number into the range 0 to 1, so the output can be read as how sure the model is. For a price you would not want that bend, because a price can be any size.
+</Idea>
+
+## Turning things into numbers
+
+Networks only eat numbers. Reviews become lists of word codes, and class names become one-hot rows: a list as long as the number of classes, all zeros except a single one marking the right class.
+
+<Reveal
+  client:visible
+  title="From a news story to a training example"
+  steps={[
+    { title: "Start with raw material", body: "A story about interest rates, tagged by editors as the topic called economy.", cue: "A person can read this. A network cannot." },
+    { title: "Words to codes", body: "Keep only the most common ten thousand words, and swap each word for its rank in that list. Rare words are dropped.", cue: "Why drop rare ones? They are mostly noise and typos." },
+    { title: "Codes to one fixed-size row", body: "Make a row of ten thousand slots and mark a one wherever that word appears. Every story now has the same length." },
+    { title: "Label to one-hot", body: "With forty topics, economy becomes forty slots: thirty-nine zeros and a single one at the economy position.", cue: "The alternative is to keep the label as a plain integer and pick the matching loss." },
+  ]}
+/>
+
+## Sizes that bite
+
+<Layers
+  client:visible
+  shape="stack"
+  title="Do not squeeze the middle"
+  hint="Click a layer to see what it can carry."
+  layers={[
+    { label: "Input row", desc: "Ten thousand numbers describing one story." },
+    { label: "Hidden layer, 64 units", desc: "Wide enough to keep the signals for dozens of classes apart." },
+    { label: "Hidden layer, 4 units", desc: "A trap. Forty topics cannot be told apart through four numbers; information lost here is gone for good.", },
+    { label: "Output, 40 units", desc: "One probability per topic, summing to 1." },
+  ]}
+/>
+
+## Testing when data is scarce
+
+Predicting prices came with only around four hundred training houses. Set aside a hundred for checking and your score swings wildly depending on which hundred you happened to pick.
+
+<Reveal
+  client:visible
+  title="K-fold validation, step by step"
+  steps={[
+    { title: "Slice", body: "Cut the data into k equal slices. Four is common for tiny sets.", cue: "Say 400 houses, four slices of 100." },
+    { title: "Rotate", body: "Train a fresh model on three slices and score it on the fourth. Then repeat so each slice has a turn as the exam." },
+    { title: "Average", body: "Take the mean of the four scores. Because every example was an exam question once, the result is far steadier than any one split." },
+    { title: "Finish", body: "When you have settled the design, train one last model on everything and use it.", cue: "The extra scores cost compute, but data is the scarce thing here." },
+  ]}
+/>
+
+<Idea title="Same numbers, same scale">
+  Houses have a crime rate near 0.1 next to a tax figure near 400. Subtract each column's average and divide by its spread, using numbers from training data only, so no column shouts louder than another.
+</Idea>
+
+## Your turn
+
+<ProblemPicker client:visible id="dl-recipe-picker" />
+
+<Checklist
+  client:visible
+  id="dl-problem-sort"
+  title="Sort my own problems"
+  hint="Tick the sentence that fits, and note which problem you have in mind."
+  items={[
+    "I can say whether my answer is yes/no, one of many, or a number.",
+    "For a yes/no, I know whether the two answers are about equally common.",
+    "For one of many, no hidden layer is narrower than my number of classes.",
+    "My inputs are all numbers, and each column is on a similar scale.",
+    "With fewer than a few thousand examples, I plan to use k-fold scores.",
+  ]}
+  reflect="A problem I could try this on, and which of the three it is:"
+/>

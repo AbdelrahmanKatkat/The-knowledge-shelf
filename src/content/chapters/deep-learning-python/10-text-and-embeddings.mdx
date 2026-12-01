@@ -1,0 +1,106 @@
+---
+title: Teaching networks to read
+book: deep-learning-python
+order: 10
+minutes: 14
+summary: Text becomes tokens, tokens become numbers, and numbers become embeddings, which are positions in space where similar words end up close together.
+bigIdea: Networks cannot read letters, so we turn text into numbers, and the best numbers are learned vectors where meaning is distance.
+concepts:
+  - id: tokenisation
+    label: Tokenisation
+    related: [one-hot-words, word-embeddings, tensors, data-shapes-in-practice]
+  - id: one-hot-words
+    label: One-hot words
+    related: [one-hot-encoding, tokenisation, word-embeddings]
+  - id: word-embeddings
+    label: Word embeddings
+    related: [one-hot-words, pretrained-embeddings, latent-space, layers, tensor-rank-and-shape]
+  - id: pretrained-embeddings
+    label: Pretrained embeddings
+    related: [word-embeddings, pretrained-convnet, small-data-convnet, overfitting-underfitting]
+practices:
+  - id: dl-tokenise-journal
+    label: Tokenise my own text
+  - id: dl-embedding-choice
+    label: Learned or pretrained embeddings
+takeaways:
+  - Tokenising cuts text into pieces (words, characters or word chunks) and gives each piece an integer id.
+  - A one-hot vector is mostly zeros, very long, and says nothing about which words are alike.
+  - An embedding is a short dense vector per word. Training moves related words near each other.
+  - Directions in embedding space can carry meaning, such as a plural or a gender shift.
+  - With little data, borrow embeddings trained on a huge text collection, just as you borrow a pretrained convnet.
+---
+import { Reveal, Compare, Wheel, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## From sentence to numbers
+
+A network only multiplies numbers. To feed it text you need a pipeline: split the text, give every piece an id, then turn the id into a vector.
+
+<Reveal
+  client:visible
+  title="Text to tensor, in four moves"
+  steps={[
+    { title: "Raw text", body: "The tea was cold but the view was lovely.", cue: "Just characters." },
+    { title: "Split into tokens", body: "the, tea, was, cold, but, the, view, was, lovely. Tokens can also be single characters or word chunks.", cue: "Nine tokens." },
+    { title: "Assign integer ids", body: "Every distinct token gets a number from a vocabulary list. Repeated words, like the and was, reuse their number.", cue: "Seven distinct ids." },
+    { title: "Turn ids into vectors", body: "Each id becomes a vector, either a one-hot one or a learned embedding. The sentence is now a grid of numbers.", cue: "A tensor the network can eat." },
+  ]}
+/>
+
+<Wheel
+  client:visible
+  title="Ways to cut text"
+  center="Token"
+  segments={[
+    { label: "Words", color: "var(--calm)", items: ["Short sequences, readable", "Huge vocabulary", "Unknown words are a problem"] },
+    { label: "Characters", color: "var(--warm)", items: ["Tiny vocabulary", "Very long sequences", "Meaning is spread thin"] },
+    { label: "Word chunks", color: "var(--green)", items: ["Common words stay whole", "Rare words split into pieces", "A middle path"] },
+  ]}
+/>
+
+## One-hot versus embedding
+
+The simplest vector for a word is a long row of zeros with a single one at the word position. With twenty thousand words that is twenty thousand numbers, nearly all zero, and cat is no closer to kitten than to carburettor. An embedding fixes both problems.
+
+<Compare
+  client:visible
+  title="One-hot or embedding?"
+  rowLabels={["Length", "Contents", "Similar words", "Where it comes from"]}
+  items={[
+    { title: "One-hot", glyph: "▏", color: "var(--hyper)", rows: ["As long as the vocabulary", "Zeros and a single one", "No relationship at all", "Fixed by a rule"] },
+    { title: "Embedding", glyph: "●", color: "var(--green)", rows: ["Short, often tens to hundreds", "Dense real numbers", "Nearby in space", "Learned during training"] },
+  ]}
+/>
+
+<Idea title="Meaning as distance">
+  Picture a map where each word is a pin. Training nudges pins so that words used in similar contexts sit near each other. Even directions can mean something, like a consistent step from singular to plural.
+</Idea>
+
+## Learn your own, or borrow
+
+If your text collection is small, a freshly learned embedding has little to learn from. Embeddings pretrained on a vast corpus give you a head start, in the same spirit as a pretrained convnet. If your text is large or very specialised, learning your own is fine.
+
+<Checklist
+  client:visible
+  id="dl-embedding-choice"
+  title="Learned or pretrained embeddings"
+  items={[
+    "I know roughly how many examples of text I have.",
+    "My language and topic are close to what pretrained embeddings were trained on.",
+    "If my data is small, I will try borrowed embeddings first.",
+    "I will compare against learning my own on the validation set.",
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="dl-tokenise-journal"
+  title="Tokenise my own text"
+  hint="Pick one short sentence from something you actually need to classify."
+  prompts={[
+    "My sentence:",
+    "My tokens (words, characters or chunks) and why:",
+    "Words that would be unknown or rare, and what I would do about them:",
+    "Two words I would expect to sit close together after training:",
+  ]}
+/>

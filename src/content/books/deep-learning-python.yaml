@@ -1,0 +1,16 @@
+title: Deep Learning with Python
+subtitle: From tensors and gradients to convnets, sequences and generative models
+author: François Chollet
+year: 2018
+category: ai
+fields: [mathematics, engineering]
+tags: [deep learning, neural networks, Keras, computer vision, sequences]
+status: live
+color: "#27506e"
+motif: network
+sensitive: false
+order: 3
+blurb: >-
+  How neural networks actually learn. Play with a neuron, roll a ball down a loss curve,
+  slide a filter over a picture and watch a model overfit, then use recipes and checklists
+  when you build your own.

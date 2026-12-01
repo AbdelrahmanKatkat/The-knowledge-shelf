@@ -1,0 +1,140 @@
+---
+title: What is deep learning?
+book: deep-learning-python
+order: 1
+minutes: 13
+summary: See how AI, machine learning and deep learning nest inside each other, why learning means finding better ways to look at data, and why this idea took off only recently.
+bigIdea: Deep learning means stacking many simple steps, each one re-describing the data a little more usefully, until the answer becomes easy to read off.
+concepts:
+  - id: ai-ml-dl
+    label: AI, machine learning and deep learning
+    related: [learning-from-examples, classic-ml, layers-of-representations]
+  - id: learning-from-examples
+    label: Learning from examples
+    related: [ai-ml-dl, loss-function, train-validation-test, gradient-descent]
+  - id: layers-of-representations
+    label: Layers of representations
+    related: [layers, convolution, feature-map, tensors]
+  - id: classic-ml
+    label: Classic machine learning
+    related: [ai-ml-dl, feature-engineering, why-now]
+  - id: why-now
+    label: Why now?
+    related: [classic-ml, pretrained-convnet, future-of-deep-learning]
+practices:
+  - id: dl-right-tool
+    label: Is deep learning the right tool?
+takeaways:
+  - AI is the big goal of automating thinking tasks. Machine learning is one way to get there, and deep learning is one kind of machine learning.
+  - Ordinary programming turns rules plus data into answers. Machine learning turns data plus answers into rules.
+  - "Learning needs three ingredients: example inputs, the outputs you want, and a score for how wrong the current attempt is."
+  - Depth means many successive re-descriptions of the data, each built on the last, all learned rather than hand-designed.
+  - Faster chips, huge datasets and better training tricks arrived together, which is why the idea finally worked at scale.
+---
+import { Layers, Compare, Cycle, Reveal, Checklist, Idea } from '../../../components/blocks';
+
+## Three nested ideas
+
+People use AI, machine learning and deep learning as if they meant the same thing. They are circles inside circles, and each one is a narrower way of getting a computer to do something clever.
+
+<Layers
+  client:visible
+  title="AI, ML, DL: nested circles"
+  hint="Click a ring to see what it adds."
+  layers={[
+    { label: "Deep learning", desc: "Machine learning done with many stacked layers, almost always neural networks. The part behind modern speech, vision and translation." },
+    { label: "Machine learning", desc: "Instead of writing the rules, show the computer examples and let it find the rules itself." },
+    { label: "Artificial intelligence", desc: "Any attempt to automate tasks that normally need a human mind, including old rule-based programs that learn nothing." },
+  ]}
+/>
+
+<Idea title="Flipping the recipe">
+  A normal program takes rules and data and produces answers. A learning system takes data and the answers you already know, and produces the rules. Those rules are then used on data it has never met.
+</Idea>
+
+## Learning is finding a better view
+
+To learn, a system needs examples, the right answers for them, and a way to score how far off it currently is. That score is the feedback that steers every adjustment. The real job is to re-describe the data so the answer becomes obvious, much as a map in a different projection can make a route easy to see.
+
+<Layers
+  client:visible
+  shape="stack"
+  title="A stack of re-descriptions"
+  hint="Read bottom to top, like a photo being understood."
+  layers={[
+    { label: "Answer", desc: "The final read-out, for example: this is a cat." },
+    { label: "Parts and objects", desc: "Ears, eyes, whiskers combined into bigger shapes." },
+    { label: "Edges and textures", desc: "Short lines, corners and patches of fur-like pattern." },
+    { label: "Raw pixels", desc: "Just a grid of brightness numbers with no meaning yet." },
+  ]}
+/>
+
+The word deep only counts these layers. It says nothing about deep understanding, and these networks are inspired by the brain but are not models of it.
+
+## Old way versus new way
+
+Before deep learning, people hand-crafted the useful measurements, a job called feature engineering. A network now learns its own.
+
+<Compare
+  client:visible
+  title="Classic ML versus deep learning"
+  rowLabels={["Who picks the features?", "Layers of learning", "Typical data", "Effort moves to"]}
+  items={[
+    { title: "Classic ML", glyph: "⚙", color: "var(--hypo)", rows: ["A person designs them by hand.", "One or two.", "Neat tables of numbers.", "Designing good inputs."] },
+    { title: "Deep learning", glyph: "≋", color: "var(--calm)", rows: ["The network learns them.", "Tens or hundreds.", "Images, sound, text, raw signals.", "Gathering data and tuning the model."] },
+  ]}
+/>
+
+## The learning loop
+
+Every deep-learning system follows the same beat. This loop is the engine behind the whole book.
+
+<Cycle
+  client:visible
+  title="Guess, score, adjust, repeat"
+  center="Learn"
+  steps={[
+    { label: "Guess", desc: "The network turns an input into an output, at first nearly at random." },
+    { label: "Score", desc: "Compare the guess to the known answer and get one number for how wrong it was." },
+    { label: "Adjust", desc: "Nudge every internal setting a tiny bit in the direction that lowers the score." },
+    { label: "Repeat", desc: "Do this over thousands of examples until the guesses become good." },
+  ]}
+/>
+
+## Why it took off now
+
+The core ideas are old. Three things changed together, and each one alone was not enough.
+
+<Reveal
+  client:visible
+  title="Three ingredients that arrived together"
+  steps={[
+    { title: "Faster hardware", body: "Chips built for graphics turned out to be superb at the repeated arithmetic networks need, making huge training runs affordable." },
+    { title: "Big datasets", body: "Cameras, the web and phones created oceans of labelled examples. A network fed thousands of examples can beat one fed dozens." },
+    { title: "Better training tricks", body: "Improved ways to start, adjust and stabilise training let networks with many layers learn at all, rather than stall." },
+  ]}
+/>
+
+## Practice: is it the right tool?
+
+Deep learning is powerful but not always sensible. Use this before reaching for it.
+
+<Checklist
+  client:visible
+  id="dl-right-tool"
+  title="Is deep learning the right tool?"
+  hint="Tick what is true for your problem."
+  items={[
+    "I cannot write simple rules that solve it (like recognising a face).",
+    "I have many examples, ideally thousands or more.",
+    "I know the right answer for most of those examples.",
+    "The inputs are raw: pictures, sound or text.",
+    "A wrong answer now and then is acceptable.",
+    "I have already tried a simple baseline to compare against.",
+  ]}
+  reflect="What is the simplest approach I should try first?"
+  result={[
+    { min: 0, text: "Probably start with plain rules or a simple model." },
+    { min: 4, text: "Deep learning is a reasonable candidate." },
+  ]}
+/>

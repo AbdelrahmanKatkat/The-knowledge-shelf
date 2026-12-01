@@ -1,0 +1,131 @@
+---
+title: Generalisation
+book: deep-learning-python
+order: 6
+minutes: 16
+summary: A model that aces its practice questions can still fail on new ones. Learn to spot overfitting and underfitting, split your data honestly, and reach for the right remedy.
+bigIdea: The goal is never a low score on data the model has seen, but a good score on data it has not.
+concepts:
+  - id: train-validation-test
+    label: Training, validation and test sets
+    related: [overfitting-underfitting, validation-protocol, k-fold-validation, baseline]
+  - id: overfitting-underfitting
+    label: Overfitting and underfitting
+    related: [regularisation, dropout, train-validation-test, data-augmentation, scale-up-then-regularise]
+  - id: regularisation
+    label: Regularisation
+    related: [overfitting-underfitting, dropout, scale-up-then-regularise, layers]
+  - id: dropout
+    label: Dropout
+    related: [regularisation, overfitting-underfitting, recurrent-dropout]
+  - id: data-preprocessing
+    label: Data preprocessing
+    related: [feature-engineering, regression, tensors, data-shapes-in-practice]
+  - id: feature-engineering
+    label: Feature engineering
+    related: [data-preprocessing, classic-ml, layers-of-representations]
+  - id: ml-branches
+    label: The branches of machine learning
+    related: [learning-from-examples, ai-ml-dl, binary-classification, regression]
+practices:
+  - id: dl-training-doctor
+    label: Training doctor
+  - id: dl-split-check
+    label: Is my evaluation honest?
+takeaways:
+  - Generalising means doing well on data the model has never seen. A perfect training score alone proves nothing, because the model may simply have memorised.
+  - "Keep three piles: training to learn from, validation to tune choices against, and test to open once at the very end."
+  - Underfitting means the model has not learned the pattern yet; overfitting means it is learning the noise. The remedies point in opposite directions.
+  - More data is the best cure for overfitting. When you cannot get it, shrink the model, penalise big weights, add dropout, or stop earlier.
+  - "Tidy inputs help every model: small, similar scales, missing values filled in, and features that make the pattern easier to see."
+---
+import { FitCurve, TrainCurves, Compare, FlipCards, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## Memorising is not learning
+
+Imagine a student who gets every question right on last year's exam because they learned the answer key by heart. Give them a fresh paper and they struggle. Networks do the same, and bigger networks have more room to memorise.
+
+<FitCurve client:visible />
+
+<Idea title="Try this">
+  Set the flexibility low and watch the curve miss the wave: underfitting. Push it to the top with few points and it wiggles through every dot while missing the hollow ones: overfitting. Then add more data or the regularisation switch.
+</Idea>
+
+## Three piles of data
+
+If you tune your design while peeking at one set of scores, your choices slowly bend toward that set, even though the model never trained on it. So the data is split into three piles.
+
+<FlipCards
+  client:visible
+  title="Three piles, three jobs"
+  frontLabel="Pile"
+  backLabel="Its job"
+  cards={[
+    { tag: "the study material", front: "Training set", back: "The only data the model learns weights from. It sees this again and again." },
+    { tag: "the practice exam", front: "Validation set", back: "Used to compare designs and decide when to stop. Each peek leaks a little, so it can be reused only so many times." },
+    { tag: "the final exam", front: "Test set", back: "Locked away until the design is finished. One look, one honest number." },
+  ]}
+/>
+
+## Watching it happen
+
+Plot the loss, which is the model's error score, for both piles after every pass over the data, called an epoch.
+
+<TrainCurves client:visible />
+
+<Idea title="Reading the gap">
+  Early on both lines fall together. Later the training line keeps sinking while the validation line turns back up. That turning point is when memorising begins to beat learning.
+</Idea>
+
+## Remedies
+
+<Compare
+  client:visible
+  title="Ways to fight overfitting"
+  rowLabels={["The idea", "How it helps", "Cost"]}
+  items={[
+    { title: "Smaller network", glyph: "▼", color: "var(--hypo)", rows: ["Fewer layers or fewer units.", "Less capacity to memorise, so it must keep only general patterns.", "Too small and it underfits."] },
+    { title: "Weight penalty", glyph: "λ", color: "var(--calm)", rows: ["Add a charge to the loss for large weights.", "Pushes the model toward gentle, simple rules.", "One more setting to tune."] },
+    { title: "Dropout", glyph: "✕", color: "var(--warm)", rows: ["Randomly switch off a share of a layer's outputs in each training step.", "No unit can rely on a single partner, so knowledge spreads out.", "Training takes a bit longer to settle."] },
+    { title: "More data", glyph: "+", color: "var(--green)", rows: ["Collect or generate more examples.", "Harder to memorise a bigger pile, so patterns win.", "Often expensive."] },
+  ]}
+/>
+
+## Getting data ready
+
+Tidy inputs make learning easier. Keep values small and on similar scales, fill gaps with a neutral value such as zero (and tell the model nothing is there), and hand over features that make the idea obvious. A clock face is hard to read from raw pixel positions but easy from two numbers: the hour angle and the minute angle. That craft is called feature engineering, and deep nets need less of it than older methods, but good features still save time and data.
+
+## The wider map
+
+Everything so far is supervised learning: examples come with answers. Other branches exist: unsupervised learning finds structure in unlabelled data, self-supervised learning makes its own labels from the data, and reinforcement learning learns by trial and reward.
+
+## Your turn
+
+<Menu
+  client:visible
+  id="dl-training-doctor"
+  title="Training doctor"
+  hint="For each symptom, collect the remedies you would try first."
+  when="If my training shows"
+  then="I will try"
+  states={[
+    { id: "overfit", label: "Overfitting", color: "var(--hyper)", ideas: ["Add dropout between layers", "Shrink the layers", "Add a weight penalty", "Stop at the best validation epoch", "Gather or augment more data"] },
+    { id: "underfit", label: "Underfitting", color: "var(--hypo)", ideas: ["Add layers or units", "Train for more epochs", "Check the features carry the signal", "Lower the weight penalty"] },
+    { id: "stuck", label: "Not learning at all", color: "var(--fawn)", ideas: ["Check labels line up with inputs", "Confirm the last layer and loss match the task", "Try a different learning rate", "Test on a tiny sample to see if it can memorise"] },
+    { id: "wobbly", label: "Unstable loss", color: "var(--warm)", ideas: ["Lower the learning rate", "Standardise the inputs", "Use bigger batches", "Check for rare extreme values"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="dl-split-check"
+  title="Is my evaluation honest?"
+  items={[
+    "My test data was set aside before I started tuning.",
+    "No example appears in more than one pile, including near-duplicates.",
+    "Preprocessing numbers came from training data only.",
+    "If the data has a time order, validation and test come after training in time.",
+    "I have looked at the test score once.",
+  ]}
+  reflect="One place my current setup could leak, and how I would fix it:"
+/>

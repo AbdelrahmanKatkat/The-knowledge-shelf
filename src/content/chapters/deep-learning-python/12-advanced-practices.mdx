@@ -1,0 +1,160 @@
+---
+title: Advanced practices
+book: deep-learning-python
+order: 12
+minutes: 15
+summary: Go beyond a plain stack of layers. Wire networks as graphs, let the training run supervise itself, and tune and combine models like a craftsperson.
+bigIdea: "Once a model stops being a straight line of layers, you need three things: a way to draw the wiring, a way to watch and steer training, and a habit of trying many versions."
+concepts:
+  - id: functional-api
+    label: The functional API
+    related: [layer-graphs, layers, keras-workflow, multi-input-output]
+  - id: multi-input-output
+    label: Multiple inputs and outputs
+    related: [functional-api, loss-function, layer-graphs]
+  - id: callbacks
+    label: Callbacks
+    related: [overfitting-underfitting, tensorboard, train-validation-test, regularisation]
+  - id: tensorboard
+    label: TensorBoard
+    related: [callbacks, overfitting-underfitting]
+  - id: normalisation-and-separable-conv
+    label: Normalisation and separable convolutions
+    related: [convolution, data-preprocessing, learning-rate, small-data-convnet]
+  - id: hyperparameter-tuning
+    label: Hyperparameter tuning
+    related: [validation-protocol, overfitting-underfitting, ml-workflow]
+  - id: ensembling
+    label: Model ensembling
+    related: [hyperparameter-tuning, overfitting-underfitting, train-validation-test]
+practices:
+  - id: dl-callback-plan
+    label: Plan my training callbacks
+  - id: dl-hyperparameter-log
+    label: Hyperparameter log
+  - id: dl-wiring-sketch
+    label: Sketch a wiring diagram
+takeaways:
+  - A plain stack suits one input and one output. Real tasks often need several inputs, several outputs, or branches that rejoin, and the functional style lets you wire those.
+  - Callbacks are small helpers that watch training from the inside, saving the best moment, stopping early or lowering the learning rate, so you do not have to guess the right number of epochs.
+  - Batch normalisation keeps the numbers flowing through a deep network on a comfortable scale, and residual shortcuts keep the learning signal alive.
+  - Tuning is a loop of guessing, training, scoring on validation data, and trying again. Keep a log, because memory will not.
+  - Several different models averaged together usually beat any single one, as long as they make different mistakes.
+---
+import { Compare, Layers, Reveal, Menu, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Beyond the straight line
+
+A plain stack of layers is like a single-lane road: one thing goes in, one thing comes out. Many problems are more like a road network. A shop might want to predict price from a photo and a text description, or one image network might need to guess both age and gender. For that you wire layers as a graph.
+
+<Compare
+  client:visible
+  title="Stack versus graph"
+  rowLabels={["Shape of the wiring", "Good for", "What you write"]}
+  items={[
+    { title: "Plain stack", glyph: "▤", color: "var(--calm)", rows: ["One line: each layer feeds the next.", "One input, one output, simple flow.", "A list of layers in order."] },
+    { title: "Graph (functional style)", glyph: "⌘", color: "var(--warm)", rows: ["Branches, merges and side paths.", "Several inputs, several outputs, shortcuts.", "Call each layer on a tensor and pass results along by name."] },
+  ]}
+/>
+
+<Idea title="Layers are just functions">
+  In the graph style you treat each layer as a function: tensor in, tensor out. Connect the output of one to the input of several others, and join branches back together with a merge step, such as stacking the pieces end to end.
+</Idea>
+
+## Several inputs, several outputs
+
+Branches that read different kinds of data can be merged mid-way, and a model can end in several heads, each with its own job and its own score. The training then needs one single number to push down, so the separate scores are combined, often with weights when their scales differ.
+
+<Layers
+  client:visible
+  title="A model with two inputs and two heads"
+  shape="stack"
+  layers={[
+    { label: "Inputs", desc: "A photo goes into one branch and a short text description into another. Each uses the layers that suit its kind of data.", color: "var(--calm)" },
+    { label: "Separate branches", desc: "Convolution layers read the picture, a text-reading branch handles the words. Each squeezes its input into a compact summary vector.", color: "var(--hypo)" },
+    { label: "Merge", desc: "The two summaries are joined end to end into one longer vector, so later layers see both sources at once.", color: "var(--warm)" },
+    { label: "Shared body", desc: "A few dense layers mix the combined information.", color: "var(--green)" },
+    { label: "Two heads", desc: "One output predicts a price, another predicts a category. Each has its own loss, and the losses are summed, optionally with weights, into a single training score.", color: "var(--fawn)" },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="dl-wiring-sketch"
+  title="Sketch a wiring diagram"
+  hint="Pick a task that uses more than one kind of data."
+  prompts={[
+    "A prediction I would like to make, using more than one source of information:",
+    "The inputs (and what shape or type each is):",
+    "How I would summarise each input before merging:",
+    "The outputs I want, and which loss fits each:",
+  ]}
+/>
+
+## Letting training watch itself
+
+Guessing the number of epochs in advance is wasteful: stop early and you underfit, stop late and you overfit. A callback is a small helper that runs at the end of every epoch and can look at the validation score. It can keep the best copy of the model, halt when progress stalls, or turn the learning rate down when the loss plateaus. A visual dashboard called TensorBoard draws the curves live so you can watch the run instead of reading numbers.
+
+<Reveal
+  client:visible
+  title="What a good training run does for you"
+  steps={[
+    { title: "Save the best moment", body: "After each epoch the helper compares the validation score with the best so far and keeps the weights only if it improved.", cue: "Your final model is the peak, not the last epoch." },
+    { title: "Stop when progress stalls", body: "If validation score has not improved for a set number of epochs (the patience), training halts. No more hours spent memorising noise.", cue: "Patience too short stops on a bump, too long wastes time." },
+    { title: "Cool the learning rate", body: "When the loss plateaus, multiply the step size by a small factor such as one tenth. Smaller steps can settle into a finer valley.", cue: "Big steps early, careful steps late." },
+    { title: "Watch it live", body: "A dashboard plots training and validation curves, layer histograms and the model graph, so a problem shows up as a picture.", cue: "A picture of the run beats a wall of numbers." },
+  ]}
+/>
+
+<Menu
+  client:visible
+  id="dl-callback-plan"
+  title="Plan my training callbacks"
+  hint="Pick a situation and note which helper you would switch on."
+  when="If my run shows"
+  then="I will switch on"
+  states={[
+    { id: "peaks", label: "Validation peaks then worsens", color: "var(--hyper)", ideas: ["Keep only the best weights", "Stop early with a modest patience"] },
+    { id: "flat", label: "Loss flat for many epochs", color: "var(--hypo)", ideas: ["Reduce the learning rate on plateau", "Check the curves on a dashboard"] },
+    { id: "long", label: "Run is very long and costly", color: "var(--warm)", ideas: ["Early stopping", "Save checkpoints so a crash loses nothing"] },
+  ]}
+/>
+
+## Keeping deep networks healthy
+
+Deep nets are fussy about the scale of numbers passing through them. Batch normalisation rescales each layer output so it has a steady average and spread, which makes training smoother and often faster. A residual shortcut adds a layer input back to its output, giving the learning signal an express lane through many layers. Depthwise separable convolution splits a convolution into two cheap steps: first filter each channel on its own, then mix channels with tiny one by one filters. It uses far fewer parameters, which suits small datasets.
+
+<Compare
+  client:visible
+  title="Three tools for deeper models"
+  rowLabels={["What it does", "Why it helps", "Watch out for"]}
+  items={[
+    { title: "Batch normalisation", glyph: "≈", color: "var(--calm)", rows: ["Re-centres and rescales values inside the network.", "Smoother, faster, steadier training.", "Behaves differently while training and when predicting."] },
+    { title: "Residual shortcut", glyph: "↷", color: "var(--green)", rows: ["Adds a layer input to its output.", "Keeps the signal from fading in deep stacks.", "Shapes on both sides of the add must match."] },
+    { title: "Separable convolution", glyph: "▥", color: "var(--warm)", rows: ["Filters each channel separately, then mixes channels.", "Fewer parameters, so less overfitting on small data.", "Not a gain if channels depend strongly on each other early on."] },
+  ]}
+/>
+
+## Tuning and combining
+
+The settings you pick before training, such as the number of layers, units per layer or learning rate, are hyperparameters. Nobody can compute the best ones, so you guess, train, score on validation data and repeat, ideally with an automatic search. One trap: every round of tuning leaks a little information from the validation set into your choices, so keep the test set untouched until the end. Finally, averaging the predictions of several different good models often beats the best single one, because their mistakes partly cancel.
+
+<Checklist
+  client:visible
+  id="dl-hyperparameter-log"
+  title="Hyperparameter log"
+  hint="Tick what you have set up for a tuning session."
+  items={[
+    "I fixed a validation set and I am not touching the test set",
+    "I change one or two settings at a time and write down each change",
+    "I record layers, units, learning rate and the best validation score for every run",
+    "I tried a few very different settings first, not only tiny tweaks",
+    "I have a stopping rule for tuning so I do not overfit the validation set",
+    "I tried averaging my best few models at the end",
+  ]}
+  reflect="The setting that surprised me most when I changed it:"
+  result={[
+    { min: 3, text: "A decent log. Next time you will be able to explain why a model won." },
+    { min: 6, text: "Excellent discipline. This is what careful tuning looks like." },
+  ]}
+/>

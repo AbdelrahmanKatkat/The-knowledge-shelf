@@ -1,0 +1,114 @@
+---
+title: Sequences and memory
+book: deep-learning-python
+order: 11
+minutes: 17
+summary: Recurrent networks read one step at a time and carry a memory forward. LSTM and GRU keep that memory from fading, and a one-dimensional convnet is a fast alternative.
+bigIdea: For data where order matters, a network needs a state that travels along the sequence, and gates that decide what to remember and what to forget.
+concepts:
+  - id: recurrent-network
+    label: Recurrent network
+    related: [word-embeddings, layers, tensor-rank-and-shape, backpropagation, lstm-and-gru]
+  - id: lstm-and-gru
+    label: LSTM and GRU
+    related: [recurrent-network, activation-functions, recurrent-dropout, gradient-descent]
+  - id: recurrent-dropout
+    label: Recurrent dropout
+    related: [dropout, overfitting-underfitting, lstm-and-gru, regularisation]
+  - id: bidirectional-and-stacking
+    label: Bidirectional and stacked layers
+    related: [recurrent-network, lstm-and-gru, scale-up-then-regularise]
+  - id: conv1d-sequences
+    label: One-dimensional convnets for sequences
+    related: [convolution, pooling, recurrent-network, baseline]
+practices:
+  - id: dl-sequence-menu
+    label: Sequence toolbox
+  - id: dl-sequence-checklist
+    label: Before I pick a sequence model
+takeaways:
+  - A recurrent layer loops over time steps, passing a state from each step to the next.
+  - A plain recurrent layer forgets quickly because learning signals fade across many steps.
+  - LSTM and GRU add gates that choose what to keep, what to update and what to ignore.
+  - Recurrent dropout fights overfitting without breaking the memory, and stacking or reading both directions adds power.
+  - A 1D convnet finds local patterns cheaply, but it ignores long-range order unless combined with a recurrent layer.
+---
+import { Cycle, Compare, Reveal, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## Reading one step at a time
+
+A sentence, a week of weather, a heartbeat trace: each is a list where order carries meaning. A recurrent layer reads the first element, produces a small summary called the state, then reads the second element together with that state, and so on. Press play and follow the state around.
+
+<Cycle
+  client:visible
+  title="A recurrent layer unrolled"
+  center="state"
+  steps={[
+    { label: "Read item", desc: "Take the next element of the sequence, such as the next word or reading.", color: "var(--calm)" },
+    { label: "Mix with memory", desc: "Combine that element with the state left by the previous step.", color: "var(--warm)" },
+    { label: "New state", desc: "The mixture becomes the updated memory, passed to the next step.", color: "var(--green)" },
+    { label: "Move on", desc: "Slide to the following element. The same weights are used again at every step.", color: "var(--hypo)" },
+  ]}
+/>
+
+<Idea title="Same weights, every step">
+  The layer is one small piece of machinery reused along the sequence, much like one filter reused across an image. That is why a sequence can be any length.
+</Idea>
+
+## Why memory fades, and the gate fix
+
+When a plain recurrent layer is trained, learning signals must travel backwards through every step. Over many steps they shrink to almost nothing, so early information is effectively forgotten. LSTM and GRU layers add gates, small switches that let useful information ride along untouched.
+
+<Reveal
+  client:visible
+  title="What the gates decide"
+  steps={[
+    { title: "Forget gate", body: "Looks at the new input and the old state, and decides which parts of the old memory are no longer needed.", cue: "Clean the shelf." },
+    { title: "Input gate", body: "Decides which parts of the new information deserve a place in memory.", cue: "Pick what to store." },
+    { title: "Carry lane", body: "A separate lane lets the stored memory flow forward with little change, so signals survive many steps.", cue: "A fast lane for memory." },
+    { title: "Output gate", body: "Chooses which part of memory to show the next layer right now.", cue: "Speak only what is needed." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Which sequence layer?"
+  rowLabels={["Memory", "Cost", "Good for", "Weak spot"]}
+  items={[
+    { title: "SimpleRNN", glyph: "∿", color: "var(--hyper)", rows: ["Short, fades fast", "Cheapest", "Very short sequences", "Long-range order"] },
+    { title: "LSTM", glyph: "◈", color: "var(--green)", rows: ["Long, gated", "Heavier", "Long text and signals", "Slower to train"] },
+    { title: "GRU", glyph: "◇", color: "var(--warm)", rows: ["Long, simpler gates", "Lighter than LSTM", "A cheaper LSTM alternative", "Slightly less capacity"] },
+    { title: "Conv1D", glyph: "▤", color: "var(--calm)", rows: ["Local windows only", "Very cheap and fast", "Spotting short patterns", "Needs help for long order"] },
+  ]}
+/>
+
+## Getting more from a sequence model
+
+<Menu
+  client:visible
+  id="dl-sequence-menu"
+  title="Sequence toolbox"
+  hint="Add your own ideas under each situation."
+  when="If my sequence model shows"
+  then="I will try"
+  states={[
+    { id: "overfit", label: "Overfitting", color: "var(--hyper)", ideas: ["Recurrent dropout inside the layer", "Fewer units or one less layer", "More data or noise added to inputs"] },
+    { id: "underfit", label: "Underfitting", color: "var(--hypo)", ideas: ["Stack another recurrent layer", "More units per layer", "Train longer"] },
+    { id: "order", label: "Order matters both ways", color: "var(--warm)", ideas: ["Bidirectional wrapper, reading forwards and backwards", "Compare with a plain forward model"] },
+    { id: "slow", label: "Too slow to train", color: "var(--calm)", ideas: ["Try a Conv1D front end", "Switch LSTM to GRU", "Shorten the sequences"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="dl-sequence-checklist"
+  title="Before I pick a sequence model"
+  items={[
+    "I know whether order matters or counting words would be enough.",
+    "I tried a simple, cheap baseline first.",
+    "I chose a gated layer if my sequences are long.",
+    "I will add recurrent dropout once the model starts to overfit.",
+    "I will test a bidirectional or stacked version only after the simple one works.",
+  ]}
+  reflect="The sequence I care about is… and order matters because…"
+/>

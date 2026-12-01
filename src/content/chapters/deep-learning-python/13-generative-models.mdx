@@ -1,0 +1,131 @@
+---
+title: Generative deep learning
+book: deep-learning-python
+order: 13
+minutes: 16
+summary: Models that make new text and images. See how sampling temperature trades safety for surprise, how style is separated from content, and how autoencoders and GANs learn a map of possibilities.
+bigIdea: A generative model learns the shape of what is possible, then you explore that space by sampling from it.
+concepts:
+  - id: text-generation
+    label: Text generation
+    related: [recurrent-network, lstm-and-gru, sampling-temperature, tokenisation]
+  - id: sampling-temperature
+    label: Sampling temperature
+    related: [text-generation, last-layer-and-loss]
+  - id: deepdream
+    label: DeepDream
+    related: [filter-visualisation, gradient-descent, feature-map]
+  - id: style-transfer
+    label: Neural style transfer
+    related: [pretrained-convnet, layers-of-representations, loss-function, deepdream]
+  - id: variational-autoencoder
+    label: Variational autoencoders
+    related: [latent-space, gan, loss-function]
+  - id: gan
+    label: Generative adversarial networks
+    related: [latent-space, variational-autoencoder, convolution]
+  - id: latent-space
+    label: Latent space
+    related: [word-embeddings, variational-autoencoder, gan]
+practices:
+  - id: dl-temperature-journal
+    label: Pick a temperature for the job
+  - id: dl-latent-walk
+    label: Imagine a walk through latent space
+takeaways:
+  - A text model does not write whole passages. It predicts one next piece at a time, and you feed each pick back in to continue.
+  - Temperature reshapes the odds. Low gives safe, repetitive output; high gives variety and, eventually, nonsense. The best value depends on the job.
+  - Style transfer works because deep layers capture content and the correlations between feature maps capture style, so you can keep one and borrow the other.
+  - A latent space is a compressed map where nearby points decode to similar results, so moving along it blends or edits what you generate.
+  - Autoencoders learn the map by compressing and rebuilding; GANs learn it from a forger and a detective pushing each other to improve.
+---
+import { Temperature, Compare, Cycle, Reveal, Journal, Idea } from '../../../components/blocks';
+
+## Writing one piece at a time
+
+A language model is trained to guess the next piece of text given what came before. To make it write, you give it a short starting phrase, ask for odds over the next piece, pick one, add it to the phrase, and ask again. The big question is how you pick. Always taking the top choice gives dull, looping text. Rolling dice by the model odds gives variety. A single dial, temperature, lets you stretch or squash those odds.
+
+<Temperature
+  client:visible
+  title="Temperature: safe or adventurous?"
+  prompt="After a long day on the trail, we finally reached the"
+  candidates={[
+    { word: "summit", score: 3.4 },
+    { word: "camp", score: 3.0 },
+    { word: "river", score: 2.2 },
+    { word: "village", score: 1.6 },
+    { word: "ocean", score: 0.6 },
+    { word: "keyboard", score: -1.5 },
+  ]}
+/>
+
+<Idea title="Why one dial is enough">
+  Low temperature sharpens the odds so the favourite nearly always wins. High temperature flattens them so even long shots get picked. The model is the same either way; only the dice change.
+</Idea>
+
+<Journal
+  client:visible
+  id="dl-temperature-journal"
+  title="Pick a temperature for the job"
+  prompts={[
+    "A task where I want reliable, predictable output (and a low setting):",
+    "A task where I want fresh ideas (and a higher setting):",
+    "What goes wrong if I set it too low for creative work:",
+    "What goes wrong if I set it too high for factual work:",
+  ]}
+/>
+
+## Borrowing a style
+
+Pretrained image networks represent content in their deeper layers: what objects are where. Style is different. It lives in how feature maps in a layer move together, which textures and colours tend to appear side by side. A style-transfer run starts from your photo and nudges its pixels to lower two scores at once: how far its deep content has drifted from the original, and how far its texture statistics are from a painting.
+
+<Reveal
+  client:visible
+  title="How style transfer works, step by step"
+  steps={[
+    { title: "Pick three images", body: "Your photo (content), a painting (style), and a working copy that starts as the photo.", cue: "Only the working copy changes." },
+    { title: "Measure content", body: "Compare deep-layer activations of the working copy with those of the photo. A small gap means the scene is still recognisable.", cue: "Deep layers know what is there." },
+    { title: "Measure style", body: "In several layers, record how feature maps correlate with each other. Compare these patterns for the working copy and the painting.", cue: "Correlations capture texture, not layout." },
+    { title: "Nudge the pixels", body: "Add the two gaps into one score and use gradient descent on the pixels themselves, again and again.", cue: "The image is the thing being trained." },
+  ]}
+/>
+
+## Maps of possibility
+
+Imagine squeezing every face photo down to a short list of numbers, like a few dials, and then rebuilding the face from those dials. If it works, the dials form a latent space: a compact map where each point is a plausible face and nearby points look alike. A variational autoencoder learns the map by compressing and rebuilding, with a gentle rule that keeps the map smooth with no big gaps. A GAN learns it differently, by playing a game.
+
+<Cycle
+  client:visible
+  title="The GAN game"
+  hint="Press play and watch the two players improve together."
+  center="Forger vs detective"
+  steps={[
+    { label: "Forger makes a fake", desc: "The generator turns random numbers into an image, at first just noise." },
+    { label: "Detective inspects", desc: "The discriminator sees a mix of real and fake images and guesses which is which." },
+    { label: "Detective learns", desc: "It is told the right answers and sharpens its eye for telltale flaws." },
+    { label: "Forger learns", desc: "It is told which fakes were caught and adjusts so the next ones fool the detective more often." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="VAE versus GAN"
+  rowLabels={["How it learns", "Typical output", "Main difficulty"]}
+  items={[
+    { title: "Variational autoencoder", glyph: "⇄", color: "var(--calm)", rows: ["Compress an image, rebuild it, and keep the map smooth.", "A smooth, well-organised map that is good for editing; images can look soft.", "Balancing rebuild quality against a tidy map."] },
+    { title: "GAN", glyph: "⚔", color: "var(--hyper)", rows: ["A forger and a detective improve by competing.", "Often sharper, more realistic images.", "Training is unstable: one player can overpower the other."] },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="dl-latent-walk"
+  title="Imagine a walk through latent space"
+  hint="Think of a collection of things you could generate: faces, chairs, melodies."
+  prompts={[
+    "The kind of thing my map would hold:",
+    "Two points I would pick as start and end:",
+    "What I expect to see halfway between them:",
+    "A direction I would love to find, such as older, happier or brighter:",
+  ]}
+/>

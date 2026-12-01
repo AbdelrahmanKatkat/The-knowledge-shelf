@@ -1,0 +1,103 @@
+---
+title: Learning by rolling downhill
+book: deep-learning-python
+order: 3
+minutes: 14
+summary: A network learns by repeatedly nudging its numbers in the direction that makes its error smaller. See the slope, the step size and the loop that does it.
+bigIdea: Training is just walking downhill on a landscape of errors, one small step at a time, guided by the slope under your feet.
+concepts:
+  - id: derivative-and-gradient
+    label: Derivative and gradient
+    related: [gradient-descent, backpropagation, tensor-operations]
+  - id: gradient-descent
+    label: Gradient descent
+    related: [derivative-and-gradient, learning-rate, mini-batch-sgd, loss-function]
+  - id: learning-rate
+    label: Learning rate
+    related: [gradient-descent, optimizer, hyperparameter-tuning]
+  - id: mini-batch-sgd
+    label: Mini-batch SGD
+    related: [gradient-descent, batches, optimizer]
+  - id: backpropagation
+    label: Backpropagation
+    related: [derivative-and-gradient, layers, layer-graphs]
+  - id: random-initialisation
+    label: Random initialisation
+    related: [backpropagation, gradient-descent, layers]
+practices:
+  - id: dl-hand-train
+    label: Hand-train one weight
+takeaways:
+  - A derivative tells you how much the output changes if you nudge an input a tiny bit. With many inputs, the gradient collects all those slopes.
+  - Gradient descent moves each weight a little against its slope, so the error shrinks step after step.
+  - The learning rate is the step size. Too small is slow, too big overshoots or bounces around.
+  - Mini-batch training uses a handful of samples per step, which is cheaper and surprisingly good enough.
+  - Backpropagation hands the blame for the error back through the layers so every weight gets its own slope.
+  - Weights start as small random numbers, because identical starting values would make neurons copy each other.
+---
+import { GradientDescent, Cycle, Reveal, Idea } from '../../../components/blocks';
+
+## The slope tells you where to go
+
+Imagine standing on a hillside in fog. You cannot see the valley, but you can feel which way the ground tilts. That tilt is the derivative, and in a network with millions of weights the collection of all tilts is the gradient. Move against it and you go downhill, toward lower error.
+
+## Play with the step size
+
+Drag the learning rate and press play. A good value glides into the valley, a tiny one crawls, and a huge one jumps over it.
+
+<GradientDescent client:visible />
+
+<Idea title="Valleys are not always the best valley">
+  Real error landscapes have countless dimensions, so a bowl in this picture is only a cartoon. In practice a decent valley is good enough, and tricks like momentum help the ball roll past small bumps.
+</Idea>
+
+## The training loop
+
+Networks do not look at everything at once. Each step uses a small batch of samples, which is called mini-batch stochastic gradient descent. Stochastic just means random: batches are drawn in a random order, so each step is a rough but quick estimate of the true slope.
+
+<Cycle
+  client:visible
+  title="One training step, over and over"
+  center="Train"
+  steps={[
+    { label: "Draw a batch", desc: "Pick a few samples and their correct answers at random." },
+    { label: "Guess", desc: "Run them through the network to get predictions." },
+    { label: "Score", desc: "Measure how far the predictions are from the answers with the loss." },
+    { label: "Find slopes", desc: "Work out how each weight affected that loss." },
+    { label: "Nudge", desc: "Move each weight a small step opposite to its slope, sized by the learning rate." },
+  ]}
+/>
+
+## Passing the blame backwards
+
+A network is a chain of simple operations, and each has an easy slope on its own. Backpropagation multiplies those slopes together in reverse, from the loss back to the first layer, using the chain rule from calculus. Frameworks do this for you automatically.
+
+<Reveal
+  client:visible
+  title="Backpropagation in four beats"
+  steps={[
+    { title: "Forward pass", body: "Data flows through the layers and ends as a loss number. Every in-between value is remembered." },
+    { title: "Start at the end", body: "Ask how the loss changes with the very last layer output. This is a simple slope." },
+    { title: "Walk backwards", body: "For each layer, combine the slope arriving from ahead with that layer's own small slope. The blame is shared out as you go." },
+    { title: "Every weight gets a number", body: "At the end each weight knows how nudging it would change the loss, and the optimiser uses that to take its step." },
+  ]}
+/>
+
+Weights begin as small random numbers. If they all started equal, every neuron would receive the same blame and learn the same thing, and the layer would be wasted.
+
+## Practice: train one weight by hand
+
+<Reveal
+  client:visible
+  kind="practice"
+  id="dl-hand-train"
+  title="Hand-train one weight"
+  hint="Use a calculator or just reason it through."
+  steps={[
+    { title: "Set up", body: "Let the model be: prediction = weight times input, with input 2, target 10 and weight starting at 1. The prediction is 2 and the error is 8 too low." },
+    { title: "Score", body: "Take the loss as the error squared: 64. Your goal is to make that number smaller." },
+    { title: "Slope", body: "Nudging the weight up by a hair raises the prediction by twice that, which shrinks the error. The slope of the loss is minus 32, so the weight should go up." },
+    { title: "Nudge", body: "With a learning rate of 0.05, the weight moves by 0.05 times 32, to 2.6. Check: the prediction is now 5.2 and the loss is about 23." },
+    { title: "Repeat", body: "Do it two more times and watch the loss fall. Then try a learning rate of 0.3 and see what goes wrong." },
+  ]}
+/>

@@ -1,0 +1,123 @@
+---
+title: Convnets, networks that see
+book: deep-learning-python
+order: 8
+minutes: 15
+summary: A convolutional network slides small pattern detectors across a picture, so it learns what an edge or an ear looks like once and spots it anywhere. Then you stretch a small photo collection with augmentation.
+bigIdea: A convnet reuses one small detector everywhere in the image, which is why it needs far fewer parameters than a plain network and still finds patterns wherever they sit.
+concepts:
+  - id: convolution
+    label: Convolution
+    related: [tensors, tensor-rank-and-shape, layers, activation-functions, feature-map]
+  - id: feature-map
+    label: Feature map
+    related: [convolution, pooling, layers-of-representations, intermediate-activations]
+  - id: pooling
+    label: Pooling
+    related: [feature-map, translation-invariance, convolution]
+  - id: translation-invariance
+    label: Translation invariance
+    related: [convolution, pooling, data-augmentation]
+  - id: data-augmentation
+    label: Data augmentation
+    related: [overfitting-underfitting, regularisation, small-data-convnet, translation-invariance]
+  - id: small-data-convnet
+    label: Convnets on small data
+    related: [data-augmentation, overfitting-underfitting, pretrained-convnet, dropout]
+practices:
+  - id: dl-convnet-blueprint
+    label: Sketch a convnet for my images
+  - id: dl-augment-journal
+    label: Augmentations I would trust
+takeaways:
+  - A convolution slides a small grid of weights over the image and records how strongly each patch matches that pattern.
+  - The output is a feature map. Stacking many filters gives a stack of maps, one per pattern.
+  - Early layers find edges and colours, middle layers find textures and parts, later layers find whole objects.
+  - Pooling shrinks the maps and keeps only the strongest response in each neighbourhood.
+  - With a small photo collection, augmentation plus dropout is the cheapest way to fight overfitting.
+---
+import { ConvLab, Layers, FlipCards, Compare, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## One detector, slid everywhere
+
+A plain network would treat every pixel as an unrelated input. A convolutional layer instead owns a tiny grid of weights, a filter, and slides it over every patch. Paint a shape, pick a filter, and watch where it lights up.
+
+<ConvLab client:visible title="Slide a filter over your picture" hint="Try the vertical-edge filter on the square, then the horizontal one." />
+
+<Idea title="Why this is cheap">
+  A filter has maybe nine weights, no matter how big the picture is. Because the same nine numbers are reused at every position, a pattern learned in one corner is recognised in every other corner.
+</Idea>
+
+## From edges to objects
+
+Each filter produces its own map of where its pattern appeared. Layer after layer, the patterns get bigger and more abstract, because later filters look at the maps of earlier ones.
+
+<Layers
+  client:visible
+  title="A hierarchy of patterns"
+  shape="stack"
+  layers={[
+    { label: "Pixels", desc: "Raw brightness and colour values. No meaning yet.", color: "var(--calm)" },
+    { label: "Edges and colours", desc: "First layer filters respond to short lines, corners and colour blobs.", color: "var(--hypo)" },
+    { label: "Textures and parts", desc: "Second layers combine edges into fur, grids, curves, wheels.", color: "var(--warm)" },
+    { label: "Objects", desc: "Deep layers combine parts into a face, a car, a cat. A final Dense layer turns this into a decision.", color: "var(--green)" },
+  ]}
+/>
+
+Between convolutions, a pooling step looks at small blocks of a map and keeps only the biggest number. The map gets smaller, and a pattern that shifts by a pixel still gives nearly the same result.
+
+<Compare
+  client:visible
+  title="Dense layer or convolution?"
+  rowLabels={["Looks at", "Learned pattern is", "Parameters", "Shifted object"]}
+  items={[
+    { title: "Dense layer", glyph: "▦", color: "var(--hyper)", rows: ["The whole input at once", "Tied to one exact position", "Grows with image size", "Seen as a brand new input"] },
+    { title: "Convolution", glyph: "◫", color: "var(--green)", rows: ["A small local patch", "Reusable at any position", "Small and fixed per filter", "Recognised the same way"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="dl-convnet-blueprint"
+  title="Sketch a convnet for my images"
+  hint="Tick what you have decided."
+  items={[
+    "I know my image size and whether it is colour or grey.",
+    "I picked a few convolution plus pooling blocks, with more filters as the maps get smaller.",
+    "I will flatten the final maps and add a small Dense layer before the answer.",
+    "My last layer and loss match my question (see the three first problems).",
+  ]}
+  reflect="My images are… and I expect my network to find…"
+/>
+
+## When you only have a few photos
+
+Imagine a few thousand pictures. The network can memorise them. Augmentation fights this by showing each picture in many disguised versions on every pass, so the network never sees exactly the same one twice.
+
+<FlipCards
+  client:visible
+  title="Augmentations: what changes, what must not"
+  frontLabel="Change"
+  backLabel="Why it is safe"
+  cards={[
+    { tag: "flip", front: "Mirror the photo left to right", back: "A mirrored dog is still a dog. Do not do this for text or digits." },
+    { tag: "rotate", front: "Turn it a few degrees", back: "People take photos slightly tilted, so this matches real use." },
+    { tag: "zoom", front: "Crop in or out a little", back: "Teaches the network that size is not the identity of an object." },
+    { tag: "shift", front: "Slide the content sideways or up", back: "Reinforces that position does not decide the answer." },
+    { tag: "brightness", front: "Make it a bit lighter or darker", back: "Real lighting varies, so the network learns to ignore it." },
+  ]}
+/>
+
+Augmentation only remixes the pictures you already have, so overfitting is reduced, not removed. Pair it with dropout in the Dense part for the best effect.
+
+<Journal
+  client:visible
+  id="dl-augment-journal"
+  title="Augmentations I would trust"
+  hint="Think about how your real pictures will arrive."
+  prompts={[
+    "My images show…",
+    "Changes that keep the correct label the same:",
+    "Changes that would flip or break the label, so I avoid them:",
+  ]}
+/>

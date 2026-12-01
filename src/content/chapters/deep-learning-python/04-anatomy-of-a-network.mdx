@@ -1,0 +1,117 @@
+---
+title: Anatomy of a neural network
+book: deep-learning-python
+order: 4
+minutes: 13
+summary: Open the box. Meet the neuron, stack neurons into layers, and see how the layers, the loss and the optimiser each play a distinct role.
+bigIdea: A network is a stack of layers, a score for its mistakes, and a rule for improving, and every design choice fits one of those three slots.
+concepts:
+  - id: layers
+    label: Layers
+    related: [activation-functions, layer-graphs, layers-of-representations, tensors]
+  - id: loss-function
+    label: Loss function
+    related: [optimizer, gradient-descent, last-layer-and-loss]
+  - id: optimizer
+    label: Optimiser
+    related: [loss-function, learning-rate, mini-batch-sgd]
+  - id: layer-graphs
+    label: Models as graphs of layers
+    related: [layers, functional-api, backpropagation]
+  - id: keras-workflow
+    label: The Keras workflow
+    related: [layers, loss-function, optimizer, first-network]
+  - id: activation-functions
+    label: Activation functions
+    related: [layers, binary-classification, multiclass-classification]
+practices:
+  - id: dl-blueprint
+    label: Blueprint of my model
+takeaways:
+  - A neuron multiplies each input by a weight, adds them up with a bias, then passes the total through an activation function.
+  - Without an activation function, stacked layers collapse into one straight-line calculation. The bend is what gives depth its power.
+  - "Layers have to fit together: each one expects the shape the previous one produces."
+  - The loss is the score the model tries to lower, and the optimiser is the rule that decides how weights change to lower it.
+  - "Building a model in Keras is four moves: define the layers, choose loss, optimiser and metrics, feed in data to fit, then evaluate."
+---
+import { Neuron, Layers, Compare, FlipCards, Checklist, Idea } from '../../../components/blocks';
+
+## One neuron
+
+Everything starts with a tiny calculator. It takes a few numbers, scales each one by how much it matters (the weights), adds a baseline (the bias), then squashes the total through an activation function. Move the sliders and switch activations to see what they do.
+
+<Neuron client:visible />
+
+<Idea title="Why the squash matters">
+  Adding and scaling only ever produce straight-line behaviour, however many layers you pile on. A bend in the middle, like clipping negatives to zero, lets the stack draw curved, complicated boundaries.
+</Idea>
+
+## Neurons in layers
+
+A layer is many neurons reading the same inputs in parallel, each learning a different weighting. Stack layers and the outputs of one become the inputs of the next, so each layer re-describes the data a little more usefully.
+
+<Layers
+  client:visible
+  shape="stack"
+  title="A small network, layer by layer"
+  hint="Click a layer to see its job."
+  layers={[
+    { label: "Output layer", desc: "One unit per answer you want, with an activation to suit it: a probability for yes/no, one score per class, or none for a plain number." },
+    { label: "Hidden layer 2", desc: "Combines the first hidden layer's features into higher-level ones." },
+    { label: "Hidden layer 1", desc: "Many neurons, each looking at the raw inputs in its own way. A ReLU activation is the usual default." },
+    { label: "Input", desc: "The data as numbers, with the shape you met in the last chapter." },
+  ]}
+/>
+
+## Three roles, three jobs
+
+Training needs more than layers. Two more pieces make the model learn, and keeping them separate helps you debug.
+
+<Compare
+  client:visible
+  title="Layers, loss, optimiser"
+  rowLabels={["Question it answers", "Example choices", "You change it when"]}
+  items={[
+    { title: "Layers", glyph: "▤", color: "var(--calm)", rows: ["What does the model compute?", "Dense layers, convolution layers, recurrent layers", "The model is too weak or too strong for the data."] },
+    { title: "Loss", glyph: "◎", color: "var(--hyper)", rows: ["How wrong is it, as one number?", "Crossentropy for classes, mean squared error for numbers", "The type of problem changes."] },
+    { title: "Optimiser", glyph: "↘", color: "var(--green)", rows: ["How do the weights move to lower the loss?", "RMSprop, Adam, plain SGD", "Training is slow, stuck or unstable."] },
+  ]}
+/>
+
+## Activation functions, face to face
+
+Flip each card to see what the function does and where people use it.
+
+<FlipCards
+  client:visible
+  title="Four common activations"
+  frontLabel="Function"
+  backLabel="What it does"
+  cards={[
+    { tag: "hidden layers", front: "ReLU", back: "Negative totals become zero, positive ones pass through. Cheap and the usual choice inside networks." },
+    { tag: "yes or no", front: "Sigmoid", back: "Squeezes any total into a value between 0 and 1, so it reads like a probability." },
+    { tag: "many classes", front: "Softmax", back: "Turns a list of scores into probabilities that add up to 1, so the biggest score wins." },
+    { tag: "plain numbers", front: "None (linear)", back: "Leave the total as it is, for predicting a quantity like a price or a temperature." },
+  ]}
+/>
+
+## Practice: draw the blueprint
+
+Before you write any code, make these decisions on paper.
+
+<Checklist
+  client:visible
+  id="dl-blueprint"
+  title="Blueprint of my model"
+  hint="Tick each decision once you have an answer written down."
+  items={[
+    "I know the shape of one input sample.",
+    "I know what the output should look like: one probability, one score per class, or a number.",
+    "I have chosen the last layer activation to match it.",
+    "I have chosen a loss that fits the problem type.",
+    "I have chosen an optimiser and noted its learning rate.",
+    "I have picked a simple metric I can read, like accuracy.",
+    "I have a small model to try first, not the biggest one.",
+  ]}
+  reflect="Write the blueprint in one sentence: input shape, then layers, then output, then loss."
+/>

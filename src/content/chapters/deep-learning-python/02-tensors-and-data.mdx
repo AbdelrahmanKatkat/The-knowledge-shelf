@@ -1,0 +1,117 @@
+---
+title: Tensors and the data networks eat
+book: deep-learning-python
+order: 2
+minutes: 13
+summary: Everything a network touches is a box of numbers called a tensor. Learn to read shapes, batches and the handful of operations that move numbers around.
+bigIdea: If you can say the shape of your data out loud, you understand what the network is being asked to do.
+concepts:
+  - id: tensors
+    label: Tensors
+    related: [tensor-rank-and-shape, layers-of-representations, first-network]
+  - id: tensor-rank-and-shape
+    label: Rank and shape
+    related: [tensors, data-shapes-in-practice, batches]
+  - id: batches
+    label: Batches
+    related: [mini-batch-sgd, tensor-rank-and-shape]
+  - id: data-shapes-in-practice
+    label: Data shapes in practice
+    related: [tensor-rank-and-shape, convolution, recurrent-network, word-embeddings]
+  - id: tensor-operations
+    label: Tensor operations
+    related: [reshaping-and-broadcasting, layers, backpropagation]
+  - id: reshaping-and-broadcasting
+    label: Reshaping and broadcasting
+    related: [tensor-operations, tensor-rank-and-shape]
+  - id: first-network
+    label: A first network on digits
+    related: [tensors, keras-workflow, multiclass-classification]
+practices:
+  - id: dl-name-the-shape
+    label: Name the shape
+  - id: dl-shape-my-data
+    label: Shape my own data
+takeaways:
+  - A tensor is a box of numbers. Its rank is how many directions it has, and its shape is how long each direction is.
+  - By convention the first axis counts samples, so a whole batch of data is one tensor with an extra direction.
+  - Tables are rank 2, series over time are rank 3, and batches of colour pictures are rank 4.
+  - "Most network layers are made from a few operations: element-by-element maths, dot products, reshaping and broadcasting."
+  - Stretching a small tensor to match a bigger one (broadcasting) saves memory and lets you add one bias to every row.
+---
+import { TensorShapes, Reveal, Compare, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## A tensor is a box of numbers
+
+A single number is a tensor with zero directions. A list is a tensor with one, a table has two, and so on. The count of directions is called the rank, and the lengths along them make up the shape. Try changing the sliders below and watch both change.
+
+<TensorShapes client:visible />
+
+<Idea title="Samples come first">
+  When data goes into a network, the first direction is almost always the sample count. Ten thousand customers described by five numbers each form a table of shape 10000 by 5. Feeding a few samples at a time is called working in batches.
+</Idea>
+
+## Real data, real shapes
+
+Different kinds of data fit naturally into different ranks. Match the information to the shape and the network design often follows.
+
+<Compare
+  client:visible
+  title="From data type to shape"
+  rowLabels={["Shape reads as", "Example", "Rank"]}
+  items={[
+    { title: "Table of facts", glyph: "▦", color: "var(--hypo)", rows: ["samples, features", "500 houses, 12 measurements each", "2"] },
+    { title: "Time series", glyph: "∿", color: "var(--warm)", rows: ["samples, time steps, features", "200 days of heart readings, 60 minutes each, 3 sensors", "3"] },
+    { title: "Pictures", glyph: "▣", color: "var(--green)", rows: ["samples, height, width, colour channels", "64 holiday photos, 32 by 32, red green blue", "4"] },
+    { title: "Video", glyph: "▶", color: "var(--fawn)", rows: ["samples, frames, height, width, channels", "8 short clips of 20 frames each", "5"] },
+  ]}
+/>
+
+## What operations do
+
+A network layer is mostly a few moves on these boxes, repeated many times. Walk through them one at a time.
+
+<Reveal
+  client:visible
+  title="Four moves that build almost every layer"
+  steps={[
+    { title: "Element by element", body: "Add or multiply two same-shaped boxes cell by cell. Applying a rule like keep only the positive values to every cell is the same kind of move." },
+    { title: "Broadcasting", body: "When shapes do not match, the smaller one is stretched along the missing direction. Adding one number per column to every row of a table is the classic case." },
+    { title: "Dot product", body: "Multiply matching numbers and add them up. Done for many rows at once, this is how a layer mixes its inputs into new features." },
+    { title: "Reshaping", body: "Rearrange the same numbers into a different shape without changing them, for example unrolling a 28 by 28 picture into one long list of 784 values." },
+  ]}
+/>
+
+## A first look at a network
+
+Chollet starts with handwritten digits: each picture is a small grid of grey values, flattened into a list, and the network learns which of ten digits it shows. Notice that nothing here is magic. Pictures become a rank-2 table, the table goes through layers made of the moves above, and out comes one score per digit.
+
+## Practice
+
+<Checklist
+  client:visible
+  id="dl-name-the-shape"
+  title="Name the shape"
+  hint="For each dataset, decide you could say its shape and rank out loud."
+  items={[
+    "1000 photos, 100 by 100 pixels, black and white: I can say its shape and that its rank is 4 (with one channel).",
+    "A sheet of 300 patients with 8 lab values each: shape 300 by 8, rank 2.",
+    "50 recordings, each 1000 time steps long, one microphone: rank 3.",
+    "One single temperature: rank 0.",
+    "I know why the first number in each shape is the sample count.",
+  ]}
+  reflect="Which one felt least obvious, and why?"
+/>
+
+<Journal
+  client:visible
+  id="dl-shape-my-data"
+  title="Shape my own data"
+  hint="Pick something from your own life or work."
+  prompts={[
+    "A dataset I could imagine collecting is…",
+    "One sample of it looks like (what is it made of?):",
+    "Its shape would be (samples, then each direction):",
+    "Its rank is…, and it is closest to a table, a series or a picture because…",
+  ]}
+/>

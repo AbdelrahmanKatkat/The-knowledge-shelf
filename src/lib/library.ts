@@ -25,14 +25,14 @@ export async function getChapters(book?: string) {
 /** Count the interactive blocks used in a chapter body (client islands = visuals + practices). */
 export function countBlocks(c: Chapter) {
   const body = c.body ?? '';
-  const visuals = (body.match(/<(StateMap|Spectrum|Cycle|Compare|Layers|FlipCards|Reveal|Wheel|Venn|Journey)\b/g) ?? []).length;
-  const practices = (body.match(/<(Breathing|Grounding|Checklist|Journal|Menu|CrisisPlan|TriggerLog|StateCheckin|SelfTree|ThoughtCatcher|WeekTracker)\b/g) ?? []).length;
+  const visuals = (body.match(/<(StateMap|Spectrum|Cycle|Compare|Layers|FlipCards|Reveal|Wheel|Venn|GradientDescent|Neuron|TensorShapes|FitCurve|TrainCurves|ConvLab|Temperature|Journey)\b/g) ?? []).length;
+  const practices = (body.match(/<(Breathing|Grounding|Checklist|Journal|Menu|CrisisPlan|TriggerLog|StateCheckin|SelfTree|ThoughtCatcher|WeekTracker|ProblemPicker)\b/g) ?? []).length;
   return { visuals, practices };
 }
 
 /** The chapter's main visual, used for small thumbnails (Inside This Book, Continue). */
 export function chapterGlyph(c: Chapter): string {
-  const m = (c.body ?? '').match(/<(Venn|WeekTracker|StateMap|Spectrum|Cycle|Compare|Layers|FlipCards|Reveal|Wheel|Breathing|Grounding|CrisisPlan|SelfTree|TriggerLog)(?![A-Za-z])/);
+  const m = (c.body ?? '').match(/<(GradientDescent|Neuron|TensorShapes|FitCurve|TrainCurves|ConvLab|Temperature|ProblemPicker|Venn|WeekTracker|StateMap|Spectrum|Cycle|Compare|Layers|FlipCards|Reveal|Wheel|Breathing|Grounding|CrisisPlan|SelfTree|TriggerLog)(?![A-Za-z])/);
   return m ? m[1] : 'Reveal';
 }
 

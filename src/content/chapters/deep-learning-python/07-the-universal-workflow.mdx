@@ -1,0 +1,117 @@
+---
+title: The universal workflow
+book: deep-learning-python
+order: 7
+minutes: 12
+summary: A repeatable seven-step routine that takes any machine learning problem from a vague idea to a tuned model, starting with a baseline you must beat.
+bigIdea: First make something that overfits, then tame it; and always know the score of a dumb guess.
+concepts:
+  - id: ml-workflow
+    label: The machine learning workflow
+    related: [defining-the-problem, baseline, validation-protocol, scale-up-then-regularise, keras-workflow]
+  - id: baseline
+    label: A baseline to beat
+    related: [validation-protocol, binary-classification, ml-workflow]
+  - id: validation-protocol
+    label: Choosing a validation protocol
+    related: [train-validation-test, k-fold-validation, ml-workflow]
+  - id: scale-up-then-regularise
+    label: Scale up, then regularise
+    related: [overfitting-underfitting, regularisation, dropout, hyperparameter-tuning]
+  - id: defining-the-problem
+    label: Defining the problem
+    related: [ml-workflow, ml-branches, last-layer-and-loss, learning-from-examples]
+practices:
+  - id: dl-project-plan
+    label: Plan my project
+  - id: dl-workflow-notes
+    label: Workflow notebook
+takeaways:
+  - Before any model, write down what you want to predict, what data you will have when predicting, and what success is worth.
+  - Choose your metric and your validation scheme next. Hold-out for plenty of data, k-fold for little, and keep the future out of the past.
+  - A baseline is the score of the laziest sensible guess. If your network cannot beat it, the data may hold no signal.
+  - Build a small model that can overfit first, because that proves it has enough power. Then regularise and tune.
+  - Patterns can drift once the model is live, so a good plan includes a way to notice.
+---
+import { Cycle, Reveal, Compare, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## One loop for every project
+
+Whether you classify photos or forecast sales, the work has the same rhythm. You frame the problem, decide how you will judge success, get something working, then push it until it breaks and ease it back.
+
+<Cycle
+  client:visible
+  title="The routine"
+  center="Workflow"
+  seconds={3}
+  steps={[
+    { label: "Define", desc: "State the input, the target, and why a model could find a link between them.", color: "var(--brass-2)" },
+    { label: "Measure", desc: "Pick a metric and a way to validate, before you build anything.", color: "var(--calm)" },
+    { label: "Prepare", desc: "Turn data into tidy tensors with sensible scales.", color: "var(--green)" },
+    { label: "Beat a baseline", desc: "Show that a simple model does better than a naive guess.", color: "var(--warm)" },
+    { label: "Overfit on purpose", desc: "Add layers and epochs until validation turns upward. Now you know the model has power.", color: "var(--hyper)" },
+    { label: "Regularise and tune", desc: "Pull it back with dropout, smaller layers or new settings, guided by validation.", color: "var(--fawn)" },
+  ]}
+/>
+
+## Step one: define the problem
+
+<Reveal
+  client:visible
+  title="Questions before code"
+  steps={[
+    { title: "What goes in, what comes out?", body: "Name the exact input and the exact target. If you cannot, you do not yet have a machine learning problem.", cue: "Example: a photo in, a tag saying ripe or unripe out." },
+    { title: "Is the data there?", body: "You need plenty of labelled examples, and labelling often costs more than anyone expects." },
+    { title: "What kind of task is it?", body: "Yes/no, one of many, several tags, a number, or something else. This chooses the last layer and loss." },
+    { title: "Will tomorrow look like today?", body: "A model learns from the past. If the world shifts, such as new slang or new customers, its guesses can go stale.", cue: "Do not assume the future is predictable just because you have a dataset." },
+    { title: "What does a mistake cost?", body: "A missed warning may be worse than a false alarm. Let this shape the metric, not habit." },
+  ]}
+/>
+
+## Picking a baseline
+
+Say a medical test is positive in one case out of ten. A model that always says negative scores 90 percent accuracy and helps nobody. A baseline makes your number mean something.
+
+<Compare
+  client:visible
+  title="What counts as a baseline?"
+  rowLabels={["The naive guess", "Beat it by"]}
+  items={[
+    { title: "Balanced classes", glyph: "½", color: "var(--calm)", rows: ["Pure chance, such as one half for two classes.", "Any steady margin above chance."] },
+    { title: "Lopsided classes", glyph: "9:1", color: "var(--hyper)", rows: ["Always predict the most common class.", "Metrics that notice the rare class, not accuracy alone."] },
+    { title: "A number over time", glyph: "~", color: "var(--warm)", rows: ["Say tomorrow will equal today.", "Finding patterns beyond simple persistence."] },
+  ]}
+/>
+
+<Idea title="Overfit first, on purpose">
+  A network too small to overfit may also be too small to learn. Make it bigger until validation gets worse, then you know you are standing at the edge, and every step back is regularisation.
+</Idea>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="dl-project-plan"
+  title="Plan my project"
+  items={[
+    "I can write the input and the target in one sentence each.",
+    "I have a metric that reflects what a mistake costs.",
+    "I chose a validation scheme and set the test data aside.",
+    "I know the score of a naive baseline.",
+    "I have a plan to make a model that overfits, then reduce it.",
+    "I know how I would notice if the world changed after launch.",
+  ]}
+  reflect="The project I am planning, in one line:"
+/>
+
+<Journal
+  client:visible
+  id="dl-workflow-notes"
+  title="Workflow notebook"
+  hint="Keep one entry per experiment so you can see what actually helped."
+  prompts={[
+    "What I changed this time:",
+    "Validation score before and after:",
+    "What I think happened, and the next thing I will try:",
+  ]}
+/>

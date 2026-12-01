@@ -1,0 +1,151 @@
+---
+title: Neural Network Fundamentals
+book: modern-cv-pytorch
+order: 1
+minutes: 14
+summary: "Instead of hand-writing rules to spot a dog in a photo, you let a network of tiny adjustable units find the rules itself. See the pieces: neurons, layers, activations, loss, and the guess-score-adjust loop."
+bigIdea: A neural network starts with random settings, measures how wrong it is, and nudges every setting a little in the direction that shrinks the error, over and over.
+concepts:
+  - id: neural-network-building-blocks
+    label: Neural network building blocks
+    related: [feedforward-propagation, activation-function, pytorch-tensors, why-not-plain-networks, deep-learning-python/tensors]
+  - id: feedforward-propagation
+    label: Feedforward propagation
+    related: [neural-network-building-blocks, activation-function, loss-functions, backpropagation, intermediate-layers]
+  - id: activation-function
+    label: Activation functions
+    related: [neural-network-building-blocks, feedforward-propagation, convolution-filter, deep-learning-python/activation-functions]
+  - id: loss-functions
+    label: Loss functions
+    related: [feedforward-propagation, custom-loss, backpropagation, deep-learning-python/loss-function]
+  - id: backpropagation
+    label: Backpropagation
+    related: [gradient-descent, loss-functions, autograd, learning-rate-impact, deep-learning-python/backpropagation]
+  - id: gradient-descent
+    label: Gradient descent
+    related: [backpropagation, learning-rate-impact, optimizers, batch-size, deep-learning-python/gradient-descent]
+  - id: learning-rate-impact
+    label: Impact of the learning rate
+    related: [gradient-descent, learning-rate-annealing, optimizers, deep-learning-python/learning-rate]
+practices:
+  - id: cv-ann-bigger-picture
+    label: Rules or examples?
+  - id: cv-ann-training-diary
+    label: Training loop in my words
+takeaways:
+  - A network is a pile of adjustable numbers (weights) plus simple operations; training means finding weight values that make the outputs match known answers.
+  - Each neuron multiplies its inputs by weights, adds a bias, and passes the total through an activation. Without that bend, many layers collapse into one straight-line rule.
+  - Feedforward is the forward trip that ends in a single score called the loss. Mean squared error suits numbers, cross-entropy suits categories.
+  - Backpropagation uses the chain rule to find, for every weight, how much the loss would change if it moved. Gradient descent then steps against that slope.
+  - "The learning rate sets the step size: too small crawls, too big overshoots and can blow up. Values around 0.0001 to 0.01 are typical."
+---
+import { Neuron, GradientDescent, Cycle, Compare, Layers, Reveal, Menu, Journal, Idea } from '../../../components/blocks';
+
+## From hand-written rules to learned ones
+
+Picture trying to write rules for spotting a dog: three dark blobs in a triangle means a face. Then a muffin with raisins turns up and the rule breaks. Rules only hold in tidy settings, like a passport photo.
+
+<Compare
+  client:visible
+  title="Two ways to build a dog detector"
+  rowLabels={["Who finds the clues?", "What you supply", "Where it works", "What breaks it"]}
+  items={[
+    { title: "Traditional approach", glyph: "R", color: "var(--hypo)", rows: ["A human picks the features and writes the decision logic.", "Expert time and a long list of rules.", "Tightly controlled images with fixed size and angle.", "Any scene you did not foresee, such as a muffin lookalike."] },
+    { title: "Neural network", glyph: "N", color: "var(--green)", rows: ["The network learns both the features and the decision in one go.", "Lots of labelled examples: dog, not dog.", "Messy real photos, as long as it saw enough variety.", "Too few or too narrow examples."] },
+  ]}
+/>
+
+<Idea title="A hint from history">
+  The yearly ImageNet contest asks programs to name the object in a photo. In 2012 a neural network called AlexNet won with a big drop in errors, and later networks went on to beat typical human scores.
+</Idea>
+
+## One neuron
+
+A neuron is a tiny calculator. It takes several inputs, scales each by its own weight, adds them with a bias, and bends the result with an activation function.
+
+<Neuron client:visible />
+
+## Layers: input, hidden, output
+
+Neurons sit in layers. The input layer holds your data, hidden layers re-describe it, and the output layer gives the answer. A number to predict needs one output unit; a choice among m classes needs m units.
+
+<Layers
+  client:visible
+  shape="stack"
+  title="Anatomy of a small network"
+  hint="Read bottom to top, the way the data flows."
+  layers={[
+    { label: "Output layer", desc: "One unit for a continuous number, or one unit per class for a category. Softmax squeezes class scores into probabilities that add to 1." },
+    { label: "Hidden layers", desc: "Units that remix the layer below. More hidden layers is what the word deep refers to, and complex jobs such as image recognition tend to need them." },
+    { label: "Input layer", desc: "The raw numbers describing one example." },
+  ]}
+/>
+
+## The forward trip and the score
+
+Feedforward means pushing numbers from the inputs, layer by layer, to an output. Imagine a toy network fed the pair 1 and 1 with a target of 0, starting from random weights: its first answer lands far off, by about 1.2. That gap becomes the loss.
+
+<Reveal
+  client:visible
+  title="One forward pass, step by step"
+  steps={[
+    { title: "Random start", body: "Every weight is given a small random value. Nothing is learned yet." },
+    { title: "Sum of products", body: "Each hidden unit multiplies its inputs by its weights and adds them (plus a bias)." },
+    { title: "Bend it", body: "An activation such as sigmoid, tanh or ReLU is applied. A plain linear step would let the whole network shrink into one straight-line rule." },
+    { title: "Reach the output", body: "The hidden values are weighted and summed once more to give the prediction." },
+    { title: "Score it", body: "Compare with the target. For numbers use mean squared error, which squares each gap so over- and under-shoots cannot cancel. For categories use cross-entropy, which is small when the correct class gets a high probability and grows without limit as that probability nears zero." },
+  ]}
+/>
+
+## Learning from the score
+
+Backpropagation finds how each weight affects the loss. A slow way is to wiggle one weight, re-run everything, and see what changed. The chain rule gives the same answer by multiplying local slopes backward along the path, and it works for all weights at once, which a GPU does in parallel. Stepping each weight against its slope is gradient descent.
+
+<GradientDescent client:visible />
+
+<Cycle
+  client:visible
+  title="The training loop"
+  center="Train"
+  steps={[
+    { label: "Forward", desc: "Run the inputs through the current weights to get predictions and a loss." },
+    { label: "Backward", desc: "Compute the slope of the loss for every weight." },
+    { label: "Update", desc: "New weight = old weight minus learning rate times slope." },
+    { label: "Next epoch", desc: "One full pass over the data is an epoch. Repeat for many epochs; in the book's toy example the loss sinks from about 0.33 to nearly zero within 100." },
+  ]}
+/>
+
+## The step size
+
+The learning rate multiplies the slope. In the book's line-fitting test, the right answer for the weight was about 3. A rate of 0.01 crept there slowly, 0.1 wobbled early and then settled fast, and 1 flung the weight to huge values and never recovered.
+
+<Idea title="Try this">
+  In the ball-and-hill block above, pick a tiny rate, then a huge one. Notice the direction of each step is always right; only the length goes wrong.
+</Idea>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="cv-ann-bigger-picture"
+  title="Rules or examples?"
+  hint="Sort some vision jobs by how you would build them."
+  when="For this job"
+  then="I would lean on"
+  states={[
+    { id: "rules", label: "Fixed rules are enough", color: "var(--hypo)", ideas: ["Reading a barcode in a fixed spot", "Cropping every passport photo to the same box", "Checking an image is exactly 224 by 224"] },
+    { id: "learn", label: "Needs learned features", color: "var(--green)", ideas: ["Telling dogs from muffins", "Spotting a face at any angle", "Sorting photos of crowded streets"] },
+    { id: "data", label: "Needs more labelled data first", color: "var(--warm)", ideas: ["A rare defect on a factory line", "A new species nobody photographed much", "Any task with only a few dozen pictures"] },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="cv-ann-training-diary"
+  title="The training loop in my words"
+  prompts={[
+    "Explain forward pass, loss, backward pass and update as if to a friend, with one everyday analogy.",
+    "What would I expect to see if my learning rate were far too large?",
+    "A vision task I know where hand-written rules would fail:",
+  ]}
+/>

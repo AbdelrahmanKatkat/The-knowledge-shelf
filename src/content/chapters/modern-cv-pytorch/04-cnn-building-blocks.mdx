@@ -1,0 +1,137 @@
+---
+title: Convolutional Network Building Blocks
+book: modern-cv-pytorch
+order: 4
+minutes: 15
+summary: "A plain network gets fooled when a picture slides a few pixels. Convolution, stride, padding and pooling fix that by looking at small patches and summarising them. Then see how the pieces stack into a CNN."
+bigIdea: Instead of giving every pixel its own private weights, a CNN reuses one small filter everywhere, then shrinks the result, so it recognises a pattern wherever it appears.
+concepts:
+  - id: why-not-plain-networks
+    label: Why plain networks struggle with images
+    related: [images-as-arrays, translation-invariance, convolution-filter, augment-image-translation, deep-learning-python/convolution]
+  - id: convolution-filter
+    label: Convolution and filters
+    related: [strides-padding, pooling, feature-learning-visualised, activation-function, deep-learning-python/convolution]
+  - id: strides-padding
+    label: Strides and padding
+    related: [convolution-filter, pooling, resnet, building-a-cnn]
+  - id: pooling
+    label: Pooling
+    related: [convolution-filter, translation-invariance, building-a-cnn, deep-learning-python/pooling]
+  - id: translation-invariance
+    label: Translation invariance
+    related: [pooling, why-not-plain-networks, data-augmentation, augment-image-translation]
+  - id: building-a-cnn
+    label: Building a CNN
+    related: [convolution-filter, pooling, strides-padding, real-world-cnn, pytorch-tensors]
+practices:
+  - id: cv-cnn-size-calc
+    label: Size arithmetic checklist
+  - id: cv-cnn-explain
+    label: CNN in my own words
+takeaways:
+  - A plain network that flattens a picture into one long row ties each weight to a fixed position, so sliding the object a few pixels can flip its answer.
+  - A filter is a small grid of learnable weights. It slides over the image, multiplies and adds at each spot, and produces a feature map. Ten filters give ten maps (ten output channels).
+  - "Stride is the jump between positions; padding adds a border of zeros. Output size for a filter of size k on an image of size n with no padding is n minus k plus 1, so a 4 by 4 image with a 2 by 2 filter gives 3 by 3."
+  - Max pooling keeps the strongest value in each small patch. It halves the size and makes the result steadier when the content shifts by a pixel.
+  - A typical stack is convolution, pooling, activation, repeated, then flatten, then a normal classifier. It needs far fewer parameters than flattening the raw image.
+---
+import { PixelGrid, StridePad, ConvLab, Layers, Compare, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## When a plain network is fooled
+
+Take the clothing classifier from the last chapter. Show it a trouser picture centred, and it is right. Slide the same picture sideways and, past about two pixels, the answer changes, even though nothing about the trousers changed. It only ever saw centred clothes in training, and each of its weights is tied to one specific pixel position.
+
+<PixelGrid client:visible />
+
+<Idea title="Try this">
+  Paint a shape, then nudge it by one pixel and read the flattened row. Most numbers in the row changed, so to a plain network it looks like a different input.
+</Idea>
+
+## A filter: one small pattern-checker
+
+A convolution slides a small grid called a filter, or kernel, over a larger grid. At every spot it multiplies the overlapping numbers and adds them into one value. The filter weights start random and are learned. A filter might end up firing strongly on something like a cat ear.
+
+<ConvLab client:visible />
+
+<Compare
+  client:visible
+  title="Plain layer vs convolution layer"
+  rowLabels={["Weights tied to", "Parameter count for a 300 by 300 photo", "Sees"]}
+  items={[
+    { title: "Plain layer after flattening", glyph: "F", color: "var(--hypo)", rows: ["One weight per pixel per unit; each position is separate.", "90 thousand inputs into a 100 thousand unit layer is about 9 billion weights.", "Position-specific details."] },
+    { title: "Convolution layer", glyph: "C", color: "var(--green)", rows: ["One small filter reused at every position.", "A handful of weights per filter, such as 9 plus a bias for a 3 by 3 filter.", "The same pattern anywhere in the picture."] },
+  ]}
+/>
+
+## Counting channels
+
+With ten 2 by 2 filters on a 4 by 4 image you get ten 3 by 3 maps, stacked as 3 by 3 by 10. A colour input has three channels, so each filter also has three layers of weights and still produces one number per position. When filters meet a 64-channel feature map, each has 64 layers.
+
+## Stride and padding
+
+Stride is how far the filter hops each time; padding surrounds the picture with zeros.
+
+<StridePad client:visible />
+
+<Idea title="Why bother with padding?">
+  Without it each convolution trims the border and shrinks the picture. With it the output can stay the same size, which matters later when a layer's output must be added back onto its input.
+</Idea>
+
+## Pooling
+
+Max pooling slides over small patches, usually 2 by 2 with a hop of 2, and keeps only the largest number in each. A 200 by 200 image through a 3 by 3 filter gives 198 by 198, and pooling brings that down to 99 by 99. If the content moves one pixel, the biggest value in a patch usually stays in the same patch, so the pooled output barely changes. That steadiness is translation invariance. Average and sum pooling exist, but max is used most.
+
+## Putting the stack together
+
+<Layers
+  client:visible
+  shape="stack"
+  title="A small CNN, bottom to top"
+  hint="The data starts at the bottom as a picture."
+  layers={[
+    { label: "Classifier output", desc: "A linear layer with one score per class; softmax or sigmoid turns scores into probabilities, depending on the loss." },
+    { label: "Hidden layer", desc: "An ordinary fully connected layer, just as in the last chapter, working on the flattened summary." },
+    { label: "Flatten", desc: "Unroll the final small feature maps into one row. It is far shorter than flattening the raw photo." },
+    { label: "Convolution, activation, pooling (repeat)", desc: "The feature-learning part. In the book's clothing model: 64 filters of size 3, pooling, ReLU, then 128 filters of size 3, pooling, ReLU." },
+    { label: "Input picture", desc: "Shaped as batch, channels, height, width. A grayscale 28 by 28 picture is 1 by 28 by 28." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Does the CNN fix the sliding problem?"
+  rowLabels={["Validation accuracy early on", "A trouser shifted by 4 pixels"]}
+  items={[
+    { title: "Plain network", glyph: "P", color: "var(--hyper)", rows: ["Around 85 to 89 percent after tuning.", "Predicted class went wrong beyond about 2 pixels."] },
+    { title: "CNN", glyph: "C", color: "var(--green)", rows: ["About 92 percent within five epochs, with no extra regularisation.", "Still predicted correctly at 4 pixels."] },
+  ]}
+/>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="cv-cnn-size-calc"
+  title="Size arithmetic checklist"
+  items={[
+    "I know my input shape in batch, channel, height, width order.",
+    "I can compute the output size after a convolution: size minus filter plus one, with no padding and stride one.",
+    "I know that padding keeps the size and that stride two roughly halves it.",
+    "I know each filter has as many layers as the input has channels, plus one bias.",
+    "After the last pool I can count the numbers in the flattened row.",
+    "The number of filters in a layer equals its output channels.",
+  ]}
+  reflect="Work one example by hand with a 28 by 28 picture, a 3 by 3 filter, then a 2 by 2 pool. Write the size after each step:"
+/>
+
+<Journal
+  client:visible
+  id="cv-cnn-explain"
+  title="CNN in my own words"
+  prompts={[
+    "Explain to a friend why sliding a picture fooled a plain network but not a CNN.",
+    "What does a filter do, and who decides what it looks for?",
+    "Where would I use max pooling in a stack, and what does it throw away?",
+  ]}
+/>

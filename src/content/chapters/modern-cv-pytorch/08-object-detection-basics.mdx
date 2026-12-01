@@ -1,0 +1,149 @@
+---
+title: Object detection basics
+book: modern-cv-pytorch
+order: 8
+minutes: 17
+summary: "Classification says what is in a picture. Detection also says where. Learn labelled boxes, region proposals, overlap scoring with IoU, duplicate removal, the mAP score, and the first two region-based detectors, R-CNN and Fast R-CNN."
+bigIdea: "Detection turns one big question into many small ones: propose places that might hold something, then decide what is there and nudge the box until it fits."
+concepts:
+  - id: bounding-box-ground-truth
+    label: Bounding box ground truth
+    related: [region-proposals, iou, keypoint-detection, object-size, deep-learning-python/tensors]
+  - id: region-proposals
+    label: Region proposals
+    related: [bounding-box-ground-truth, iou, rcnn, fast-rcnn, region-proposal-network, anchor-boxes]
+  - id: iou
+    label: Intersection over Union
+    related: [region-proposals, non-max-suppression, mean-average-precision, bounding-box-ground-truth, anchor-boxes]
+  - id: non-max-suppression
+    label: Non-max suppression
+    related: [iou, mean-average-precision, rcnn, yolo, ssd]
+  - id: mean-average-precision
+    label: Mean average precision
+    related: [iou, non-max-suppression, imbalanced-data, rcnn]
+  - id: rcnn
+    label: R-CNN
+    related: [region-proposals, iou, vgg16, transfer-learning, multi-task-learning, fast-rcnn, faster-rcnn]
+  - id: fast-rcnn
+    label: Fast R-CNN
+    related: [rcnn, region-proposals, faster-rcnn, convolution-filter, pooling, roi-align]
+practices:
+  - id: cv-detection-pipeline
+    label: Draw my detection pipeline
+  - id: cv-detection-debug
+    label: Detection debugging menu
+takeaways:
+  - "Detection output is a box plus a class for every object. Training needs images labelled with box corners (xmin, ymin, xmax, ymax) and a class name, for example saved as Pascal VOC XML from an annotation tool."
+  - "Selective search groups similar neighbouring pixels (colour, texture, size, shape) into hierarchical regions, giving candidate boxes that probably contain something."
+  - "IoU is overlap area divided by combined area: 1 for a perfect match, 0 for no overlap. A proposal with high IoU to a true box is labelled as that class, otherwise as background."
+  - "Non-max suppression keeps the most confident box and discards others that overlap it more than a threshold."
+  - "mAP averages precision across IoU thresholds and across classes. A true positive needs the right class and enough overlap, and each true box can be claimed only once."
+  - "R-CNN crops and resizes every proposal and sends each through a CNN, slow at about 1.5 seconds per image in the book. Fast R-CNN runs the CNN once and cuts out the matching patch of feature map for each proposal, about 0.5 seconds."
+---
+import { IoUBoxes, NmsLab, Reveal, Compare, Checklist, Menu, Idea } from '../../../components/blocks';
+
+## From what to where
+
+A classifier gives one label to a whole picture. A picture with a cat and a dog breaks that. Detection draws a box around each object and labels each box.
+
+<Reveal
+  client:visible
+  title="Making the training data"
+  steps={[
+    { title: "List your classes", body: "Write the names of the things you want found, such as bus and truck, in a plain text file for the annotation tool (the book uses ybat in a browser).", cue: "One name per line." },
+    { title: "Draw a box on each object", body: "Load the images, pick a class, and drag a rectangle around each object. Save the result in a standard format.", cue: "Different formats exist; all are valid." },
+    { title: "Read the corners back", body: "In Pascal VOC XML each object has a name and a bndbox with smallest and largest x and y. Those four numbers are the target the model will learn to produce.", cue: "Corners in pixels, or later as fractions." },
+  ]}
+/>
+
+## Where might something be?
+
+Trying every possible box is far too many. Selective search is a shortcut: it first splits the picture into tiny groups of similar pixels, then repeatedly merges the most similar neighbours into bigger regions, looking at colour, texture, size and how well shapes fit. Every merge gives a candidate box. The book keeps only candidates covering between 5 percent and all of the image.
+
+<Idea title="A guess, not an answer">
+  Proposals know nothing about cats or buses. They only say here is a coherent blob. A network then decides whether each blob is background or an object.
+</Idea>
+
+## Scoring a box: overlap
+
+<IoUBoxes client:visible />
+
+<Idea title="Try this">
+  Slide the guess over the true box. The score is the overlapped area divided by the area covered by either box. Slightly off boxes still score around one half; at zero the boxes do not touch.
+</Idea>
+
+In training, a proposal with high IoU to a true box gets that box's class label, and the correction needed to reach the true box is recorded. In the book's bus and truck set, a proposal above 0.3 IoU counted as an object, and the rest became a third class, background.
+
+## Cleaning up duplicates
+
+At test time many overlapping proposals fire on the same object.
+
+<NmsLab client:visible />
+
+<Idea title="Non-max suppression in words">
+  Rank boxes by confidence. Keep the top one and delete every other box that overlaps it by more than a chosen IoU limit. Take the next survivor and repeat. torchvision.ops has an nms function, and the book used a strict limit of 0.05.
+</Idea>
+
+## Scoring the whole detector
+
+Accuracy is awkward when boxes may be partly right, so the book uses mean average precision. Precision asks: of the boxes I drew, how many were right? A box counts as right only if its class is correct and its IoU with a true box passes a threshold, and a second box on the same object counts as wrong. Average precision averages this over several thresholds, and mAP averages again over every class.
+
+## Two region-based detectors
+
+<Compare
+  client:visible
+  title="R-CNN versus Fast R-CNN"
+  rowLabels={["How features are made", "Fixing the size", "Two output heads", "Speed in the book"]}
+  items={[
+    { title: "R-CNN", glyph: "①", color: "var(--hyper)", rows: ["Crop each proposal from the picture and send each crop through a pretrained VGG16.", "Resize (warp) every crop to the same square.", "Class (cross-entropy) and box offsets (absolute error). Offsets are skipped for background.", "About 1.5 seconds per image."] },
+    { title: "Fast R-CNN", glyph: "②", color: "var(--green)", rows: ["Run the whole image through the CNN once to get a feature map.", "Map each proposal onto the feature map (VGG16 shrinks by 32) and use RoI pooling to get fixed size.", "The same two heads, class and offsets.", "About 0.5 seconds per image."] },
+  ]}
+/>
+
+<Reveal
+  client:visible
+  title="Inside R-CNN, step by step"
+  steps={[
+    { title: "Propose", body: "Generate many candidate regions with selective search, so no object is missed.", cue: "Lots of boxes on purpose." },
+    { title: "Warp and describe", body: "Resize each region to 224 by 224, normalise it, and read off the features of a frozen pretrained network.", cue: "VGG16 or ResNet50 would do." },
+    { title: "Label with IoU", body: "Compare each proposal with the true boxes. High overlap: its class and the shift from proposal to true box (centre and size differences). Low overlap: background.", cue: "The offset is the correction to learn." },
+    { title: "Predict class and correction", body: "One head outputs class scores, another outputs four offsets. Train on the sum of both losses, the same two-head idea as age and gender before.", cue: "The book added a weight of 10 on the regression part." },
+    { title: "Predict, shift, suppress", body: "On a new image add the predicted offsets to the proposals, drop background, and apply non-max suppression.", cue: "What remains is the detection." },
+  ]}
+/>
+
+<Idea title="The bottleneck">
+  Most of R-CNN's time goes into sending hundreds of crops through the big network one by one. Fast R-CNN removes that, but it still relies on a separate proposal step. The next chapter folds the proposals into the network too.
+</Idea>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="cv-detection-pipeline"
+  title="Draw my detection pipeline"
+  items={[
+    "My classes are listed, with a background class for everything else.",
+    "Every training image has a box and a class for each object.",
+    "I know how proposals will be made (selective search here).",
+    "I set an IoU rule for object versus background and recorded the offsets.",
+    "My model has two heads: class and box correction.",
+    "At test time I use non-max suppression and measure with mAP.",
+  ]}
+  reflect="The thing I want to find in pictures, and who will label the boxes for me:"
+/>
+
+<Menu
+  client:visible
+  id="cv-detection-debug"
+  title="Detection debugging menu"
+  hint="For each symptom, pick what to try."
+  when="I see"
+  then="I will try"
+  states={[
+    { id: "dups", label: "Several boxes on one object", color: "var(--hyper)", ideas: ["Apply non-max suppression", "Lower the IoU limit", "Check I am not keeping every proposal"] },
+    { id: "loose", label: "Boxes close but sloppy", color: "var(--warm)", ideas: ["Check the offset targets", "Train longer on the regression head", "Raise the IoU needed for an object label"] },
+    { id: "missed", label: "Objects never boxed", color: "var(--calm)", ideas: ["Generate more proposals", "Lower the minimum region size", "Check the ground truth boxes"] },
+    { id: "slow", label: "Too slow per image", color: "var(--fawn)", ideas: ["Share one feature map across proposals (Fast R-CNN)", "Use fewer proposals", "Look at single-shot detectors next"] },
+  ]}
+/>

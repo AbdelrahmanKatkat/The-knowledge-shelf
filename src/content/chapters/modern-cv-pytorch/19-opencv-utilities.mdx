@@ -1,0 +1,150 @@
+---
+title: "When you do not need a neural network: OpenCV recipes"
+book: modern-cv-pytorch
+order: 19
+minutes: 13
+summary: "For simple, controlled pictures, classic OpenCV tools such as dilation, edge detection, colour masks, keypoint matching and cascades can solve the task with little code, little compute and no training."
+bigIdea: "Not every vision problem needs deep learning. When the scene is tidy and predictable, a few hand-built steps can be faster, cheaper and good enough."
+concepts:
+  - id: text-boxes
+    label: Boxes around words with dilation and contours
+    related: [convolution-filter, ctc-loss, bounding-box-ground-truth]
+  - id: lane-detection
+    label: Lane lines from edges and Hough lines
+    related: [convolution-filter, semantic-segmentation, text-boxes]
+  - id: colour-detection
+    label: Colour masks in HSV space
+    related: [images-as-arrays, input-scaling, semantic-segmentation]
+  - id: panorama
+    label: Stitching with keypoints and homography
+    related: [keypoint-detection, siamese-network, colour-detection]
+  - id: plate-detection
+    label: Cascade classifiers for plates
+    related: [region-proposals, convolution-filter, deep-learning-python/convolution, faster-rcnn]
+practices:
+  - id: cv-opencv-fit
+    label: Would a classic tool be enough?
+  - id: cv-opencv-log
+    label: My simple-vision shortlist
+takeaways:
+  - "In a constrained setting (same background, same object, clean scans) a classic OpenCV recipe can beat the effort of training a network."
+  - "Dilation grows bright regions so letters of one word fuse; contours then give one box per connected blob."
+  - "Edge detection finds sudden brightness changes; blurring first removes noise, and a line finder keeps only long straight edges."
+  - "HSV separates colour from brightness, so a range check on hue makes a mask that picks out one colour, as in a green screen."
+  - "Stitching images means finding matching keypoints, estimating a homography (the shift, turn and scale between views), and warping one image onto the other."
+  - "Cascade classifiers are chains of simple filter tests that reject non-matches early. Hand-built methods can fail on new images, where learned models generalise better."
+---
+import { Wheel, Reveal, Compare, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Five tools for tidy pictures
+
+Deep nets are powerful, but they need data, training time and compute. If the pictures are always taken the same way, a classic recipe may be enough. The book picks five.
+
+<Wheel
+  client:visible
+  title="Five OpenCV recipes"
+  center="No training"
+  segments={[
+    { label: "Words", items: ["Goal: a box around each word in a clean scan.", "Tools: threshold, dilate, find contours.", "Good for printed text with high contrast."] },
+    { label: "Lanes", items: ["Goal: lane lines on a road photo.", "Tools: blur, Canny edges, Hough lines.", "Fragile: a different road may break it."] },
+    { label: "Colour", items: ["Goal: pick out all pixels of one colour.", "Tools: HSV conversion, range check, bitwise and.", "The idea behind a green screen."] },
+    { label: "Panorama", items: ["Goal: join two overlapping photos.", "Tools: ORB keypoints, brute-force matching, homography, warp.", "Also used to line one image up with another."] },
+    { label: "Plates", items: ["Goal: find a number plate on a car.", "Tools: a pre-trained cascade file and multi-scale detection.", "No training, but can miss on unfamiliar photos."] },
+  ]}
+/>
+
+## Words: make letters touch, then trace
+
+Letters in a word are separate blobs. Dilation bleeds bright pixels outward, so neighbouring letters merge. Tracing the outline of each merged blob then yields one box per word. The book applies a small flat kernel, one row by two columns, so letters merge sideways without gluing neighbouring words.
+
+<Reveal
+  client:visible
+  title="From scan to word boxes"
+  steps={[
+    { title: "Greyscale", body: "Colour carries no information about where text sits, so drop it." },
+    { title: "Threshold", body: "Push every pixel to pure black or pure white around a cutoff near 200, which wipes out faint noise." },
+    { title: "Find contours", body: "Each continuous blob of pixels is one contour. Boxes around them give single characters; tiny and huge boxes are filtered out." },
+    { title: "Dilate, then contour again", body: "Growing the white regions slightly joins characters of a word into one blob. Too much growth merges whole lines, too little leaves letters apart.", cue: "Erosion is the opposite move: it shrinks bright regions." },
+  ]}
+/>
+
+## Lanes: keep only the long straight edges
+
+An edge is a place where brightness changes sharply. The Canny detector flags such places. Blurring first averages each pixel with its neighbours, so fewer fake edges appear. Then a line-finding step (Hough lines) keeps only edges that line up and run at least 100 pixels, and the angles can be filtered to those typical for lanes.
+
+<Compare
+  client:visible
+  title="Lane lines: classic recipe versus deep learning"
+  rowLabels={["How it works", "Needs training data?", "Where it breaks"]}
+  items={[
+    { title: "Blur, edges, Hough", glyph: "/", color: "var(--hypo)", rows: ["Fixed steps that keep long, straight, connected edges.", "No.", "Shadows, worn paint, curves and different cameras; it may work on one photo and fail on the next."] },
+    { title: "Segmentation network", glyph: "▥", color: "var(--green)", rows: ["Learns lane pixels from labelled examples.", "Yes, a reasonably varied set.", "Fewer surprises across scenes, but needs data and compute."] },
+  ]}
+/>
+
+## Colour: build a mask
+
+Raw red-green-blue values mix colour and brightness. HSV (hue, saturation, value) separates them, so one hue range captures a colour in both bright and dark patches. A range check marks pixels inside the range as one, others as zero. That mask, combined with the original by a bitwise and, keeps only the chosen colour.
+
+<Reveal
+  client:visible
+  title="Green-screen logic"
+  steps={[
+    { title: "Convert to HSV", body: "Colour is now its own channel, apart from brightness." },
+    { title: "Set a lower and upper limit", body: "Choose the hue range that counts as green." },
+    { title: "Make the mask", body: "A range check turns the image into a black and white map of where green is." },
+    { title: "Combine", body: "Keep the original pixels only under the mask. Invert it and you get everything that is not green, ready to paste on a new background.", cue: "This is why weather presenters avoid green clothes." },
+  ]}
+/>
+
+## Panorama and plates
+
+<Compare
+  client:visible
+  title="Two more recipes side by side"
+  rowLabels={["The idea", "Steps", "Caveat"]}
+  items={[
+    { title: "Panorama stitching", glyph: "⇄", color: "var(--calm)", rows: ["Find the same spots in two overlapping photos and use them to align the pictures.", "ORB finds corner-like keypoints and describes their surroundings; a brute-force matcher pairs them by closeness; a homography matrix captures the shift, turn and scale; a perspective warp places one image onto the other.", "Needs enough overlap and texture to match."] },
+    { title: "Plate cascade", glyph: "▭", color: "var(--warm)", rows: ["Slide through the image at several sizes and test each patch against a chain of simple filters.", "A patch that fails an early cheap test is dropped immediately; survivors become boxes. Minimum and maximum sizes limit the search.", "A cascade is also called Haar style, and it is a handmade cousin of learned convolution filters. It may miss on unfamiliar photos."] },
+  ]}
+/>
+
+<Idea title="Matching is the core of alignment">
+  The same chain (keypoints, matches, transformation, warp) is also used when one image must be lined up on top of another, for example in image registration.
+</Idea>
+
+## Try it on your own judgement
+
+<Checklist
+  client:visible
+  id="cv-opencv-fit"
+  title="Would a classic tool be enough?"
+  hint="Tick every statement that is true of your task. Many ticks suggest a classic recipe is worth a first try."
+  items={[
+    "The camera position and lighting are mostly fixed.",
+    "The object I care about always looks about the same.",
+    "The background is plain or controlled.",
+    "I have very little labelled data.",
+    "I need it to run on a tiny device or very fast.",
+    "A few mistakes are acceptable and easy to spot.",
+  ]}
+  result={[
+    { min: 0, text: "Probably a learned model is the safer route." },
+    { min: 3, text: "Try a classic recipe first, and keep a network as the fallback." },
+    { min: 5, text: "A classic recipe is very likely enough." },
+  ]}
+  reflect="The task I have in mind, and which recipe I would test first:"
+/>
+
+<Journal
+  client:visible
+  id="cv-opencv-log"
+  title="My simple-vision shortlist"
+  hint="Write down a small problem where one of these recipes could help."
+  prompts={[
+    "The picture and the task:",
+    "The recipe I would try first, and why it suits this picture:",
+    "A different image that could make it fail:",
+    "What would tell me it is time to switch to a neural network:",
+  ]}
+/>

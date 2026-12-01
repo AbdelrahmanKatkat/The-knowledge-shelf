@@ -1,0 +1,149 @@
+---
+title: Vision Meets Language
+book: modern-cv-pytorch
+order: 16
+minutes: 17
+summary: "Pair a CNN with a sequence model to caption photos, read handwriting with CTC loss, and detect objects with a transformer in DETR."
+bigIdea: Images and text meet when a CNN turns pixels into features and a sequence model, or a transformer, turns those features into words, letters or boxes.
+concepts:
+  - id: rnn-lstm
+    label: RNNs and LSTMs
+    related: [image-captioning, ctc-loss, backpropagation, gradient-descent, deep-learning-python/recurrent-network, deep-learning-python/lstm-and-gru]
+  - id: image-captioning
+    label: Image captioning
+    related: [rnn-lstm, resnet, transfer-learning, vgg16, deep-learning-python/pretrained-convnet]
+  - id: ctc-loss
+    label: CTC loss and handwriting reading
+    related: [rnn-lstm, loss-functions, text-boxes, deep-learning-python/loss-function]
+  - id: transformers
+    label: Transformers and self-attention
+    related: [detr, rnn-lstm, image-captioning, deep-learning-python/recurrent-network]
+  - id: detr
+    label: DETR (detection with transformers)
+    related: [transformers, faster-rcnn, yolo, anchor-boxes, resnet]
+  - id: word-embeddings
+    label: Word embeddings
+    related: [rnn-lstm, image-captioning, zero-shot]
+practices:
+  - id: cv-vl-which-model
+    label: Pick the right image-to-text setup
+  - id: cv-vl-journal
+    label: Where text and pictures meet in my work
+takeaways:
+  - "A plain RNN passes a hidden state from step to step, so order matters, but gradients vanish or explode over long spans. An LSTM adds a cell state with forget, input and output gates to keep what is needed."
+  - "Image captioning pairs a pre-trained CNN encoder (ResNet-152 in the book) with an LSTM decoder that emits one word at a time, from a start token until an end token."
+  - "Words must become integers and then embeddings, with special tokens for padding, unknown words, start and end."
+  - "CTC loss lets a network read handwriting without knowing which pixels hold which letter: it sums the probability of every alignment that collapses to the right word."
+  - "A transformer uses self-attention built from queries, keys and values. DETR feeds a CNN feature map to one, and 100 learned object queries return up to 100 class-and-box predictions in one pass."
+---
+import { Cycle, Reveal, Compare, FlipCards, Menu, Journal, Idea } from '../../../components/blocks';
+
+## Why sequences need memory
+
+The sentence "an is this" has the same words as "this is an", but not the same meaning. Order matters, so the network needs one box per position and a way to carry information forward.
+
+<Compare
+  client:visible
+  title="Shapes of sequence tasks"
+  rowLabels={["Input", "Output", "Vision example"]}
+  items={[
+    { title: "One to many", glyph: "1:N", color: "var(--calm)", rows: ["One thing, such as an image.", "A sequence of words.", "Image captioning."] },
+    { title: "Many to one", glyph: "N:1", color: "var(--warm)", rows: ["A sequence, such as a review.", "A single label.", "Sentiment of a review."] },
+    { title: "Many to many", glyph: "N:N", color: "var(--hypo)", rows: ["A sequence.", "Another sequence.", "Translation, or slices of a handwritten line mapped to letters."] },
+  ]}
+/>
+
+## A memory with a delete key
+
+An RNN keeps a hidden state that mixes the new input with the previous state. The trouble is that a clue far back gets multiplied again and again and fades, or blows up.
+
+<Cycle
+  client:visible
+  title="One LSTM time step"
+  center="LSTM"
+  steps={[
+    { label: "Forget", desc: "A forget gate looks at the new input and the last output, then scales the old cell memory down. Once the blank after I speak is filled, the fact about the country can be dropped." },
+    { label: "Propose", desc: "An input activation and a modulation gate decide what new information to write and how strongly." },
+    { label: "Update memory", desc: "The cell state becomes the kept old memory plus the new write." },
+    { label: "Output", desc: "An output gate passes a squashed view of the cell state on as the output for this step." },
+  ]}
+/>
+
+<Idea title="Words as vectors">
+  Instead of one-hot codes, every word gets a learned vector through an embedding layer, so similar words end up with similar numbers. A 100,000-word vocabulary with embedding size 128 means each word is described by 128 numbers.
+</Idea>
+
+## Describing a photo
+
+<Reveal
+  client:visible
+  title="Image captioning pipeline"
+  steps={[
+    { title: "Prepare words", body: "Give every word an integer ID. Reserve IDs for padding, unknown, start and end, and pad shorter captions to match the longest in the batch." },
+    { title: "Encode the image", body: "A pre-trained ResNet-152 with its last classification layer removed produces features, then a linear layer and batch norm shrink them to the embedding size." },
+    { title: "Decode with an LSTM", body: "The image features come first in the sequence, followed by the embedded words. At each step a linear layer turns the hidden state into scores over the whole vocabulary." },
+    { title: "Train and generate", body: "Cross-entropy loss compares each predicted word to the true one. At test time start with the start token and keep predicting until the end token appears." },
+  ]}
+/>
+
+## Reading handwriting
+
+A caption has no pixel-to-word alignment, but handwriting does: letters appear in order from left to right. The difficulty is spacing. One writer squeezes two letters into a slice, another leaves gaps.
+
+<FlipCards
+  client:visible
+  title="How CTC makes sense of messy spacing"
+  frontLabel="Idea"
+  backLabel="What it means"
+  cards={[
+    { tag: "time steps", front: "Slice the image", back: "Cut the picture into a fixed number of slices, such as 32, and predict a character or blank for each one." },
+    { tag: "blank symbol", front: "A dash", back: "A special blank means nothing here. It also separates a genuine double letter from one letter stretched over two slices." },
+    { tag: "collapse", front: "Squash repeats", back: "Merge consecutive identical predictions, then remove blanks. Several different slice patterns can give the same word." },
+    { tag: "the loss", front: "Add them up", back: "Sum the probability of every pattern that collapses to the correct word. The loss is the negative log of that total. The book's OCR model reached about 80 percent word accuracy." },
+  ]}
+/>
+
+## Attention and DETR
+
+<Reveal
+  client:visible
+  title="From self-attention to detection"
+  steps={[
+    { title: "Query, key, value", body: "Each input embedding becomes three vectors. Queries are matched against keys to give attention weights, and those weights mix the values." },
+    { title: "Many heads", body: "The 512-number embedding is split into 8 heads of 64, so each head can look for a different kind of relationship before the results are joined." },
+    { title: "Position matters", body: "Attention alone does not know order, so positional embeddings are added. For images they are two dimensional, by row and column." },
+    { title: "DETR", body: "A ResNet backbone shrinks the image into a feature map, which a transformer reads as a sequence. 100 learned object queries go in, and 100 vectors come out." },
+    { title: "Two small heads", body: "One linear layer predicts the class, another the box, for every query, with no anchors or non-max suppression needed." },
+  ]}
+/>
+
+<Idea title="Why feature maps">
+  A 300 by 300 colour image holds 270,000 values, far too many for a transformer sequence. Feeding it the small feature map from a CNN is what makes DETR practical.
+</Idea>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="cv-vl-which-model"
+  title="Pick the right image-to-text setup"
+  hint="Collect the pieces you would use for each job."
+  when="My task"
+  then="I would use"
+  states={[
+    { id: "caption", label: "Describe a whole photo", color: "var(--calm)", ideas: ["Pre-trained CNN encoder plus LSTM decoder", "Start and end tokens, padded batches", "A vocabulary with an unknown token"] },
+    { id: "ocr", label: "Read a line of handwriting", color: "var(--warm)", ideas: ["CNN features into an LSTM", "CTC loss so no letter boxes are needed", "Greedy decode by squashing repeats"] },
+    { id: "detect", label: "Find objects end to end", color: "var(--hypo)", ideas: ["DETR with 100 object queries", "A pre-trained COCO version for common classes"] },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="cv-vl-journal"
+  title="Where text and pictures meet in my work"
+  prompts={[
+    "A job in my life that goes from an image to words, or words to an image:",
+    "Is there an alignment between the pixels and the text (like handwriting) or not (like captions)?",
+    "What a wrong output would cost, and who would check it:",
+  ]}
+/>

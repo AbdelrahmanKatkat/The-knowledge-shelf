@@ -1,0 +1,143 @@
+---
+title: Segmentation
+book: modern-cv-pytorch
+order: 10
+minutes: 14
+summary: "Go beyond drawing a box: label every pixel. U-Net does it by shrinking then growing the image with shortcuts, and Mask R-CNN adds a mask to each detected object so same-class instances stay apart."
+bigIdea: Segmentation keeps the output the same size as the input, so the network must shrink to understand and then grow back without forgetting where things were.
+concepts:
+  - id: semantic-segmentation
+    label: Semantic segmentation
+    related: [instance-segmentation, unet, bounding-box-ground-truth, loss-functions, convolution-filter]
+  - id: unet
+    label: U-Net
+    related: [upscaling, semantic-segmentation, vgg16, resnet, strides-padding]
+  - id: upscaling
+    label: Upscaling with transposed convolution
+    related: [unet, strides-padding, convolution-filter, convolutional-autoencoder]
+  - id: mask-rcnn
+    label: Mask R-CNN
+    related: [faster-rcnn, roi-align, instance-segmentation, region-proposal-network]
+  - id: roi-align
+    label: RoI Align
+    related: [mask-rcnn, pooling, faster-rcnn]
+  - id: instance-segmentation
+    label: Instance segmentation
+    related: [mask-rcnn, semantic-segmentation, multi-object-instances]
+practices:
+  - id: cv-segmentation-or-not
+    label: Which flavour do I need?
+  - id: cv-mask-labels
+    label: Labelling masks
+takeaways:
+  - Semantic segmentation gives every pixel a class, so the output has as many channels as there are classes and the same height and width as the input.
+  - Flattening and dense layers throw away where things are. U-Net stays fully convolutional instead.
+  - U-Net shrinks the image with convolutions, grows it back, and copies features across from matching down-steps with skip connections so outlines survive.
+  - Transposed convolution (ConvTranspose2d) grows a map with learned filters; a 3 by 3 input with a stride of 2 can become 6 by 6.
+  - Mask R-CNN is Faster R-CNN plus RoI Align and a convolutional mask head. It separates individual objects of the same class, and trains the mask with a per-pixel binary cross-entropy.
+---
+import { VisionTasks, Reveal, Compare, Layers, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Four questions about one scene
+
+Detection gave you a box. Segmentation asks for the exact pixels. Flip between the tasks and see what each one answers.
+
+<VisionTasks client:visible />
+
+<Idea title="Two flavours">
+  Semantic segmentation paints every pixel with a class, so two people share one colour. Instance segmentation also tells the people apart.
+</Idea>
+
+## Why not plain networks
+
+Earlier classifiers shrank the image, flattened it and added dense layers. That works when the answer is one label. Here the answer is a whole picture, and flattening forgets where shapes sat. A fully convolutional design keeps the layout.
+
+## U-Net: down, up, and shortcuts
+
+Take an image of 3 by 96 by 128 and 21 classes. The left side compresses it, with smaller maps and more channels. The right side expands it back to full size with one channel per class. Shortcuts copy detail from each left step to its right-hand partner.
+
+<Reveal
+  client:visible
+  title="Walking the U"
+  hint="Step through the shape."
+  steps={[
+    { title: "Go down", body: "Convolution blocks shrink the map and add channels. The network learns what is in the picture.", cue: "Small and deep" },
+    { title: "Turn at the bottom", body: "The tiniest map holds the most compressed summary, a bottleneck of meaning with little detail.", cue: "Coarse summary" },
+    { title: "Go up", body: "A transposed convolution doubles the size at each step, learning how to fill in the gaps.", cue: "Bigger again" },
+    { title: "Join with shortcuts", body: "At each size, the matching feature map from the way down is stacked on, restoring edges and outlines.", cue: "Skip connection" },
+    { title: "Classify each pixel", body: "A final one by one convolution gives one score per class at every pixel, and the highest wins.", cue: "Pixel labels" },
+  ]}
+/>
+
+The book builds its encoder from VGG16 with batch normalisation, takes 12 classes of road scene, and trains with cross-entropy and the Adam optimiser. The mask is stored as one whole number per pixel.
+
+## Growing a map
+
+A transposed convolution is a convolution in reverse. Spread out the input values by the stride, pad with zeros, and slide a learned filter over them. The book shows 3 by 3 turning into 6 by 6 with a 2 by 2 kernel and stride 2.
+
+<Layers
+  client:visible
+  title="Down versus up"
+  hint="Tap each to compare."
+  shape="stack"
+  layers={[
+    { label: "Conv2d with stride", desc: "Reads a patch and writes one number. Output is smaller or equal.", color: "var(--hypo)" },
+    { label: "Pooling", desc: "Keeps a summary of each patch, with nothing to learn.", color: "var(--calm)" },
+    { label: "ConvTranspose2d", desc: "Takes one number and writes a patch, so output is larger. Filter weights are learned.", color: "var(--warm)" },
+  ]}
+/>
+
+## Mask R-CNN: a mask for every object
+
+Start from Faster R-CNN, then change two things. RoI Align replaces RoI Pooling, and a new mask branch is added beside the class and box branch.
+
+<Compare
+  client:visible
+  title="Pooling versus Align"
+  rowLabels={["How it divides a region", "Side effect", "Result"]}
+  items={[
+    { title: "RoI Pooling", glyph: "P", color: "var(--hypo)", rows: ["Snaps the region to whole cells, then takes the max of each chunk.", "Some chunks cover more cells than others, so content is weighted unevenly.", "Slightly misaligned, fine for boxes."] },
+    { title: "RoI Align", glyph: "A", color: "var(--green)", rows: ["Splits the region evenly, puts sample points inside each part, and blends nearby values by distance.", "No snapping, so nothing is rounded away.", "Precise enough for pixel masks."] },
+  ]}
+/>
+
+The mask head is a small convolutional network. With 80 classes it predicts 80 maps of 14 by 14, each pixel a yes or no, trained with binary cross-entropy. At prediction time the box is found and corrected first, then the mask is read from inside it.
+
+<Compare
+  client:visible
+  title="U-Net or Mask R-CNN"
+  rowLabels={["Output", "Same-class objects", "Built from"]}
+  items={[
+    { title: "U-Net", glyph: "U", color: "var(--calm)", rows: ["One class label per pixel.", "Merged into one blob.", "A VGG16 encoder and mirrored decoder with shortcuts."] },
+    { title: "Mask R-CNN", glyph: "M", color: "var(--warm)", rows: ["A box, a class and a mask for each object.", "Kept separate, one mask each.", "Faster R-CNN with RoI Align and a mask head. The book uses the torchvision model with a ResNet50 FPN backbone."] },
+  ]}
+/>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="cv-segmentation-or-not"
+  title="Which flavour do I need?"
+  hint="Tick what describes your task."
+  items={[
+    "A box is not precise enough; I need the outline.",
+    "I only need to know which pixels are road, sky or building (semantic).",
+    "I need to count or separate individual people or cars (instance).",
+    "My output image should match the input size.",
+    "I can get pixel-level masks for my own training images.",
+  ]}
+  reflect="The flavour I would try, and the first model I would start from:"
+/>
+
+<Journal
+  client:visible
+  id="cv-mask-labels"
+  title="Labelling masks"
+  hint="Pixel labels are costly, so plan before you start."
+  prompts={[
+    "Which classes would my masks need, and what is the background?",
+    "How would I mark separate instances of the same class?",
+    "How many labelled images could I realistically produce, and could a pretrained model cut that need?",
+  ]}
+/>

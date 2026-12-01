@@ -1,0 +1,137 @@
+---
+title: Augmentation and what filters learn
+book: modern-cv-pytorch
+order: 5
+minutes: 15
+summary: "A CNN still stumbles when a picture is shifted a lot. Learn to make your own extra pictures with augmentation, peek at what the filters actually pick up, and see how the amount of data changes accuracy."
+bigIdea: "Instead of hoping the world looks like your training set, show the network the ways the world will vary, and give it enough examples to learn from."
+concepts:
+  - id: data-augmentation
+    label: Data augmentation
+    related: [augment-image-translation, translation-invariance, amount-of-training-data, overfitting-dropout, deep-learning-python/data-augmentation]
+  - id: augment-image-translation
+    label: Augmenting for shifted images
+    related: [data-augmentation, translation-invariance, strides-padding, dataset-dataloader]
+  - id: feature-learning-visualised
+    label: Seeing what filters learn
+    related: [convolution-filter, building-a-cnn, class-activation-maps, intermediate-layers, deep-learning-python/convolution]
+  - id: real-world-cnn
+    label: A CNN for real photos
+    related: [building-a-cnn, batch-normalisation, image-size-and-flatten, transfer-learning]
+  - id: amount-of-training-data
+    label: How much data you have
+    related: [transfer-learning, data-augmentation, overfitting-dropout, train-val-differences, deep-learning-python/overfitting-underfitting]
+practices:
+  - id: cv-augment-plan
+    label: Pick augmentations for my images
+  - id: cv-data-hunger
+    label: Is my dataset big enough?
+takeaways:
+  - "A CNN copes with small shifts, but a large shift can still break it. The fix is to train on shifted copies of the pictures, not to hope."
+  - "Augmentation makes new training pictures on the fly: move, rotate, zoom, shear, change brightness or contrast, blur, or add noise. Each pass can use a different random amount."
+  - "Choose augmentations that match how the real world varies. Flipping a digit or a shirt label may be wrong; dimming the light usually is not."
+  - "Do augmentation on a whole batch at once through the DataLoader collate function. In the book's timing, 32 images took about 180 ms one by one and about 8 ms as a batch."
+  - "Early filters respond to edges and simple shapes, and a given filter behaves consistently across different pictures of the same class."
+  - "More training pictures means better accuracy on unseen ones: in the cats-and-dogs test, about 66 percent with 1,000 images and about 86 percent with roughly 8,000."
+---
+import { Augmenter, Reveal, FlipCards, Compare, Checklist, Menu, Idea } from '../../../components/blocks';
+
+## When a shift is too big
+
+A CNN forgives a nudge of a few pixels. Push the clothing picture much farther and its confidence in the right label collapses. The remedy is to train on pictures that have already been pushed around.
+
+<Augmenter client:visible />
+
+<Idea title="Try this">
+  Combine two or three changes at once, the way real photos arrive: slightly turned, a bit dim and a bit grainy. Each of these is a new picture that still shows the same object.
+</Idea>
+
+## One picture, endless variations
+
+<Reveal
+  client:visible
+  title="How augmentation plugs into training"
+  steps={[
+    { title: "Pick a recipe", body: "List the changes you expect in real life: shifts, turns, zoom, shear, brightness, contrast, blur, noise. The book builds these with the imgaug library; torchvision transforms do similar work.", cue: "Think of it as a rehearsal for surprises." },
+    { title: "Use ranges, not fixed values", body: "Say rotate anywhere from minus 45 to plus 45 degrees rather than exactly 30. Each epoch the same photo then comes out a little different.", cue: "The network never sees the exact same input twice." },
+    { title: "Decide how to fill gaps", body: "A turned or shifted picture leaves empty corners. You can fill them with a constant such as black, repeat the edge, or mirror. For plain backgrounds a constant fill looked most natural.", cue: "Fill value and mode are the two knobs." },
+    { title: "Augment a batch at once", body: "Doing it per image inside the dataset is slow. Hand the whole batch to the augmenter inside a collate function, and apply it to training data only, never validation.", cue: "About 180 ms for 32 single images against about 8 ms as one batch." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Changes you can simulate"
+  rowLabels={["What it mimics", "Watch out for"]}
+  items={[
+    { title: "Move, turn, zoom, shear", glyph: "⤢", color: "var(--calm)", rows: ["The camera or object sits differently.", "Corners get cut off unless you fit the output or fill the gap."] },
+    { title: "Brightness and contrast", glyph: "☼", color: "var(--warm)", rows: ["Different lighting: dark rooms, washed-out sun.", "A model trained only on pure black and white fails on grey backgrounds."] },
+    { title: "Blur and noise", glyph: "▒", color: "var(--hypo)", rows: ["Motion, cheap sensors, poor light.", "Keep the amount mild or the object disappears."] },
+  ]}
+/>
+
+## What the filters pick up
+
+The book trains a small network to tell X from O, then looks inside. Some first-layer filters light up on edges, one even inverts the picture, and a chosen filter fires the same way on many different O pictures. Deeper layers respond to bigger parts, such as one side of the circle.
+
+<FlipCards
+  client:visible
+  title="Reading the inside of a CNN"
+  frontLabel="Where we look"
+  backLabel="What we see"
+  cards={[
+    { tag: "layer one", front: "First convolution maps", back: "Each of its 64 filters makes a new picture. Several highlight edges, another flips light and dark." },
+    { tag: "consistency", front: "One filter, many pictures", back: "The same filter lights up the same part of different O images, so it is a reusable detector, not a one-off." },
+    { tag: "layer two", front: "Second convolution maps", back: "They respond to larger pieces, for example the left half of an O, built from the edges below them." },
+    { tag: "the flat layer", front: "Flattened features", back: "Feed many O images through and the 3,200-number vectors show shared bright spots, even though the handwriting differs." },
+  ]}
+/>
+
+## Real photos and how much data
+
+Cats and dogs at 224 by 224 pixels need a deeper stack. Each block is a convolution, ReLU, batch normalisation and max pooling, repeated, then flatten and a single sigmoid output with binary cross-entropy. The task itself is the same, but the amount of data changes the result a lot.
+
+<Compare
+  client:visible
+  title="Same network, different amounts of data"
+  rowLabels={["Training pictures", "Test accuracy", "Lesson"]}
+  items={[
+    { title: "Small", glyph: "·", color: "var(--hyper)", rows: ["500 per class, 1,000 total", "About 66 percent", "The network memorises instead of generalising."] },
+    { title: "Large", glyph: "∷", color: "var(--green)", rows: ["About 4,000 per class, roughly 8,000 total", "About 86 percent after 5 epochs", "More examples teach more of the real variety."] },
+  ]}
+/>
+
+<Idea title="What comes next">
+  Between those sizes accuracy rose steadily, but you will not always have thousands of pictures. Transfer learning, the next chapter, is how people get strong results from a small set.
+</Idea>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="cv-augment-plan"
+  title="Pick augmentations for my images"
+  hint="For each kind of picture, collect the changes worth adding and the ones to avoid."
+  when="My images are"
+  then="I will add"
+  states={[
+    { id: "products", label: "Product photos on a plain table", color: "var(--calm)", ideas: ["Small shifts and zoom", "Mild rotation", "Brightness changes", "Skip heavy noise"] },
+    { id: "street", label: "Street or phone photos", color: "var(--warm)", ideas: ["Rotation and shear", "Blur for motion", "Brightness and contrast", "Grain noise", "Horizontal flip if left and right do not matter"] },
+    { id: "digits", label: "Digits or text", color: "var(--fawn)", ideas: ["Small shifts and slight turns", "Avoid mirror flips (they change the symbol)", "Light noise"] },
+    { id: "medical", label: "Scans or special sensors", color: "var(--hypo)", ideas: ["Only changes a real machine could produce", "Check with an expert before flipping or turning", "Brightness range from your device"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="cv-data-hunger"
+  title="Is my dataset big enough?"
+  items={[
+    "I know how many pictures I have per class, and the classes are not wildly unbalanced.",
+    "I tested on pictures the model never trained on.",
+    "I tried the same network on half the data to see how fast accuracy drops.",
+    "I added augmentation to training data only.",
+    "If the gap between training and test is large, my next step is more data, augmentation or transfer learning.",
+  ]}
+  reflect="The change in my real photos that surprises my model most, and the augmentation that imitates it:"
+/>

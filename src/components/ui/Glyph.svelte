@@ -31,6 +31,33 @@
   {:else if kind === 'ProblemPicker'}
     <circle cx="30" cy="35" r="10" class="node" /><path d="M40 35h30M70 35l40-20M70 35h40M70 35l40 20" class="thin" />
     {#each [15, 35, 55] as y}<rect x="112" y={y - 7} width="70" height="14" rx="7" class={y === 35 ? 'on-r' : 'node'} />{/each}
+  {:else if kind === 'PixelGrid'}
+    {#each [0, 1, 2, 3, 4] as r}{#each [0, 1, 2, 3, 4, 5, 6, 7] as c}<rect x={30 + c * 18} y={4 + r * 13} width="15" height="11" rx="2" class={(r === 2 || c === 3 || c === 4) && (r + c) % 2 === 0 ? 'on-r' : 'node'} />{/each}{/each}
+  {:else if kind === 'StridePad'}
+    {#each [0, 1, 2, 3, 4] as i}<rect x={14 + i * 18} y="12" width="16" height="46" rx="2" class="node" />{/each}
+    <rect x="32" y="8" width="54" height="54" rx="3" class="ring" /><path d="M100 35h24" class="dash" /><rect x="132" y="22" width="22" height="26" rx="3" class="on-r" />
+  {:else if kind === 'Augmenter'}
+    <rect x="12" y="12" width="52" height="46" rx="4" class="node" /><rect x="84" y="8" width="52" height="46" rx="4" class="node" transform="rotate(8 110 31)" /><rect x="140" y="16" width="48" height="46" rx="4" class="on-r" />
+  {:else if kind === 'IoUBoxes'}
+    <rect x="40" y="10" width="80" height="44" rx="2" class="ring" /><rect x="76" y="26" width="84" height="38" rx="2" class="ring" /><rect x="76" y="26" width="44" height="28" class="on-r" />
+  {:else if kind === 'NmsLab'}
+    <rect x="30" y="12" width="70" height="48" class="node" /><rect x="40" y="18" width="70" height="46" class="node" /><rect x="34" y="14" width="68" height="46" class="on-r" /><rect x="128" y="20" width="50" height="38" class="ring" />
+  {:else if kind === 'AnchorGrid'}
+    {#each [0, 1, 2, 3] as i}<path d="M{20 + i * 50} 4V66M10 {10 + i * 18}H190" class="thin" />{/each}
+    <rect x="76" y="20" width="40" height="40" class="ring" /><rect x="66" y="28" width="62" height="24" class="on-r" /><rect x="84" y="12" width="26" height="46" class="ring" />
+  {:else if kind === 'VisionTasks'}
+    <rect x="8" y="14" width="56" height="44" rx="3" class="ring" /><rect x="72" y="14" width="56" height="44" rx="3" class="node" /><rect x="136" y="14" width="56" height="44" rx="3" class="on-r" />
+    <circle cx="36" cy="36" r="9" class="dot" /><circle cx="164" cy="36" r="12" class="node" />
+  {:else if kind === 'BottleneckLab'}
+    <path d="M14 8L66 24V46L14 62Z" class="node" /><path d="M66 24L100 30V40L66 46" class="on-r" /><path d="M186 8L134 24V46L186 62Z" class="node" /><path d="M134 24L100 30" class="thin" />
+  {:else if kind === 'GanTug'}
+    <path d="M10 60C30 60 40 12 60 12S90 60 110 60" class="ln" /><path d="M90 60C110 60 120 22 140 22S170 60 192 60" class="thin" /><circle cx="140" cy="22" r="4" class="dot" />
+  {:else if kind === 'QGrid'}
+    {#each [0, 1, 2, 3] as r}{#each [0, 1, 2, 3, 4, 5] as c}<rect x={26 + c * 25} y={6 + r * 16} width="22" height="13" rx="2" class={r === 0 && c === 5 ? 'on-r' : 'node'} />{/each}{/each}
+    <path d="M32 54h40l8-14h32" class="ln" />
+  {:else if kind === 'VisionPicker'}
+    <circle cx="30" cy="35" r="10" class="node" /><path d="M40 35h30M70 35l40-20M70 35h40M70 35l40 20" class="thin" />
+    {#each [15, 35, 55] as y}<rect x="112" y={y - 7} width="70" height="14" rx="7" class={y === 15 ? 'on-r' : 'node'} />{/each}
   {:else if kind === 'WeekTracker'}
     {#each [0, 1, 2] as r}{#each [0, 1, 2, 3, 4, 5, 6] as d}<rect x={30 + d * 21} y={10 + r * 18} width="17" height="14" rx="3" class={(r * 3 + d) % 4 === 0 ? 'on-r' : 'node'} />{/each}{/each}
   {:else if kind === 'Spectrum'}

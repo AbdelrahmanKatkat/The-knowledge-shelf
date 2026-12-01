@@ -1,0 +1,149 @@
+---
+title: Training Deep Networks on Images
+book: modern-cv-pytorch
+order: 3
+minutes: 16
+summary: "Turn pictures into numbers, then learn the knobs that decide whether training works: input scaling, batch size, optimizer, learning rate and its schedule, batch normalisation, dropout and weight penalties."
+bigIdea: The same network can score 12 percent or 89 percent on the same clothing photos. The difference is almost entirely in how you prepare the data and set the knobs.
+concepts:
+  - id: images-as-arrays
+    label: Images as arrays
+    related: [pytorch-tensors, input-scaling, why-not-plain-networks, deep-learning-python/tensors]
+  - id: input-scaling
+    label: Scaling the inputs
+    related: [images-as-arrays, batch-normalisation, activation-function, learning-rate-impact]
+  - id: batch-size
+    label: Batch size
+    related: [dataset-dataloader, gradient-descent, optimizers, deep-learning-python/mini-batch-sgd]
+  - id: optimizers
+    label: Optimizers (SGD and Adam)
+    related: [gradient-descent, learning-rate-impact, batch-size, deep-learning-python/gradient-descent]
+  - id: learning-rate-annealing
+    label: Learning rate annealing
+    related: [learning-rate-impact, optimizers, overfitting-dropout, deep-learning-python/learning-rate]
+  - id: batch-normalisation
+    label: Batch normalisation
+    related: [input-scaling, activation-function, overfitting-dropout, resnet]
+  - id: overfitting-dropout
+    label: Overfitting and dropout
+    related: [l1-l2-regularisation, batch-normalisation, data-augmentation, train-val-differences, deep-learning-python/overfitting-underfitting, deep-learning-python/dropout]
+  - id: l1-l2-regularisation
+    label: L1 and L2 regularisation
+    related: [overfitting-dropout, loss-functions, deep-learning-python/regularisation]
+practices:
+  - id: cv-train-doctor
+    label: Training doctor
+  - id: cv-train-recipe
+    label: My first-run recipe
+takeaways:
+  - A grayscale picture is a grid of numbers from 0 (black) to 255 (white); a colour one has three such grids for red, green and blue. Once a photo is a tensor, maths can be done on it.
+  - Dividing pixels by 255 so inputs sit between 0 and 1 changed the book's clothing classifier from about 12 percent to about 85 percent within five epochs.
+  - Smaller batches mean more weight updates per epoch. Adam usually gets there faster than plain SGD, and a learning rate near 0.001 is a safe place to start.
+  - Cutting the learning rate when validation loss stops improving lets training start bold and finish gently.
+  - "Batch normalisation keeps values inside each layer in a healthy range; dropout and L1 or L2 penalties shrink the gap between training and validation scores."
+---
+import { PixelGrid, TrainCurves, FitCurve, Compare, Reveal, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## A picture is a grid of numbers
+
+Each pixel in a grayscale image holds one number from 0 to 255, where 0 is black and 255 is white. A colour image keeps three numbers per pixel, one each for red, green and blue, so its shape is height by width by 3. Pure red is 255, 0, 0 and pure white is 255, 255, 255.
+
+<PixelGrid client:visible />
+
+<Idea title="Why not hand-made features?">
+  Older vision systems computed brightness histograms, edges and corners, colour masks and gradients by hand. That needs an expert, and still may not carry over to new photos. Networks learn their own features, so this chapter feeds them raw pixels.
+</Idea>
+
+## The test bench: ten kinds of clothing
+
+The book tests every idea on FashionMNIST: 60,000 small 28 by 28 grayscale pictures of clothes in 10 classes. Each picture is flattened into 784 numbers, passed through one hidden layer of 1,000 units, and ends in 10 output scores scored with cross-entropy.
+
+<TrainCurves client:visible />
+
+<Idea title="Reading the curves">
+  Training loss should fall and accuracy rise. A gap where the validation line sits worse than the training line is the first sign of memorising.
+</Idea>
+
+## Knobs that change the result
+
+<Reveal
+  client:visible
+  title="Four experiments from the book"
+  steps={[
+    { title: "Scale the inputs", body: "Raw pixels run up to 255, which pushes sigmoid-like units into flat zones where weight changes do nothing. Dividing by 255 lifted training accuracy from about 12 percent to about 85 percent after five epochs." },
+    { title: "Change the batch size", body: "With 60,000 images, a batch of 32 gives about 1,875 updates per epoch, while a batch of 10,000 gives only 6. Five epochs with the small batch reached about 85 percent; the big batch fell behind." },
+    { title: "Change the learning rate", body: "With Adam, 0.1 left validation accuracy near 25 percent, 0.001 trained well, and 0.00001 needed about 100 epochs to reach about 89 percent." },
+    { title: "Change the depth", body: "Adding a second hidden layer overfit more than one layer, and having no hidden layer learned worse. More is not automatically better." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Choosing an optimizer"
+  rowLabels={["Idea", "In the book's runs", "Other names to know"]}
+  items={[
+    { title: "SGD", glyph: "S", color: "var(--hypo)", rows: ["Move each weight a fixed fraction of its slope.", "Needed more epochs to catch up.", "Adagrad, RMSprop"] },
+    { title: "Adam", glyph: "A", color: "var(--green)", rows: ["Adapts the step per weight using running slope information.", "Usually reaches good accuracy sooner; about 85 percent at learning rate 0.01.", "AdamW, Adadelta, LBFGS"] },
+  ]}
+/>
+
+## Starting bold, finishing gentle
+
+Early on, large steps cut the loss quickly. Later the gains are small, so big steps just jitter. A scheduler called ReduceLROnPlateau watches validation loss and halves the learning rate when it stops improving. In the book's 30-epoch run that happened in several epochs, and the training and validation scores stayed close together.
+
+## Deeper means shakier numbers
+
+Even with scaled inputs, values inside a deep network can drift very small or very large. Batch normalisation recentres and rescales the values at each unit across the batch, then lets two learnable numbers adjust the result. When the book shrank its inputs to a tiny range, training lagged. Adding normalisation before the activation restored healthy training.
+
+## Overfitting
+
+When a model gets a high training score but a lower validation score, it has learned quirks of the training photos. Imagine a student who memorised the answers to one worksheet.
+
+<FitCurve client:visible />
+
+<Compare
+  client:visible
+  title="Two ways to rein in memorising"
+  rowLabels={["How it works", "Where it goes", "Book's setting"]}
+  items={[
+    { title: "Dropout", glyph: "D", color: "var(--warm)", rows: ["Randomly set a share of activations to zero at each training step, a different set every time.", "Before a linear layer; switched off when predicting by calling eval mode.", "25 percent, giving a smaller train-validation gap."] },
+    { title: "L1 penalty", glyph: "L1", color: "var(--calm)", rows: ["Add the sum of absolute weight sizes to the loss.", "Inside the loss during training.", "Weight on the penalty of 0.0001."] },
+    { title: "L2 penalty", glyph: "L2", color: "var(--fawn)", rows: ["Add the squared weight sizes to the loss, discouraging a few huge weights.", "Inside the loss during training.", "Weight of 0.01, larger because squares of small numbers are tiny."] },
+  ]}
+/>
+
+<Idea title="Do not forget the mode switch">
+  Layers like dropout behave differently while training and while evaluating. Call train mode before learning and eval mode before measuring, or you will get different answers for the same input.
+</Idea>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="cv-train-doctor"
+  title="Training doctor"
+  hint="For each symptom, keep the remedies you would try first."
+  when="If my training shows"
+  then="I will try"
+  states={[
+    { id: "flat", label: "Loss barely moves", color: "var(--hyper)", ideas: ["Divide pixels by 255", "Try a learning rate near 0.001", "Switch SGD to Adam", "Check labels match images"] },
+    { id: "gap", label: "Train score far above validation", color: "var(--warm)", ideas: ["Add dropout", "Add an L2 penalty", "Lower the learning rate during training", "Use fewer layers or units"] },
+    { id: "wild", label: "Loss jumps around", color: "var(--fawn)", ideas: ["Lower the learning rate", "Add batch normalisation", "Reduce the learning rate on a plateau"] },
+    { id: "slow", label: "Learning but very slowly", color: "var(--hypo)", ideas: ["Raise the learning rate a notch", "Use a smaller batch size", "Check the input range is not tiny"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="cv-train-recipe"
+  title="My first-run recipe"
+  items={[
+    "Pixels are scaled to a small range such as 0 to 1.",
+    "I hold out validation images the model never trains on.",
+    "I started with Adam and a learning rate near 0.001.",
+    "I plot training and validation loss for every epoch.",
+    "I switch between train and eval mode in the right places.",
+    "If the gap widens, I add dropout or a weight penalty before adding more layers.",
+  ]}
+  reflect="Which line am I most likely to skip, and why?"
+/>

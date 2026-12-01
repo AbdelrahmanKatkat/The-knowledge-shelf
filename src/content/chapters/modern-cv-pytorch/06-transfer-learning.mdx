@@ -1,0 +1,162 @@
+---
+title: Transfer learning
+book: modern-cv-pytorch
+order: 6
+minutes: 16
+summary: "Borrow a network that already learned to see on millions of pictures, freeze most of it, and teach only a small new head. Meet VGG16, ResNet, facial key points, and one network that answers two questions at once."
+bigIdea: "Do not start from nothing. Reuse what a big network already knows about edges, textures and shapes, and spend your small dataset only on the last step."
+concepts:
+  - id: transfer-learning
+    label: Transfer learning
+    related: [vgg16, resnet, amount-of-training-data, real-world-cnn, deep-learning-python/pretrained-convnet, deep-learning-python/fine-tuning]
+  - id: vgg16
+    label: VGG16 and its relatives
+    related: [transfer-learning, resnet, building-a-cnn, pooling, input-scaling]
+  - id: resnet
+    label: ResNet and skip connections
+    related: [vgg16, transfer-learning, batch-normalisation, backpropagation, deep-learning-python/backpropagation]
+  - id: keypoint-detection
+    label: Facial key point detection
+    related: [multi-task-learning, transfer-learning, human-pose, bounding-box-ground-truth, loss-functions]
+  - id: multi-task-learning
+    label: Multi-task learning
+    related: [keypoint-detection, loss-functions, custom-loss, transfer-learning, deep-learning-python/loss-function]
+practices:
+  - id: cv-transfer-plan
+    label: My transfer learning plan
+  - id: cv-freeze-or-train
+    label: Freeze, replace or train?
+takeaways:
+  - "Transfer learning reuses a network trained on a huge dataset such as ImageNet (about 14 million pictures, 1,000 classes) and trains only a small new head on your own pictures."
+  - "Always preprocess your images the way the original network was trained: same size, channel order, and the same per-channel mean and spread."
+  - "VGG16 has about 138 million parameters, most of them in its final linear layers. Freezing the feature part left only about 65 thousand to train, yet reached about 98 percent on cats versus dogs with 1,000 images."
+  - "ResNet adds the input back to the output of a layer pair, so information and gradients travel along a shortcut. It lets networks go much deeper without losing the early layers."
+  - "Key points are regression: the network outputs 136 numbers (68 points, x and y) as fractions of the image size, trained with mean absolute error."
+  - "A multi-task network shares one body and splits into two heads, for example age with an absolute-error loss and gender with binary cross-entropy, and adds the two losses together."
+---
+import { Layers, Compare, Reveal, FlipCards, Checklist, Menu, Idea } from '../../../components/blocks';
+
+## Standing on a big network
+
+With only a thousand cat and dog photos, a network built from scratch learned slowly. A network that has already seen millions of varied pictures knows edges, fur-like textures and curves. You keep that, and learn only the final decision.
+
+<Reveal
+  client:visible
+  title="The transfer learning recipe"
+  steps={[
+    { title: "Prepare pictures the same way", body: "Resize, put the channels first, scale to 0 to 1, then subtract the mean and divide by the spread the original network was trained with.", cue: "A network is picky about how its food is cut." },
+    { title: "Download the trained network", body: "Pick an architecture and load the weights it learned on ImageNet, from the torchvision models module.", cue: "pretrained = True is the switch." },
+    { title: "Cut off the old ending", body: "Its last layers vote among 1,000 ImageNet classes. You throw those away.", cue: "Keep the eyes, replace the opinion." },
+    { title: "Attach a fresh head", body: "Add new layers with random weights, ending in as many outputs as you need.", cue: "Two classes? One sigmoid output." },
+    { title: "Freeze, then train the head", body: "Switch off weight updates in the borrowed part so only the new layers learn, then train for a few epochs.", cue: "Only about 65 thousand of 14.7 million weights moved." },
+  ]}
+/>
+
+<Idea title="Why it works">
+  Early filters detect edges and textures that appear in every kind of photo. Your small dataset does not have to rediscover them.
+</Idea>
+
+## Inside VGG16
+
+VGG comes from the Visual Geometry Group at Oxford and took second place in the 2014 ImageNet contest. Its plain, repeated design made it a favourite.
+
+<Layers
+  client:visible
+  title="VGG16 from input to answer"
+  shape="stack"
+  hint="Click a part to see what it does."
+  layers={[
+    { label: "Input 224 x 224 x 3", desc: "A normalised colour picture." },
+    { label: "Features: 13 convolution and pooling stages", desc: "Filters double in number as the picture shrinks. This is the part you usually freeze." },
+    { label: "Average pooling", desc: "Squeezes the map to a fixed size. In the book it was swapped for an adaptive version so any picture size fits and the output is 512 values." },
+    { label: "Classifier: 3 linear layers", desc: "About 122 million of the 138 million parameters live here. You replace them with a small head." },
+    { label: "Your output", desc: "One sigmoid unit for cats versus dogs, or whatever your task needs." },
+  ]}
+/>
+
+## Going deeper with ResNet
+
+You might think more layers always win. VGG19 did edge out VGG16 (about 98 percent) and VGG11 lagged slightly (about 97). But very deep stacks run into trouble: the last layers barely remember the original picture, and the early layers get almost no learning signal because the gradient fades.
+
+<Compare
+  client:visible
+  title="Plain stack versus residual stack"
+  rowLabels={["What a block computes", "Information", "Learning signal"]}
+  items={[
+    { title: "VGG-style", glyph: "→", color: "var(--hypo)", rows: ["Output equals F of x, a transformation of the input.", "Each layer overwrites some of what came before.", "Gradients can fade across many layers."] },
+    { title: "ResNet-style", glyph: "⤼", color: "var(--green)", rows: ["Output equals F of x plus x, the input added back.", "The raw input rides a shortcut to later layers.", "Gradients flow back along the shortcut almost unchanged."] },
+  ]}
+/>
+
+<FlipCards
+  client:visible
+  title="Pretrained families the book mentions"
+  frontLabel="Network"
+  backLabel="Notes"
+  cards={[
+    { tag: "VGG", front: "VGG11, VGG16, VGG19", back: "Same recipe with 11, 16 or 19 layers. Slightly deeper gave slightly better accuracy here." },
+    { tag: "ResNet", front: "ResNet18 to ResNet152", back: "Shortcut after every two layers. On 1,000 cat and dog images, accuracy sat between 97 and 98 percent and rose with depth." },
+    { tag: "Others", front: "Inception, MobileNet, DenseNet, SqueezeNet", back: "Other popular ImageNet-trained choices, many tuned for speed or size." },
+  ]}
+/>
+
+## One network, many outputs
+
+Not every task ends in a label. Facial key points mean predicting where 68 spots lie on a face: eyes, nose, jaw. That is 136 numbers.
+
+<Reveal
+  client:visible
+  title="Key points as regression"
+  steps={[
+    { title: "Store positions as fractions", body: "Divide each x by the image width and each y by its height. Resizing the picture then does not move the targets, and every target sits between 0 and 1.", cue: "Positions become percentages." },
+    { title: "Finish with a sigmoid", body: "A sigmoid also gives values between 0 and 1, so the network cannot predict nonsense positions.", cue: "136 outputs from one forward pass." },
+    { title: "Use mean absolute error", body: "The loss is the average gap between predicted and true fractions. The book used a VGG16 body with a new head and trained for 50 epochs.", cue: "L1 loss, not cross-entropy." },
+    { title: "Or use a ready-made detector", body: "The face-alignment library returns 68 points in 2D, or in 3D with a depth value too, in a few lines.", cue: "Great as a baseline." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Age and gender in one pass"
+  rowLabels={["Output", "Loss", "Scale"]}
+  items={[
+    { title: "Age head", glyph: "#", color: "var(--warm)", rows: ["A number, the person's age.", "Mean absolute error.", "Divide age by 80 so it fits 0 to 1."] },
+    { title: "Gender head", glyph: "⚥", color: "var(--calm)", rows: ["A yes or no probability.", "Binary cross-entropy.", "Already 0 or 1."] },
+  ]}
+/>
+
+<Idea title="Sharing a body">
+  Both heads branch off the same middle layers, and the training loss is simply the two losses added. After 5 epochs the book saw about 6 years of age error and about 84 percent gender accuracy, though results swung with pose and lighting, which is where augmentation helps.
+</Idea>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="cv-transfer-plan"
+  title="My transfer learning plan"
+  items={[
+    "I chose a pretrained network (such as VGG16 or ResNet18) and noted what it was trained on.",
+    "My preprocessing matches it: size, channel order, scale, mean and spread.",
+    "I removed the old output layer and attached a head with the right number of outputs.",
+    "I froze the borrowed weights and confirmed how few parameters are trainable.",
+    "I picked a loss that fits my output: cross-entropy for classes, absolute error for numbers.",
+    "I will compare with a from-scratch baseline on the same small dataset.",
+  ]}
+  reflect="My task, my dataset size, and the pretrained network I would try first:"
+/>
+
+<Menu
+  client:visible
+  id="cv-freeze-or-train"
+  title="Freeze, replace or train?"
+  hint="For each part of a borrowed network, collect what you would do."
+  when="The part is"
+  then="I will"
+  states={[
+    { id: "early", label: "Early filters (edges, textures)", color: "var(--green)", ideas: ["Freeze them", "Trust that edges look alike everywhere"] },
+    { id: "pool", label: "Pooling before the head", color: "var(--calm)", ideas: ["Swap for an adaptive pool if image size varies", "Keep the output size fixed"] },
+    { id: "head", label: "Old classifier", color: "var(--hyper)", ideas: ["Delete it", "Add layers that end in my own number of outputs", "Add dropout on the new head"] },
+    { id: "multi", label: "Several answers at once", color: "var(--warm)", ideas: ["Share the body, split into one head per task", "One loss per head", "Add the losses (weight them if one dominates)"] },
+  ]}
+/>

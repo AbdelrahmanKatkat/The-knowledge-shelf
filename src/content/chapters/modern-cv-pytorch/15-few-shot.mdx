@@ -1,0 +1,138 @@
+---
+title: Learning from Very Few Examples
+book: modern-cv-pytorch
+order: 15
+minutes: 13
+summary: "What if a class has no training photos at all, or only a handful? Zero-shot learning borrows meaning from word vectors, while Siamese, prototypical and relation networks learn to compare."
+bigIdea: When examples are scarce, stop learning a fixed list of classes and learn instead how to measure similarity, then compare a new image to whatever little you have.
+concepts:
+  - id: zero-shot
+    label: Zero-shot learning
+    related: [few-shot, transfer-learning, vgg16, tsne]
+  - id: few-shot
+    label: Few-shot learning
+    related: [zero-shot, siamese-network, prototypical-network, relation-network, amount-of-training-data]
+  - id: siamese-network
+    label: Siamese network
+    related: [few-shot, contrastive-loss, prototypical-network, relation-network, convolution-filter]
+  - id: prototypical-network
+    label: Prototypical network
+    related: [few-shot, siamese-network, relation-network, tsne]
+  - id: relation-network
+    label: Relation network
+    related: [few-shot, siamese-network, prototypical-network]
+  - id: contrastive-loss
+    label: Contrastive loss
+    related: [siamese-network, loss-functions]
+practices:
+  - id: cv-few-shot-pick
+    label: Zero, few or many?
+  - id: cv-few-shot-support
+    label: Plan a support set
+takeaways:
+  - "Zero-shot learning predicts classes never seen in training. The model maps an image to a word vector, then picks the class whose word vector is nearest."
+  - "Word vectors place related words close together, so a class with no photos can still be recognised through its meaning."
+  - "Few-shot learning handles a class with a handful of images by learning a way to compare images instead of memorising the classes."
+  - "A Siamese network passes two images through the same twin CNN and uses the distance between the two encodings, trained with a contrastive loss with a margin."
+  - "A prototypical network averages each class's support embeddings into a prototype and assigns a query to the nearest one; a relation network instead learns the comparison score itself."
+---
+import { Compare, Reveal, Cycle, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## Never seen it, still guess it
+
+Suppose you are told a quokka is a small, furry, tree-sized marsupial that looks like a friendly rat. You could probably pick one out without ever having seen it.
+
+<Reveal
+  client:visible
+  title="Zero-shot with word vectors"
+  steps={[
+    { title: "Words as points", body: "A pre-trained word model places each class name as a 300-number vector. Similar things, such as different animals, land near each other; cars sit far away." },
+    { title: "Image features", body: "A pre-trained network such as VGG16 turns each photo into 4096 numbers." },
+    { title: "Learn the bridge", body: "Train a small model to map those image features to the word vector of the right class. Only some classes appear in training." },
+    { title: "Predict on unseen classes", body: "For a hidden class, predict a vector, then find the nearest class vectors. Counting a hit if the truth is in the top five, the book reached about 73 percent." },
+  ]}
+/>
+
+<Idea title="Honest numbers">
+  The same model got the exact class right as its first guess only about 6 percent of the time. Zero-shot is a clever fallback, not a replacement for real examples.
+</Idea>
+
+## Zero, few, many
+
+<Compare
+  client:visible
+  title="How many examples do you have?"
+  rowLabels={["Examples of the target class", "Core idea", "Example in the book"]}
+  items={[
+    { title: "Zero-shot", glyph: "0", color: "var(--fawn)", rows: ["None at all.", "Use a description or word meaning to bridge to the class.", "Image features mapped to word vectors."] },
+    { title: "Few-shot", glyph: "k", color: "var(--calm)", rows: ["A handful, perhaps one to ten.", "Learn a similarity measure and compare a query to the few you have.", "Recognising a person from ten photos."] },
+    { title: "Regular learning", glyph: "N", color: "var(--green)", rows: ["Hundreds or thousands.", "Learn a classifier for a fixed list of classes.", "The earlier chapters."] },
+  ]}
+/>
+
+## The twin network
+
+A Siamese network answers one question: are these two images of the same thing?
+
+<Cycle
+  client:visible
+  title="Inside a Siamese comparison"
+  center="Same?"
+  steps={[
+    { label: "Twin CNNs", desc: "Both images go through the same network with shared weights, each becoming a short encoding. The book uses five numbers." },
+    { label: "Distance", desc: "Measure how far apart the two encodings are, using ordinary Euclidean distance." },
+    { label: "Contrastive loss", desc: "Penalise a large distance for a matching pair, and penalise a small one for a mismatched pair, up to a margin." },
+    { label: "Threshold", desc: "At test time, a small distance means same person. The model never saw these people in training." },
+  ]}
+/>
+
+<Idea title="Setting it up">
+  The book trains on 38 people with 10 pictures each and tests on 3 new people. Each training example is a pair labelled 0 for same person and 1 for different. Crop to faces first in real use, such as attendance tracking.
+</Idea>
+
+## Three ways to compare
+
+<Compare
+  client:visible
+  title="Siamese, prototypical, relation"
+  rowLabels={["How it decides", "What is learned"]}
+  items={[
+    { title: "Siamese", glyph: "2", color: "var(--hypo)", tagline: "pair", rows: ["Compare the query with one reference at a time by embedding distance.", "An encoding in which same-class images are close."] },
+    { title: "Prototypical", glyph: "P", color: "var(--warm)", tagline: "average", rows: ["Average each class's support embeddings into a prototype, measure the distance from the query to each prototype, then apply softmax.", "An embedding where class averages are good representatives."] },
+    { title: "Relation", glyph: "R", color: "var(--calm)", tagline: "learned score", rows: ["Join the query's feature maps with each support image's, and let a small CNN output a relation score. The highest score wins.", "The embedding and the comparison itself."] },
+  ]}
+/>
+
+<Idea title="Episodes">
+  Prototypical networks train in rounds. In each round you draw a fresh set of classes at random, a few support images per class and some query images, so the network practises the exact task it will face later.
+</Idea>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="cv-few-shot-pick"
+  title="Zero, few or many?"
+  hint="Collect what you would do in each data situation."
+  when="If I have"
+  then="I would"
+  states={[
+    { id: "none", label: "No photos of the class", color: "var(--fawn)", ideas: ["Use zero-shot with word vectors or attributes", "Expect modest accuracy and check the top few guesses", "Start collecting photos right away"] },
+    { id: "few", label: "A few photos per class", color: "var(--calm)", ideas: ["Use a Siamese, prototypical or relation network", "Avoid fine-tuning a huge model that would overfit", "Crop to the object first"] },
+    { id: "many", label: "Plenty of photos", color: "var(--green)", ideas: ["Train or fine-tune an ordinary classifier"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="cv-few-shot-support"
+  title="Plan a support set"
+  items={[
+    "My reference photos show the object clearly, with the face or object cropped.",
+    "Each class has examples in different lighting and angles.",
+    "I know a distance threshold, or a score, and how I picked it.",
+    "I tested on people or objects the model never trained on.",
+    "I have a plan for adding a new class without retraining everything.",
+  ]}
+  reflect="A class I might need to add later, and what photos I would need:"
+/>

@@ -1,0 +1,142 @@
+---
+title: Autoencoders and image manipulation
+book: modern-cv-pytorch
+order: 12
+minutes: 16
+summary: "Squeeze an image through a narrow middle layer and rebuild it, and you get a tool for grouping, generating and altering pictures: autoencoders, variational autoencoders, adversarial attacks, style transfer and face swaps."
+bigIdea: Compress a picture into a few numbers, and those numbers become handles you can compare, sample from and edit.
+concepts:
+  - id: autoencoder
+    label: Autoencoder
+    related: [convolutional-autoencoder, tsne, variational-autoencoder, intermediate-layers, loss-functions]
+  - id: convolutional-autoencoder
+    label: Convolutional autoencoder
+    related: [autoencoder, convolution-filter, upscaling, unet]
+  - id: tsne
+    label: Grouping with t-SNE
+    related: [autoencoder, convolutional-autoencoder, feature-learning-visualised]
+  - id: variational-autoencoder
+    label: Variational autoencoder
+    related: [autoencoder, gan-basics, loss-functions, deep-learning-python/variational-autoencoder]
+  - id: adversarial-attack
+    label: Adversarial attack
+    related: [autograd, gradient-descent, resnet, pytorch-tensors, deep-learning-python/gradient-descent]
+  - id: neural-style-transfer
+    label: Neural style transfer
+    related: [vgg16, feature-learning-visualised, autograd, loss-functions]
+  - id: deepfakes
+    label: Deepfakes
+    related: [autoencoder, gan-basics, data-augmentation]
+practices:
+  - id: cv-bottleneck-check
+    label: Bottleneck design check
+  - id: cv-trust-images
+    label: Spotting manipulated images
+takeaways:
+  - An autoencoder is an encoder that squeezes an image into a small bottleneck vector and a decoder that rebuilds the image from it. Its loss is how far the rebuilt picture is from the original, for example mean squared error.
+  - A wider bottleneck gives sharper output; the book compares sizes 2, 3, 5, 10 and 50 on handwritten digits. A convolutional version keeps spatial structure and reconstructs more clearly.
+  - Similar images get similar bottleneck vectors, which t-SNE can show by squashing them to a 2D plot where classes form clusters.
+  - A variational autoencoder predicts a mean and a spread for each image and adds a KL divergence term, so random vectors from a standard normal distribution decode into realistic new images.
+  - Adversarial attacks nudge pixels, in the direction of the gradient on the input, until a classifier is confidently wrong. Style transfer optimises an image against a content loss plus a Gram-matrix style loss. Deepfakes use one shared encoder and one decoder per person.
+---
+import { BottleneckLab, Compare, Cycle, Reveal, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Squeeze, then rebuild
+
+An autoencoder is trained to hand back its own input. That sounds useless until you add a narrow middle, the bottleneck. To rebuild the picture from a few numbers, the network has to keep only what matters.
+
+<BottleneckLab client:visible />
+
+<Idea title="What to look for">
+  A tiny bottleneck gives a blurry but recognisable result. Widen it and the details return. The book tests handwritten digits at sizes 2, 3, 5, 10 and 50 and sees exactly this.
+</Idea>
+
+## Plain and convolutional
+
+The first model flattens a 28 by 28 digit into 784 numbers and uses dense layers, which is fine for tiny grey images. Real photos are larger and have three colour channels, so a convolutional autoencoder keeps the image shape. Convolutions and pooling shrink it (the book ends at 64 channels of 2 by 2), and transposed convolutions grow it back. Its output is visibly cleaner.
+
+## Grouping with t-SNE
+
+Because similar digits get similar bottleneck vectors, you can group images without any labels. A technique called t-SNE reduces the 64 numbers to two so they can be plotted. Digits of the same class gather into islands.
+
+## Autoencoder versus variational
+
+Pick a random point between two islands and decode it, and you usually get mush. A variational autoencoder fixes that.
+
+<Compare
+  client:visible
+  title="AE or VAE"
+  rowLabels={["Encoder outputs", "Loss", "Good for", "Sampling a random vector"]}
+  items={[
+    { title: "Autoencoder", glyph: "AE", color: "var(--calm)", rows: ["One vector per image.", "Reconstruction error only.", "Compression, similarity, grouping.", "Often gives unrealistic images, since no region is guaranteed meaningful."] },
+    { title: "Variational", glyph: "VAE", color: "var(--warm)", rows: ["A mean vector and a log-variance vector, then a noisy mix of the two is decoded.", "Reconstruction error plus KL divergence, which pulls the codes toward mean 0 and spread 1.", "Generating new images.", "Works: draw from a standard normal and decode into a believable digit."] },
+  ]}
+/>
+
+KL divergence measures how different two distributions are. Used alone it would make the encoder ignore the image, so it is balanced against the rebuilding term.
+
+## Fooling a classifier
+
+<Cycle
+  client:visible
+  title="An adversarial attack"
+  hint="Press play and follow the loop."
+  center="Nudge"
+  steps={[
+    { label: "Choose a target", desc: "Pick the wrong class you want, such as lemon for a photo of an elephant." },
+    { label: "Freeze the model", desc: "A pretrained ResNet50 is left alone. Only the picture will change." },
+    { label: "Score the mistake", desc: "Compute the loss between the model's output and the target label." },
+    { label: "Backpropagate to pixels", desc: "Ask which direction each pixel should move to lower that loss." },
+    { label: "Take a tiny step", desc: "Shift each pixel by a very small amount, using only the sign of its gradient." },
+  ]}
+  exit={{ at: 4, label: "Fooled", desc: "The picture looks the same to you, yet the model is now confident in the wrong class." }}
+/>
+
+## Style transfer
+
+Start with a content picture and a style picture. The result has the layout of the first and the textures and colours of the second. Instead of comparing pixels, both losses use activations from chosen layers of a VGG network.
+
+<Reveal
+  client:visible
+  title="Building the loss"
+  hint="Step through it."
+  steps={[
+    { title: "Content loss", body: "Compare the generated image's feature activations to the content image's at one chosen layer. Low means the same objects in the same places.", cue: "What is shown" },
+    { title: "Gram matrix", body: "For a layer with 256 channels, multiply the features by their own transpose to get a 256 by 256 table of how channels vary together. It records texture and not position.", cue: "How it feels" },
+    { title: "Style loss", body: "Compare the Gram tables of the generated and style images at several layers, weighted so each layer counts fairly.", cue: "Match textures" },
+    { title: "Blend and optimise", body: "Add the two losses with weights, then adjust the pixels of the generated image, not the network, to shrink the total.", cue: "Image changes, weights fixed" },
+  ]}
+/>
+
+## Face swapping
+
+Train one shared encoder with two decoders, one for person A and one for person B, on a few hundred pictures each. The encoder ends up holding expression and pose, and each decoder holds a face. At swap time send A's code through B's decoder. A trick helps a lot: feed deliberately warped faces and ask for the clean original, which also enlarges the data. Knowing how this works makes fake videos easier to recognise.
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="cv-bottleneck-check"
+  title="Bottleneck design check"
+  hint="Before building an autoencoder."
+  items={[
+    "I know what the code should be used for: compress, compare, group or generate.",
+    "If I need to generate new images, I plan a variational model, not a plain one.",
+    "My images are bigger than tiny grey digits, so I will use convolutions.",
+    "I will try several bottleneck sizes and compare the reconstructions.",
+    "I will check that similar items sit close together in a t-SNE plot.",
+  ]}
+  reflect="A dataset of my own where grouping by similarity would help:"
+/>
+
+<Journal
+  client:visible
+  id="cv-trust-images"
+  title="Spotting manipulated images"
+  hint="What would give a fake away, and what could you do about it?"
+  prompts={[
+    "Where do I see pictures or video that I rely on, and how would I check one?",
+    "Which of the tricks here (swap, style, tiny pixel nudges) worry me most, and why?",
+    "What simple habit could I adopt before trusting a surprising image?",
+  ]}
+/>

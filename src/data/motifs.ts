@@ -8,6 +8,7 @@ export const MOTIF_ART = {
   spiral: '<path d="M50 50 m0 0 a4 4 0 0 1 8 0 a8 8 0 0 1 -16 0 a12 12 0 0 1 24 0 a16 16 0 0 1 -32 0 a20 20 0 0 1 40 0 a24 24 0 0 1 -48 0 a28 28 0 0 1 56 0"/>',
   flame: '<path d="M50 86 C30 86 22 70 28 56 C32 46 40 42 40 30 C50 36 54 44 52 52 C58 48 60 42 60 36 C72 46 78 60 72 72 C68 80 60 86 50 86 Z"/><path d="M50 86 C42 86 40 78 44 72 C46 68 50 66 50 60 C56 66 58 74 54 80" opacity=".6"/>',
   gear: '<circle cx="50" cy="50" r="14"/><path d="M50 18 V28 M50 72 V82 M18 50 H28 M72 50 H82 M27 27 L34 34 M66 66 L73 73 M27 73 L34 66 M66 34 L73 27"/><circle cx="50" cy="50" r="26" opacity=".5"/>',
+  eye: '<path d="M8 50 C26 24 74 24 92 50 C74 76 26 76 8 50 Z"/><circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="5" fill="currentColor"/>',
   chart: '<path d="M14 84 H88 M14 84 V16"/><path d="M20 72 L36 58 L50 64 L66 40 L84 28"/><circle cx="84" cy="28" r="3" fill="currentColor"/>',
 } as const;
 

@@ -1,0 +1,123 @@
+---
+title: "From notebook to the internet: deployment"
+book: modern-cv-pytorch
+order: 18
+minutes: 13
+summary: "A trained model is only useful when others can reach it. Wrap it in an API, pack it with its surroundings into a Docker image, and run that image on a cloud machine."
+bigIdea: "Deployment is three wraps: a doorway that speaks the internet (API), a box that carries everything the code needs (Docker), and a machine somewhere that anyone can reach (cloud)."
+concepts:
+  - id: api-serving
+    label: Serving a model through an API
+    related: [save-load-model, dataset-dataloader, pytorch-tensors]
+  - id: docker
+    label: Docker images and containers
+    related: [api-serving, cloud-deployment]
+  - id: cloud-deployment
+    label: Deploying to the cloud
+    related: [docker, api-serving]
+practices:
+  - id: cv-deploy-check
+    label: Pre-launch deployment checklist
+takeaways:
+  - "Clients speak in images and class names over the web, not tensors. An API is the translator, and the model sits behind it."
+  - "A client sends a POST request carrying a file to an endpoint (for example a predict route) and gets a small structured reply with the class and a confidence."
+  - "Preprocessing and postprocessing live next to the model so every request is treated exactly like the training data was."
+  - "A Docker image bundles code, libraries and the operating system layer; a container is a running copy of that image."
+  - "Pushing an image to a cloud registry is like pushing code to a repository: it stores the package but does not run it."
+  - "The cloud machine must allow traffic on the right port, and its key file must be kept private."
+---
+import { Reveal, Compare, Cycle, Checklist, Idea } from '../../../components/blocks';
+
+## Why a notebook is not a product
+
+Inside a notebook the model eats tensors. A customer holds a photo of a shirt and wants a word back. Between the two sits an API, a standard way to send things over the internet and get an answer, without the customer knowing how it is produced.
+
+<Cycle
+  client:visible
+  title="One request, start to finish"
+  center="Image in, label out"
+  steps={[
+    { label: "Client sends a POST", desc: "The photo travels as a file attachment to a web address ending in a predict route." },
+    { label: "Server saves the file", desc: "The API framework (the book uses FastAPI, run by uvicorn) receives it and stores it in a folder." },
+    { label: "Prepare the image", desc: "Convert to the same format used in training: greyscale, resized, scaled and turned into a tensor." },
+    { label: "Model predicts", desc: "The saved weights are loaded once, then the network scores the ten clothing classes." },
+    { label: "Tidy and reply", desc: "The best class and its confidence go back as a small JSON message.", color: "var(--green)" },
+  ]}
+/>
+
+<Idea title="Two files, two jobs">
+  In the book one file holds the model and its predict logic, and a second file holds the web side: the address, accepting uploads, and replying. Keeping them apart means you can swap either without touching the other.
+</Idea>
+
+## What a request is made of
+
+<Compare
+  client:visible
+  title="Parts of a web request"
+  rowLabels={["What it carries", "Used in this chapter?"]}
+  items={[
+    { title: "Endpoint URL", glyph: "@", color: "var(--hypo)", rows: ["The address of the service and the route you are calling.", "Yes: the predict route on the server."] },
+    { title: "Headers", glyph: "H", color: "var(--calm)", rows: ["Side information, such as the kind of data sent and the kind wanted back.", "Yes: file upload in, JSON out."] },
+    { title: "Queries", glyph: "?", color: "var(--warm)", rows: ["Filters that fetch only related items from a database.", "No: a prediction needs no search."] },
+    { title: "Files", glyph: "▤", color: "var(--green)", rows: ["Attachments uploaded with the call.", "Yes: the clothing photo."] },
+  ]}
+/>
+
+## Pack everything in a box
+
+Your code works on your laptop because of the libraries and settings you happen to have. A fresh cloud machine has none of them, and repeating the setup by hand on each machine is slow and error prone. Docker solves this by wrapping code and its surroundings into one portable package.
+
+<Compare
+  client:visible
+  title="Image versus container"
+  rowLabels={["What it is", "Analogy", "How many"]}
+  items={[
+    { title: "Docker image", glyph: "▣", color: "var(--hypo)", tagline: "The sealed package", rows: ["A frozen bundle: code, runtime, libraries and settings.", "The master copy, or a recipe turned into a meal kit.", "Built once and tagged with a name and version."] },
+    { title: "Docker container", glyph: "▶", color: "var(--green)", tagline: "A running copy", rows: ["A live instance started from an image.", "A single serving made from the kit.", "As many as you like, all behaving the same."] },
+  ]}
+/>
+
+<Reveal
+  client:visible
+  title="Building the box"
+  steps={[
+    { title: "List the ingredients", body: "Create a clean virtual environment, install only what the app needs, and write the versions into a requirements file." },
+    { title: "Write the Dockerfile", body: "A plain text blueprint: start from a base image that already has Python and the web server, install the requirements, copy the code into an app folder, and give the command that starts the server." },
+    { title: "Build and tag", body: "Docker reads the blueprint and produces an image, named for example with a name and the word latest." },
+    { title: "Run and forward a port", body: "Start a container and map a port on your machine to the one the server listens on inside, then test with the same upload command as before.", cue: "Now nobody needs to pip install or copy code ever again." },
+  ]}
+/>
+
+## Ship it to the cloud
+
+The book uses Amazon Web Services and two of its services: a registry (ECR) to store the image, and a rented Linux machine (EC2) to run it.
+
+<Reveal
+  client:visible
+  title="Cloud deployment, step by step"
+  steps={[
+    { title: "Set up the command line", body: "Create an account, install the AWS tool, and configure it with your access keys so your terminal can talk to AWS." },
+    { title: "Create a repository", body: "Log Docker in to your registry, make a repository, tag the local image with its address and push it.", cue: "This stores the package. Nothing is running yet." },
+    { title: "Launch a machine", body: "Start a small free-tier Linux instance. Open the application port in its security group, and download the key file. That file works like a password, so store it safely." },
+    { title: "Log in and prepare", body: "Connect over ssh, install Docker, and give the machine your AWS credentials so it may pull from the registry." },
+    { title: "Pull and run", body: "Pull the image, start a container with the port mapped, and the API is live." },
+    { title: "Call it from anywhere", body: "Send the same upload request, but replace the local address with the machine's public address." },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="cv-deploy-check"
+  title="Pre-launch deployment checklist"
+  hint="Go through this before showing your model to the world."
+  items={[
+    "The same preprocessing used in training is applied to every incoming image.",
+    "The model weights load once when the server starts, not on every request.",
+    "Requirements are pinned in a file made from a clean environment.",
+    "The container works locally with a mapped port before I ship it.",
+    "The cloud firewall opens only the port I need.",
+    "My key file and access keys are stored outside the project and never shared.",
+    "I stopped the cloud machine when finished, so it does not keep costing money.",
+  ]}
+  reflect="The step I would most likely skip, and what could go wrong if I did:"
+/>

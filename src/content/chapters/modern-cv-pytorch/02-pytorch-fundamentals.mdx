@@ -1,0 +1,160 @@
+---
+title: PyTorch Fundamentals
+book: modern-cv-pytorch
+order: 2
+minutes: 14
+summary: "Meet the PyTorch toolkit: tensors that live on a GPU, automatic slopes, data loaders that hand out batches, and a five-line training loop. Learned on a toy job of adding two numbers."
+bigIdea: PyTorch does the bookkeeping, so you only describe the layers, the score and the step size, and it handles the slopes and the GPU.
+concepts:
+  - id: pytorch-tensors
+    label: PyTorch tensors
+    related: [neural-network-building-blocks, autograd, images-as-arrays, deep-learning-python/tensors]
+  - id: autograd
+    label: Automatic gradients (autograd)
+    related: [backpropagation, gradient-descent, pytorch-tensors, optimizers, deep-learning-python/backpropagation]
+  - id: dataset-dataloader
+    label: Dataset and DataLoader
+    related: [batch-size, pytorch-tensors, images-as-arrays, deep-learning-python/mini-batch-sgd]
+  - id: custom-loss
+    label: Custom loss functions
+    related: [loss-functions, intermediate-layers, bounding-box-ground-truth, gan-basics]
+  - id: intermediate-layers
+    label: Reading intermediate layers
+    related: [feedforward-propagation, transfer-learning, neural-style-transfer, feature-learning-visualised]
+  - id: save-load-model
+    label: Saving and loading a model
+    related: [pytorch-tensors, transfer-learning, api-serving, optimizers]
+practices:
+  - id: cv-pt-loop-check
+    label: Is my training loop complete?
+  - id: cv-pt-error-doctor
+    label: PyTorch error doctor
+takeaways:
+  - "A tensor is a box of numbers, like a NumPy array, but it can sit on a GPU and remember how it was computed. A colour picture is a three-axis tensor: height, width, channels."
+  - Marking a tensor as needing gradients lets PyTorch work out every slope for you with a single backward call.
+  - "Model, loss, optimizer and data loader are four separate parts. One training step is: clear old slopes, score, backward, step."
+  - A batch is a handful of examples used for one update. A data loader shuffles and serves them so you never need all the data in memory at once.
+  - Save a model by storing its dictionary of named weights, and load it back into a model built the same way.
+---
+import { TensorShapes, Compare, Reveal, Cycle, Layers, Checklist, Menu, Idea } from '../../../components/blocks';
+
+## Tensors, again, in code
+
+A tensor is a rectangular grid of numbers with some number of axes. A single number has none, a list has one, a table has two, and a colour photo has three: height, width and three colour channels. Every value in one tensor shares a single data type, so a mix of true, 1 and 2.0 gets promoted to all decimals.
+
+<TensorShapes client:visible />
+
+## Why not just NumPy?
+
+The book's timing test multiplied a 1 by 6400 grid with a 6400 by 5000 grid. A GPU has thousands of small cores, so the many independent multiplications run side by side.
+
+<Compare
+  client:visible
+  title="NumPy array vs PyTorch tensor"
+  rowLabels={["Lives on", "Remembers slopes?", "That big multiplication took about"]}
+  items={[
+    { title: "NumPy array", glyph: "N", color: "var(--hypo)", rows: ["The CPU only.", "No. You would work out derivatives by hand.", "19 milliseconds."] },
+    { title: "Tensor on a CPU", glyph: "C", color: "var(--warm)", rows: ["The CPU, with faster kernels.", "Yes, when you ask for it.", "9 milliseconds."] },
+    { title: "Tensor on a GPU", glyph: "G", color: "var(--green)", rows: ["Graphics card memory.", "Yes, when you ask for it.", "About half a millisecond."] },
+  ]}
+/>
+
+<Idea title="Handy moves, one warning">
+  You can stretch a tensor with an extra axis of size one, stack two along an axis, or take the largest value and its position. To swap axes, always use permute. Reshaping with view to swap axes silently scrambles the data.
+</Idea>
+
+## Slopes for free
+
+Mark a tensor as needing gradients, compute something from it, and call backward. PyTorch walks the computation in reverse and stores each slope next to the tensor.
+
+<Reveal
+  client:visible
+  title="Autograd on a tiny example"
+  steps={[
+    { title: "Pick values", body: "Make a 2 by 2 tensor holding 2, -1, 1, 1 and flag it as needing gradients." },
+    { title: "Compute", body: "Square every cell and add them up to get one number, here 7." },
+    { title: "Go backward", body: "Call backward on that number. PyTorch applies the chain rule through every step it recorded." },
+    { title: "Read the slopes", body: "Each cell's slope is twice its own value. That matches the hand calculation, so you can trust the machinery." },
+  ]}
+/>
+
+## The four parts of a training setup
+
+On the toy job, a tiny network learns to add two numbers. Four parts cooperate: the model, a loss to score it, an optimizer that moves the weights, and a data loader that serves batches.
+
+<Layers
+  client:visible
+  shape="stack"
+  title="The parts of a PyTorch training setup"
+  hint="Read bottom to top: data flows up into a score."
+  layers={[
+    { label: "Loss", desc: "MSELoss for numbers, CrossEntropyLoss for many classes, BCELoss for yes or no. Predictions go first, true answers second. You can also write your own as a plain function, as long as it is built from tensor operations." },
+    { label: "Optimizer", desc: "Here plain SGD with a learning rate of 0.001. It receives the model's parameters and moves them once the slopes are ready." },
+    { label: "Model", desc: "A class inheriting from the base module, with layers created in its setup and the forward trip described in a method that must be named forward. A Sequential wrapper builds the same stack in a few lines." },
+    { label: "Dataset and DataLoader", desc: "The dataset knows its length and how to fetch row number i. The loader groups rows into batches and can shuffle them." },
+  ]}
+/>
+
+<Cycle
+  client:visible
+  title="One training step"
+  center="Step"
+  steps={[
+    { label: "Clear", desc: "Zero the stored slopes, otherwise they pile up from the previous batch." },
+    { label: "Score", desc: "Run the batch through the model and compute the loss." },
+    { label: "Backward", desc: "Ask the loss for slopes of every parameter." },
+    { label: "Step", desc: "The optimizer nudges every weight against its slope." },
+  ]}
+/>
+
+## Batches
+
+With four examples and a batch size of two, each pass over the data makes two weight updates instead of one. With millions of images this is the only practical way, since memory cannot hold everything, and a random handful is usually a fair sample.
+
+## Looking inside, then saving
+
+To peek at a hidden layer you can call layers one by one, or have forward return the middle values too. Later chapters use this for style transfer and transfer learning.
+
+<Reveal
+  client:visible
+  title="Saving and loading a model"
+  steps={[
+    { title: "What defines a model", body: "Three things: a name for each weight tensor, the wiring between them, and the learned values." },
+    { title: "The state dictionary", body: "A dictionary mapping each layer name to its weights. Names come from how you built the model; wiring comes from forward." },
+    { title: "Save", body: "Move the model to the CPU first, then write the dictionary to a file. CPU tensors load on any machine." },
+    { title: "Load", body: "Build an empty model with the identical structure, read the file, and load the dictionary into it. A message that all keys matched means success." },
+  ]}
+/>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="cv-pt-loop-check"
+  title="Is my training loop complete?"
+  items={[
+    "My inputs and targets are float tensors, not integers.",
+    "The model and the data are on the same device (CPU or GPU).",
+    "I clear the old slopes at the start of every step.",
+    "The loss gets predictions first and true values second.",
+    "I call backward on the loss, then step on the optimizer.",
+    "I record the loss each epoch so I can plot it.",
+    "I saved the weights dictionary after training.",
+  ]}
+  reflect="The step I most often forget, and a sticky note to remind me:"
+/>
+
+<Menu
+  client:visible
+  id="cv-pt-error-doctor"
+  title="PyTorch error doctor"
+  hint="Pick a symptom and keep the checks you would run first."
+  when="If I see"
+  then="I will check"
+  states={[
+    { id: "device", label: "Device mismatch error", color: "var(--hyper)", ideas: ["Did I move both model and data to the same device?", "Is the new input also sent to the device before prediction?"] },
+    { id: "shape", label: "Shape mismatch", color: "var(--warm)", ideas: ["Print the shape after each layer", "Is the input list of lists, so it has a batch axis?", "Did I use permute rather than view to swap axes?"] },
+    { id: "frozen", label: "Loss not moving", color: "var(--hypo)", ideas: ["Did I call the optimizer step?", "Are the model parameters passed to the optimizer?", "Try a different learning rate"] },
+    { id: "growing", label: "Slopes seem wrong or huge", color: "var(--fawn)", ideas: ["Did I forget to clear slopes each step?", "Is the loss order predictions then truth?"] },
+  ]}
+/>

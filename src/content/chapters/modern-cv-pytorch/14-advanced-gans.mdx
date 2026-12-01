@@ -1,0 +1,150 @@
+---
+title: GANs That Edit Images
+book: modern-cv-pytorch
+order: 14
+minutes: 15
+summary: "Four ways to put GANs to work on existing pictures: doodle to shoe with Pix2Pix, apple to orange with CycleGAN, face editing with StyleGAN, and sharpening with SRGAN."
+bigIdea: Once a GAN can make believable images, you can point it at a task, whether that is translating one picture into another, steering a face, or recovering lost detail.
+concepts:
+  - id: pix2pix
+    label: Pix2Pix (paired translation)
+    related: [gan-basics, unet, conditional-gan, deep-learning-python/gan]
+  - id: cyclegan
+    label: CycleGAN (unpaired translation)
+    related: [pix2pix, resnet, gan-basics, neural-style-transfer]
+  - id: stylegan
+    label: StyleGAN
+    related: [gan-basics, dcgan, conditional-gan, neural-style-transfer]
+  - id: super-resolution
+    label: Super-resolution (SRGAN)
+    related: [gan-basics, resnet, upscaling, neural-style-transfer]
+  - id: progressive-growing
+    label: Progressive growing
+    related: [stylegan, dcgan, upscaling]
+  - id: cycle-consistency
+    label: Cycle and identity losses
+    related: [cyclegan, loss-functions, pix2pix]
+practices:
+  - id: cv-gan-task-match
+    label: Match the task to the GAN
+  - id: cv-gan-edit-ideas
+    label: A GAN edit I could use
+takeaways:
+  - "Pix2Pix needs pairs, such as an outline and its finished picture. A U-Net generator is trained with the adversarial loss plus a pixel-by-pixel L1 loss so the result both looks real and matches the input."
+  - "CycleGAN needs only two unlabelled piles. Two generators translate in opposite directions, and a cycle loss demands that going there and back returns the original."
+  - "StyleGAN feeds a separate style vector into each resolution stage, so early layers steer pose and face shape, middle layers features like eyes and hair, and late layers colour and fine texture."
+  - "Progressive growing, from 4 by 4 up to 1024 by 1024, trains the generator and discriminator in stages so large images become stable."
+  - "SRGAN sharpens a low-resolution image by combining a content loss with an adversarial loss, and usually looks more natural than simple interpolation."
+---
+import { Compare, Reveal, FlipCards, Cycle, Menu, Journal, Idea } from '../../../components/blocks';
+
+## Four tools in one family
+
+Each of these starts with the generator-versus-discriminator game and changes what the generator is given and what it is asked to produce.
+
+<Compare
+  client:visible
+  title="Pix2Pix, CycleGAN, StyleGAN, SRGAN"
+  rowLabels={["Input", "Training data", "Result"]}
+  items={[
+    { title: "Pix2Pix", glyph: "P", color: "var(--calm)", tagline: "paired", rows: ["An edge outline with a few colour dabs.", "Matched pairs: each outline made from a real photo of the same shoe.", "A finished, realistic picture."] },
+    { title: "CycleGAN", glyph: "C", color: "var(--warm)", tagline: "unpaired", rows: ["An image from class A.", "Two folders with no matching between them, such as apples and oranges.", "The same scene in the style of class B, and back."] },
+    { title: "StyleGAN", glyph: "S", color: "var(--hyper)", tagline: "controllable", rows: ["A set of style vectors, one per resolution stage.", "A large collection of faces, built up progressively.", "High-resolution faces whose traits you can mix."] },
+    { title: "SRGAN", glyph: "R", color: "var(--green)", tagline: "sharpen", rows: ["A low-resolution image.", "Pairs of low and high resolution versions.", "A larger image with plausible detail."] },
+  ]}
+/>
+
+## Doodle to shoe
+
+A designer wants fresh ideas, not a copy of history. A GAN is useful here because it only has to look real, which leaves room to vary.
+
+<Reveal
+  client:visible
+  title="The Pix2Pix recipe"
+  steps={[
+    { title: "Make the inputs", body: "Take real shoe photos and extract their edges with standard OpenCV tools. That gives a ready-made input for every output." },
+    { title: "Add colour hints", body: "Sprinkle small patches of the true colours onto the outline so the generator knows what palette to use." },
+    { title: "Generator", body: "A U-Net, as in segmentation, takes the hinted outline and paints a full image." },
+    { title: "Two losses", body: "The discriminator supplies the adversarial loss for realism. A pixel-wise L1 loss, scaled by a weight, pulls the result toward the true photo." },
+  ]}
+/>
+
+## Without pairs
+
+Often you cannot get matched examples. CycleGAN solves this by translating twice.
+
+<Cycle
+  client:visible
+  title="There and back again"
+  center="Cycle"
+  steps={[
+    { label: "Apple to orange", desc: "The generator for class B turns a real apple picture into a fake orange." },
+    { label: "Judge", desc: "A discriminator checks that the result looks like a real orange." },
+    { label: "Back to apple", desc: "The other generator turns the fake orange back into an apple." },
+    { label: "Compare", desc: "The rebuilt apple should match the original. Any gap is the cycle loss, which stops the model from changing the whole scene." },
+  ]}
+/>
+
+<Idea title="The third loss">
+  The identity loss feeds an orange to the orange-maker. A generator that really understands oranges should return it unchanged. CycleGAN adds all three losses with weights, 10 for cycle and 5 for identity in the book. Its generators use residual blocks, as in ResNet.
+</Idea>
+
+## Faces you can steer
+
+<FlipCards
+  client:visible
+  title="Where StyleGAN gets its control"
+  frontLabel="Stage"
+  backLabel="What it controls"
+  cards={[
+    { tag: "early layers", front: "Coarse", back: "Style vectors fed to the smallest images set the pose, head shape and overall layout." },
+    { tag: "middle layers", front: "Medium", back: "Vectors in the middle shape finer traits: hairstyle, whether the eyes are open, the nose." },
+    { tag: "late layers", front: "Fine", back: "The last vectors alter skin tone, lighting and microscopic texture while the face stays the same." },
+    { tag: "the trick", front: "Swap rows", back: "A mapping network turns 512 random numbers into an 18 by 512 table. Swap some rows between two faces to blend their traits." },
+  ]}
+/>
+
+<Idea title="Why progressive growing helps">
+  Earlier GANs gave up past about 64 by 64 pixels. ProGAN began at 4 by 4 and kept adding layers to an already-working network, up to 1024 by 1024. StyleGAN keeps that and adds a fresh style input at every size.
+</Idea>
+
+## Sharper pictures
+
+<Reveal
+  client:visible
+  title="Super-resolution with SRGAN"
+  steps={[
+    { title: "Why not interpolate?", body: "Methods such as bicubic interpolation smooth between pixels and cannot invent the missing detail, so a 4 times enlargement looks blurry." },
+    { title: "Generator", body: "A ResNet-style network takes the small image and outputs a large one." },
+    { title: "Discriminator", body: "It learns what a true high-resolution picture looks like and flags results that are too smooth or odd." },
+    { title: "Two losses", body: "A content loss keeps the meaning, an adversarial loss adds realism. The book uses a pre-trained model rather than training one." },
+  ]}
+/>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="cv-gan-task-match"
+  title="Match the task to the GAN"
+  hint="Pick which model suits each situation and note why."
+  when="My situation"
+  then="Good fit"
+  states={[
+    { id: "paired", label: "I have matched input and output pairs", color: "var(--calm)", ideas: ["Pix2Pix, since the pairs supply direct supervision", "Add an L1 loss to stay close to the target"] },
+    { id: "unpaired", label: "Two piles, no matching", color: "var(--warm)", ideas: ["CycleGAN with cycle and identity losses", "Check the two piles differ in style, not in scene layout"] },
+    { id: "hires", label: "I need big, controllable faces", color: "var(--hyper)", ideas: ["StyleGAN with a pre-trained model", "Align faces first, then swap style vectors"] },
+    { id: "blurry", label: "My photo is too small", color: "var(--green)", ideas: ["SRGAN for plausible detail", "Remember added detail is invented, not recovered"] },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="cv-gan-edit-ideas"
+  title="A GAN edit I could use"
+  prompts={[
+    "A picture-to-picture change I would like to try, and what the input and output would be:",
+    "Do I have matched pairs for it, or two separate piles?",
+    "One risk of using invented detail, and how I would label the result honestly:",
+  ]}
+/>

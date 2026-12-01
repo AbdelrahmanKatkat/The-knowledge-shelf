@@ -1,0 +1,171 @@
+---
+title: "Learning by trial: reinforcement learning"
+book: modern-cv-pytorch
+order: 17
+minutes: 15
+summary: "An agent learns what to do by acting, collecting rewards and updating a table of values. When the table gets too big, a network replaces it, and a frozen copy keeps training steady."
+bigIdea: "Nobody tells the agent the right move. It tries things, sees what pays off, and slowly writes down how good each move is in each situation."
+concepts:
+  - id: rl-basics
+    label: Agent, environment, reward
+    related: [state-value, q-learning, why-not-plain-networks]
+  - id: state-value
+    label: State value and the discount factor
+    related: [rl-basics, q-learning, deep-learning-python/loss-function]
+  - id: q-learning
+    label: Q-learning and the Q-table
+    related: [state-value, exploration-exploitation, deep-q-learning, learning-rate-impact, deep-learning-python/gradient-descent]
+  - id: exploration-exploitation
+    label: Exploration versus exploitation
+    related: [q-learning, deep-q-learning]
+  - id: deep-q-learning
+    label: Deep Q-learning
+    related: [q-learning, fixed-targets, building-a-cnn, deep-learning-python/mini-batch-sgd]
+  - id: fixed-targets
+    label: Fixed targets and replay memory
+    related: [deep-q-learning, save-load-model]
+  - id: self-driving-agent
+    label: A self-driving agent
+    related: [deep-q-learning, fixed-targets, point-clouds-3d, multi-task-learning]
+practices:
+  - id: cv-rl-notes
+    label: Which RL idea fixes which problem
+  - id: cv-rl-design
+    label: Frame a task as reward and actions
+takeaways:
+  - "An agent acts in an environment, lands in a new state and receives a reward. Its goal is the biggest total reward over time."
+  - "A discount factor (the book uses 0.9 to 0.99) makes near rewards count more than distant ones, which also speeds up learning."
+  - "A Q-table stores a value for every state and action pair, and each visit nudges the entry using a learning rate."
+  - "Early on the agent should explore at random; later it should exploit what the table says. Exploration shrinks over episodes."
+  - "When states are images or other continuous readings, a neural network predicts the Q-values instead of a table."
+  - "A frozen copy of the network (the target network), refreshed every so often, stops the learner from chasing a moving target."
+---
+import { Cycle, Compare, Reveal, Checklist, Journal, QGrid, Idea } from '../../../components/blocks';
+
+## An agent, a world and a score
+
+Think of teaching a dog a trick with treats. You never explain the trick; the dog acts, gets a treat or not, and adjusts. In reinforcement learning (RL) the learner is the agent, the world it lives in is the environment, and the treat is the reward.
+
+<Cycle
+  client:visible
+  title="The agent and its world"
+  center="Maximise total reward"
+  steps={[
+    { label: "Observe the state", desc: "The agent looks at where it is: board positions, a game frame, or sensor readings." },
+    { label: "Pick an action", desc: "At first at random, later guided by what it has learned about each action." },
+    { label: "Environment responds", desc: "The world moves to a new state and may hand back a reward, often zero." },
+    { label: "Remember and learn", desc: "The agent stores what happened and updates how good that action looked.", color: "var(--green)" },
+  ]}
+/>
+
+<Idea title="Why self-play helps">
+  A human can only play so many games. Two software players can play endlessly against each other, so the learner sees far more situations than a person could ever show it.
+</Idea>
+
+## Valuing a place on the map
+
+Take a tiny grid where only the bottom-right square pays a reward. A square next to the prize is worth almost the whole reward; a square two steps away is worth a bit less, because the trip costs something. That shrink per step is the discount factor, written gamma.
+
+<Reveal
+  client:visible
+  title="Working out the value of squares"
+  steps={[
+    { title: "Start at the goal", body: "The prize square holds the reward, so its value is simply that reward." },
+    { title: "Step back once", body: "A square from which the best move reaches the goal is worth gamma times the goal value. With gamma at 0.9, that is 90 percent." },
+    { title: "Keep stepping back", body: "Each extra step multiplies by gamma again, so values fade smoothly with distance.", cue: "This is the Bellman idea: a state is worth its reward plus a discounted look at the next state." },
+    { title: "Follow the slope", body: "An agent that always moves toward the higher-valued neighbour walks straight to the prize." },
+  ]}
+/>
+
+## Valuing a move, then filling the table
+
+Knowing the best moves in advance is cheating. So we score each action in each state instead; that score is the Q-value, with Q standing for quality. Every visit nudges the entry a little, by a step set by the learning rate.
+
+<QGrid client:visible />
+
+<Compare
+  client:visible
+  title="Three ingredients of the update"
+  rowLabels={["What it is", "If it is too large", "If it is too small"]}
+  items={[
+    { title: "Learning rate", glyph: "α", color: "var(--hypo)", rows: ["How far an entry moves toward the new estimate.", "Values jump around and never settle.", "The table fills very slowly."] },
+    { title: "Discount factor", glyph: "γ", color: "var(--calm)", rows: ["How much the future is worth today.", "Agent plans far ahead but learns slowly.", "Agent only cares about the next step."] },
+    { title: "Exploration rate", glyph: "ε", color: "var(--warm)", rows: ["Chance of ignoring the table and trying a random move.", "Agent keeps wandering after it knows better.", "Agent locks in a mediocre route early."] },
+  ]}
+/>
+
+## Explore first, exploit later
+
+If the agent always picks its current best-looking move, it may never discover a better route. So it starts with mostly random moves (exploration) and gradually leans on the table (exploitation). The book tests this on a frozen-lake grid with holes: 16 squares, 4 actions, so a 16 by 4 table.
+
+<Reveal
+  client:visible
+  title="A shrinking dice roll"
+  steps={[
+    { title: "Roll a number", body: "Before each move the agent draws a random number between 0 and 1." },
+    { title: "Compare with epsilon", body: "If the number is above epsilon, take the action with the top Q-value. Otherwise pick a random action." },
+    { title: "Let epsilon decay", body: "Epsilon starts near 1 and falls toward a small floor each episode, so random moves fade out.", cue: "Also cap each episode at a fixed number of steps, or the agent can bounce between two squares forever." },
+  ]}
+/>
+
+## When the table is too big
+
+A table needs one row per state. A game frame has millions of possible pixel patterns, so that is hopeless. Deep Q-learning swaps the table for a network that takes the state and outputs one Q-value per action. The book first tries it on CartPole, where a state is four numbers and the network has two hidden layers of 24 units. Then it moves to Pong with a CNN.
+
+<Compare
+  client:visible
+  title="Q-table versus deep Q-network"
+  rowLabels={["Input", "Output", "Works when", "Learns by"]}
+  items={[
+    { title: "Q-table", glyph: "▦", color: "var(--hypo)", rows: ["A state index.", "A row of Q-values, one per action.", "There are few, discrete states.", "Nudging one table cell at a time."] },
+    { title: "Deep Q-network", glyph: "◈", color: "var(--green)", rows: ["The state itself: numbers or stacked frames.", "One Q-value per action from the last layer.", "States are continuous or image-like.", "Minimising squared error between predicted and target values, on samples from memory."] },
+  ]}
+/>
+
+## Keeping the target still
+
+Stored experiences are replayed in random batches so that consecutive frames do not dominate. But there is a trap: the target we train toward is computed by the same network we are changing, so it shifts at every step. The fix is a second, frozen copy.
+
+<Reveal
+  client:visible
+  title="Deep Q-learning with fixed targets (Pong)"
+  steps={[
+    { title: "Prepare the frame", body: "Crop away the irrelevant top and bottom strips, shrink and normalise, then stack four consecutive frames so the agent can see motion." },
+    { title: "Fill the memory", body: "Play with random moves at first and keep only the latest 10,000 experiences: state, action, reward, next state, done." },
+    { title: "Train the local network", body: "Sample a batch, predict Q-values, and compare them with reward plus discounted best next value." },
+    { title: "Ask the frozen copy", body: "The best next value comes from the target network, a replica whose weights are refreshed only every 1,000 updates.", cue: "The book reports Pong being played well after roughly 800 episodes." },
+  ]}
+/>
+
+## From Pong to a simulated car
+
+The same recipe drives a car in the CARLA simulator, a city with traffic and pedestrians. The car has three input branches: a dashcam image, a LIDAR picture (a ring of laser distance readings) and four plain numbers (lane offset, heading angle, speed, obstacle ahead). Steering and acceleration are each limited to three choices, giving nine actions, so the network has nine outputs. Training takes days.
+
+<Checklist
+  client:visible
+  id="cv-rl-notes"
+  title="Which RL idea fixes which problem?"
+  hint="Tick the ones you could now explain to a friend."
+  items={[
+    "Too many states for a table, so a network predicts Q-values.",
+    "The agent stops improving because it never tries new moves, so I keep exploring early on.",
+    "Training is unstable because the target moves, so I use a frozen target network.",
+    "Consecutive frames are too similar, so I sample from a replay memory.",
+    "A single frame hides motion, so I stack several frames.",
+  ]}
+  reflect="The idea I find least intuitive, in my own words:"
+/>
+
+<Journal
+  client:visible
+  id="cv-rl-design"
+  title="Frame a task as reward and actions"
+  hint="Pick any game or chore you would like a machine to learn."
+  prompts={[
+    "The agent is…",
+    "What it can observe (the state):",
+    "The actions it may take:",
+    "The reward, and when it arrives:",
+    "A way the agent could cheat the reward, and how I would close it:",
+  ]}
+/>

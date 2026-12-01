@@ -89,7 +89,7 @@
     if (cur) out.push(cur);
     return out.length > 2 ? [out[0], (out.slice(1).join(' ')).slice(0, max - 1) + '…'] : out;
   };
-  const anchor = (x: number) => (Math.abs(x - CX) < 80 ? 'middle' : x > CX ? 'start' : 'end');
+  const anchor = (x: number) => (Math.abs(x - CX) < 40 ? 'middle' : x > CX ? 'start' : 'end');
 
   // ---------- navigation ----------
   function go(f: string | null, b: string | null = null, c: string | null = null) {
@@ -221,9 +221,9 @@
               {@const isSel = chapter?.id === n.c.id}
               {@const fade = !!chapter && !isSel && !linkedTo.has(n.c.id)}
               {@const lab = lines(n.c.title)}
-              {@const side = Math.abs(Math.cos(n.a)) > 0.3}
+              {@const side = Math.abs(Math.cos(n.a)) > 0.05}
               {@const lx = n.x + (side ? Math.sign(Math.cos(n.a)) * 34 : 0)}
-              {@const ly = n.y + (side ? 0 : Math.sign(Math.sin(n.a)) * 44)}
+              {@const ly = n.y + (side ? Math.sin(n.a) * 22 : Math.sign(Math.sin(n.a)) * 44)}
               <g class="pop node chap" class:sel={isSel} class:linked={!!chapter && !isSel && linkedTo.has(n.c.id)} class:fade style="--x:{n.x}px;--y:{n.y}px;--i:{n.i}"
                 role="button" tabindex="0" aria-label="Chapter {n.c.order}: {n.c.title}"
                 onclick={() => go(fieldId, book.slug, isSel ? null : n.c.id)} onkeydown={(e) => e.key === 'Enter' && go(fieldId, book.slug, isSel ? null : n.c.id)}

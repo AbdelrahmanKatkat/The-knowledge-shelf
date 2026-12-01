@@ -1,0 +1,125 @@
+---
+title: Generating Images with GANs
+book: modern-cv-pytorch
+order: 13
+minutes: 15
+summary: "Two networks play forger and detective until the forger's fakes pass inspection. See the training game, then three versions: a plain GAN on digits, a convolutional one on faces, and a conditional one you can steer."
+bigIdea: A generator learns to make realistic images not by being told what they look like, but by trying to fool a second network whose only job is to catch it.
+concepts:
+  - id: gan-basics
+    label: Generator and discriminator
+    related: [dcgan, conditional-gan, loss-functions, gradient-descent, deep-learning-python/gan]
+  - id: dcgan
+    label: DCGAN
+    related: [gan-basics, convolution-filter, upscaling, batch-normalisation, deep-learning-python/convolution]
+  - id: conditional-gan
+    label: Conditional GAN
+    related: [gan-basics, dcgan, pix2pix, autoencoder]
+  - id: gan-training-balance
+    label: Keeping the two players balanced
+    related: [gan-basics, optimizers, learning-rate-impact]
+practices:
+  - id: cv-gan-which
+    label: Which GAN do I need?
+  - id: cv-gan-debug
+    label: GAN training checklist
+takeaways:
+  - "A GAN has two networks: the generator turns random numbers into an image, and the discriminator scores any image as real or fake."
+  - Training alternates. The discriminator learns to separate real from generated, then the generator learns to produce images the discriminator calls real.
+  - "Training is a balance: if the detective wins easily the forger gets no useful signal, and the process is healthy when neither side runs away."
+  - A DCGAN swaps the plain layers for convolutions in the discriminator and transposed convolutions in the generator, which suits pictures far better.
+  - A conditional GAN also feeds in a class label, so you can ask for the kind of image you want instead of getting a random one.
+---
+import { GanTug, Cycle, Compare, Reveal, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## Teaching by competition
+
+Nobody hand-writes the rules of a believable face. Instead, one network tries to make fakes while another tries to catch them, and each forces the other to improve.
+
+<GanTug client:visible />
+
+<Idea title="Try this">
+  Watch which side is ahead. When the detective is far better, the forger is punished hard but learns slowly. The goal is the standoff where the detective can only guess.
+</Idea>
+
+## The two players
+
+The generator starts from a vector of 100 random numbers and turns it into an image. The discriminator receives an image, either from the real collection or from the generator, and outputs one number between 0 and 1 for how real it looks.
+
+<Cycle
+  client:visible
+  title="One round of the game"
+  center="GAN"
+  steps={[
+    { label: "Make fakes", desc: "Feed a batch of random noise to the generator to get a batch of images." },
+    { label: "Train the detective", desc: "Show it real images with the target 1 and generated ones with the target 0. Only the discriminator changes." },
+    { label: "Train the forger", desc: "Pass fresh fakes through the discriminator, but ask for the target 1. Only the generator changes, so it learns what would fool the detective." },
+    { label: "Compare losses", desc: "Both use binary cross-entropy. Repeat until neither is clearly winning." },
+  ]}
+/>
+
+<Idea title="A detail that bites">
+  When the discriminator is trained, the fake images are detached from the generator first. Otherwise the error would flow back into the forger and spoil the alternation.
+</Idea>
+
+## Three versions
+
+The book builds each one in turn, and each fixes a weakness of the last.
+
+<Compare
+  client:visible
+  title="GAN, DCGAN, conditional GAN"
+  rowLabels={["Built from", "Trained on", "What you get"]}
+  items={[
+    { title: "Plain GAN", glyph: "1", color: "var(--hypo)", tagline: "handwritten digits", rows: ["Fully connected layers with LeakyReLU, dropout in the discriminator and a Tanh ending in the generator.", "MNIST digits flattened to 784 numbers, for 200 epochs.", "Recognisable digits, but rough."] },
+    { title: "DCGAN", glyph: "2", color: "var(--calm)", tagline: "faces", rows: ["Convolutions and batch normalisation in the discriminator, transposed convolutions in the generator.", "Cropped faces resized to 64 by 64 with three colour channels, noise shaped as 100 by 1 by 1.", "Decent faces, held back by uneven pose and alignment."] },
+    { title: "Conditional GAN", glyph: "3", color: "var(--warm)", tagline: "faces on request", rows: ["A DCGAN where a label is turned into a 32-number embedding and joined with the noise.", "Faces with a male or female label, 25 epochs.", "You choose the class you want to generate."] },
+  ]}
+/>
+
+## From a speck to a face
+
+<Reveal
+  client:visible
+  title="How a DCGAN grows an image"
+  steps={[
+    { title: "Start tiny", body: "The 100 random numbers are shaped like a 1 by 1 image with 100 channels, since convolution layers expect channels, height and width." },
+    { title: "Transposed convolution", body: "Each such layer does the opposite of a normal one: it takes a small feature map and enlarges it, learning how to fill in the new pixels." },
+    { title: "Reach full size", body: "After a few layers the map becomes 3 channels of 64 by 64, which is a colour image." },
+    { title: "Judge it", body: "The discriminator is the mirror image: strided convolutions shrink the picture down to a single real-or-fake score." },
+  ]}
+/>
+
+<Idea title="Steering with a label">
+  In the conditional version the label is not left as a bare 0 or 1. It is expanded into a longer embedding so the network has more room to tell classes apart. The discriminator also sees the label, so it can punish a face that does not match the one requested.
+</Idea>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="cv-gan-which"
+  title="Which GAN do I need?"
+  hint="Collect the choices that fit your situation."
+  when="If I want"
+  then="I would use"
+  states={[
+    { id: "any", label: "Any believable sample", color: "var(--calm)", ideas: ["A DCGAN, since the data is images", "Plain GAN only for tiny, simple pictures", "Crop to the subject first so the model learns only what matters"] },
+    { id: "class", label: "A specific class on request", color: "var(--warm)", ideas: ["A conditional GAN with label embeddings", "Make sure each class has enough examples", "Check the labels are correct"] },
+    { id: "edit", label: "To change an existing picture", color: "var(--hypo)", ideas: ["Not this chapter: see paired and unpaired image translation in the next one"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="cv-gan-debug"
+  title="GAN training checklist"
+  items={[
+    "My images are scaled to the range the generator final layer produces, around minus one to one.",
+    "The discriminator is trained on real and fake images in each round.",
+    "Fakes are detached when training the discriminator.",
+    "I look at the sample images, not only the two loss curves.",
+    "My training photos are cleaned and aligned, for example faces cropped.",
+  ]}
+  reflect="One thing I would clean in my data before training a generator:"
+/>

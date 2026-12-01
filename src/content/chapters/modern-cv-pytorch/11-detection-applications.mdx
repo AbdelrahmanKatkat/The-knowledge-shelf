@@ -1,0 +1,115 @@
+---
+title: Detection in the real world
+book: modern-cv-pytorch
+order: 11
+minutes: 15
+summary: "The same building blocks, with new inputs and outputs, solve many jobs: many-object masks, body keypoints, crowd counts, colourising photos and 3D boxes from laser scans."
+bigIdea: Most new vision tasks are old architectures with a different way of writing the answer.
+concepts:
+  - id: multi-object-instances
+    label: Multi-object instance segmentation
+    related: [instance-segmentation, mask-rcnn, faster-rcnn, semantic-segmentation]
+  - id: human-pose
+    label: Human pose detection
+    related: [keypoint-detection, mask-rcnn, multi-object-instances]
+  - id: crowd-counting
+    label: Crowd counting
+    related: [vgg16, convolution-filter, transfer-learning, loss-functions]
+  - id: colourization
+    label: Image colourisation
+    related: [unet, semantic-segmentation, images-as-arrays]
+  - id: point-clouds-3d
+    label: 3D detection from point clouds
+    related: [yolo, anchor-boxes, bounding-box-ground-truth, self-driving-agent]
+practices:
+  - id: cv-vision-picker
+    label: Choose a vision recipe
+  - id: cv-application-notes
+    label: My own application sketch
+takeaways:
+  - Detectron2 is a PyTorch library with ready-made detection, instance segmentation, keypoint, semantic and panoptic models. It reads data in the COCO format, so you convert your labels once.
+  - Human pose uses a keypoint model that finds each person and then the positions of their joints.
+  - Crowd counting trains a VGG16-based network (CSRNet style, with dilated convolutions) to output a density map whose pixels add up to the head count.
+  - Colourisation is a self-made supervised task. Turn colour photos grey, then train a U-Net to bring the colour back.
+  - 3D detection turns a LIDAR point cloud into a bird's-eye image, then a YOLO variant predicts position in metres, size and yaw angle.
+---
+import { Wheel, Reveal, Compare, VisionPicker, Journal, Idea } from '../../../components/blocks';
+
+## One toolbox, many jobs
+
+Different questions, same recipe: pick a backbone, decide what the answer looks like, choose a loss.
+
+<Wheel
+  client:visible
+  title="Five applications"
+  hint="Tap a slice."
+  center="Vision"
+  segments={[
+    { label: "Instances", color: "var(--calm)", items: ["Detectron2, a PyTorch library from Facebook.", "A pretrained Mask R-CNN with a ResNet50 FPN backbone, retrained on classes such as zebra, pizza and laptop.", "Labels converted to COCO format first."] },
+    { label: "Pose", color: "var(--warm)", items: ["A keypoint R-CNN model from the same library.", "Finds every person, then marks joints on each.", "Handy for sports analysis and security."] },
+    { label: "Counting", color: "var(--green)", items: ["Predict a density map instead of boxes.", "VGG16 front end with dilated convolutions.", "Loss compares the predicted map with the true one."] },
+    { label: "Colour", color: "var(--hyper)", items: ["Make your own pairs: grey input, colour target.", "A U-Net learns to guess plausible colours.", "The book tests on 32 by 32 CIFAR-10 images."] },
+    { label: "3D boxes", color: "var(--hypo)", items: ["Laser scan to bird's-eye picture.", "A Complex-YOLO style model draws oriented boxes.", "Output in metres, not pixels."] },
+  ]}
+/>
+
+## Many objects, many masks
+
+Detectron2 also covers semantic and panoptic segmentation, which is both kinds in one picture. Training an instance model is mostly data work: fetch masks, group them by object, write a COCO-style file, set a config (learning rate, batch, number of classes) and call the trainer.
+
+<Idea title="Why a COCO file">
+  A standard format means the same labels train other models later, with no rewrite.
+</Idea>
+
+## Counting without boxes
+
+A box per person fails in a packed crowd. Instead, mark each head as a dot, then blur each dot into a soft blob. Blobs overlap where heads are close and spread thin where they are far apart. The whole map is built so that adding all its pixels gives the number of people.
+
+<Compare
+  client:visible
+  title="Detection versus density"
+  rowLabels={["Answer", "Crowded scene", "Count comes from"]}
+  items={[
+    { title: "Box detector", glyph: "B", color: "var(--hypo)", rows: ["One rectangle per person.", "Boxes overlap and get suppressed.", "Counting the surviving boxes."] },
+    { title: "Density map", glyph: "D", color: "var(--green)", rows: ["A soft heat image.", "Handled well, since no one is isolated.", "Summing every pixel."] },
+  ]}
+/>
+
+The network is VGG16 followed by extra convolutions that are dilated: the filter taps are spread apart so a nine-weight kernel sees as widely as a far larger one, helping it judge how packed the neighbourhood is. The output is one-eighth the size, so the target is scaled by 64 to keep its sum right. The book reports an error of roughly 150 people with a small setup, and says augmentation and a bigger variant would help.
+
+## Colour from grey
+
+You do not need labelled data: any colour photo can be turned grey, and the colour original is the answer. A U-Net with skip connections is trained on that pairing.
+
+## Laser scans to 3D boxes
+
+<Reveal
+  client:visible
+  title="From point cloud to boxes"
+  hint="Walk through the input and output encoding."
+  steps={[
+    { title: "Scan", body: "A spinning LIDAR fires laser pulses many times a second and times the echoes. The result is a cloud of points, each with a position and a reflection strength.", cue: "Point cloud" },
+    { title: "Flatten to a top-down view", body: "Look from above and divide the ground into small squares of about 8 centimetres. Colour channels hold the height of the tallest point, its intensity, and how many points fell in the square.", cue: "Bird's-eye image" },
+    { title: "Read it like a picture", body: "A YOLO model with an anchor grid of 32 by 64 cells (wider than tall, like a road view) scans the image. Five anchors are built from typical car and pedestrian sizes.", cue: "YOLO on a map" },
+    { title: "Predict real-world values", body: "The class, distance east-west and north-south in metres, length and width in metres, and the yaw, the facing direction. Height is treated as fixed per class.", cue: "Oriented 3D box" },
+    { title: "Train with two losses", body: "A normal YOLO loss handles position and size; an extra Euler loss handles yaw by predicting its sine and cosine parts, then combining them with arctan2.", cue: "Yaw loss" },
+  ]}
+/>
+
+Such a model runs at around 15 to 20 predictions per second on an ordinary GPU. Labels come with calibration files that map laser points onto the camera image.
+
+## Your turn
+
+<VisionPicker client:visible id="cv-vision-picker" />
+
+<Journal
+  client:visible
+  id="cv-application-notes"
+  title="My own application sketch"
+  hint="Pick one real problem you would like to solve."
+  prompts={[
+    "What question should the model answer, in one sentence?",
+    "What should the answer look like: a label, boxes, masks, points, a density map or a new image?",
+    "Where would my labelled examples come from, or can I make pairs automatically as in colourisation?",
+  ]}
+/>

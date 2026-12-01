@@ -1,0 +1,132 @@
+---
+title: Advanced detection
+book: modern-cv-pytorch
+order: 9
+minutes: 15
+summary: "Two separate networks made R-CNN slow. Anchor boxes, a built-in region proposal network, and single-shot designs like Faster R-CNN, YOLO and SSD fold everything into one pass."
+bigIdea: Instead of hunting for boxes after the fact, lay a fixed set of guess-boxes over the picture and teach one network to nudge and score them.
+concepts:
+  - id: anchor-boxes
+    label: Anchor boxes
+    related: [iou, region-proposals, bounding-box-ground-truth, yolo, ssd]
+  - id: region-proposal-network
+    label: Region proposal network
+    related: [anchor-boxes, region-proposals, non-max-suppression, faster-rcnn, fast-rcnn]
+  - id: faster-rcnn
+    label: Faster R-CNN
+    related: [region-proposal-network, rcnn, fast-rcnn, anchor-boxes, resnet]
+  - id: yolo
+    label: YOLO
+    related: [anchor-boxes, iou, non-max-suppression, ssd, faster-rcnn, loss-functions]
+  - id: ssd
+    label: Single-shot detector (SSD)
+    related: [anchor-boxes, vgg16, yolo, pooling, mean-average-precision]
+practices:
+  - id: cv-detector-choice
+    label: Pick a detector
+  - id: cv-anchor-design
+    label: Design my anchors
+takeaways:
+  - R-CNN and Fast R-CNN used two disjoint networks and one forward pass per region proposal. Modern detectors train one network and detect everything in a single pass.
+  - Anchor boxes are guess-shapes chosen from the sizes and aspect ratios seen in the training boxes, often by K-means clustering. The network learns to score and adjust them instead of searching blindly.
+  - A region proposal network scores each anchor as object or background, using IoU thresholds such as above 0.5 for object and below 0.1 for background, then non-max suppression prunes the overlaps.
+  - "YOLO splits the image into an N by N grid; the cell holding a box centre predicts objectness, four box numbers and class scores, so the output holds N by N by (classes + 1 + 4) numbers per anchor."
+  - SSD reads predictions from several feature maps of a VGG-based backbone, so early maps catch small objects and late maps catch big ones; its 300 by 300 version ends with 8,732 default boxes.
+---
+import { AnchorGrid, Compare, Reveal, Layers, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Why a second look at detection
+
+Last chapter's detectors ran a proposal step, then a separate network, once for every candidate region. That is slow. The fix is to make the candidates part of the network itself.
+
+<Layers
+  client:visible
+  title="What a modern detector bundles"
+  hint="Tap a layer to see its job."
+  shape="stack"
+  layers={[
+    { label: "Anchor boxes", desc: "A fixed menu of box shapes and sizes laid over every spot of the image. No outside search tool needed." },
+    { label: "Region proposal network", desc: "A small head that says, for each anchor, how likely it is to hold something." },
+    { label: "Region pooling", desc: "Squeezes each surviving region into the same small grid so one set of dense layers can read it." },
+    { label: "Class and offset heads", desc: "Name the object, and tighten the box with four small corrections." },
+  ]}
+/>
+
+## Anchors: a menu of guesses
+
+People are tall, trucks are wide. Look at the boxes in your labelled data, group them (the book uses K-means clustering), and keep a handful of typical shapes at a few scales. All share one centre.
+
+<AnchorGrid client:visible />
+
+<Idea title="Labelling by overlap">
+  Each anchor is compared with the true boxes using IoU, the overlap ratio. High overlap means the anchor is labelled as holding the object, very low overlap means empty, and the murky middle is skipped during training.
+</Idea>
+
+## The region proposal network
+
+Picture a 224 by 224 image and an 8 by 8 anchor moved in steps of 8 pixels: that gives 28 by 28, or 576, crops. The RPN scores each crop, then non-max suppression keeps the best of each overlapping pile.
+
+<Reveal
+  client:visible
+  title="How an RPN learns"
+  hint="Step through the recipe."
+  steps={[
+    { title: "Slide the anchors", body: "Place anchors of several shapes and sizes at every position of the feature map.", cue: "Crops appear" },
+    { title: "Measure overlap", body: "Compute IoU between each crop and every true box in the picture.", cue: "IoU per crop" },
+    { title: "Build the labels", body: "Above the high threshold means object, below the low one means background, anything between is ignored.", cue: "Positive and negative" },
+    { title: "Train the scorer", body: "The network learns to predict object or not for each anchor, plus a nudge toward the true box.", cue: "Objectness score" },
+    { title: "Prune", body: "Non-max suppression keeps the strongest proposal and removes near-duplicates.", cue: "A short list" },
+  ]}
+/>
+
+After that, region pooling gives every proposal a 7 by 7 by 512 block. It is flattened into dense layers that output class scores and four offsets. With 20 object types that is 21 class scores (background included) plus 4 offsets, so 25 numbers per region. This whole recipe is Faster R-CNN.
+
+## Three ways to go one-shot
+
+<Compare
+  client:visible
+  title="Faster R-CNN, YOLO, SSD"
+  rowLabels={["Core move", "What it sees", "Strength", "Catch"]}
+  items={[
+    { title: "Faster R-CNN", glyph: "F", color: "var(--calm)", rows: ["RPN proposes, a second head refines.", "Only the cropped region when classifying.", "Careful and accurate.", "Two stages, so still the slowest. Boxes cut off by a proposal must be guessed."] },
+    { title: "YOLO", glyph: "Y", color: "var(--warm)", rows: ["Grid cells predict boxes directly in one pass.", "The whole image at once.", "Fast, and sees context.", "Two objects with centres in one cell need anchors to separate them."] },
+    { title: "SSD", glyph: "S", color: "var(--green)", rows: ["Predicts from several feature maps of different sizes.", "Early layers see small things, late layers see large things.", "Good across scales while staying single shot.", "Needs a mix of default box scales and a cap on background boxes."] },
+  ]}
+/>
+
+## YOLO in a grid
+
+Cut the image into, say, a 3 by 3 grid. Whichever cell holds a true box centre is responsible for it. That cell outputs an objectness score, where the centre falls inside the cell, width and height as ratios of the cell, and a score per class. The book counts 8 numbers per cell for three classes. Add two anchors per cell and the vector doubles, so the output is N by N by (classes + 1 + 4) times the anchor count. The loss ignores box and class terms for empty cells, and uses square roots on width and height so large boxes do not drown out the centre error.
+
+## SSD in numbers
+
+An image of 300 by 300 goes through VGG16, then extra convolutions down to a 1 by 1 map. The grids 38 by 38, 19 by 19, 10 by 10, 5 by 5, 3 by 3 and 1 by 1 carry 4 or 6 default boxes per cell, totalling 8,732. Scale grows layer by layer, and boxes matching a true box by IoU above 0.5 are positives. Negatives are sampled at no more than three per positive so background cannot swamp training.
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="cv-detector-choice"
+  title="Pick a detector"
+  hint="Tick what is true about your project."
+  items={[
+    "I need the best accuracy and can accept slower predictions (lean Faster R-CNN).",
+    "I need real-time speed on video (lean YOLO or SSD).",
+    "My objects vary hugely in size in one image (SSD style multi-scale maps help).",
+    "Several objects often overlap at the same spot (use anchors).",
+    "I can start from a pretrained detector and swap its last predictor for my classes.",
+  ]}
+  reflect="The detector I would try first, and why:"
+/>
+
+<Journal
+  client:visible
+  id="cv-anchor-design"
+  title="Design my anchors"
+  hint="Think about the real shapes in your own data."
+  prompts={[
+    "What objects will I detect, and are they tall, wide or square?",
+    "How big is the smallest one compared with the whole image, and the largest?",
+    "How many anchor shapes would cover most of them?",
+  ]}
+/>

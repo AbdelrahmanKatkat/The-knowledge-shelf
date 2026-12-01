@@ -1,0 +1,16 @@
+title: Modern Computer Vision with PyTorch
+subtitle: From neural-network basics to detection, segmentation, GANs and deployment
+author: V Kishore Ayyadevara · Yeshwanth Reddy
+year: 2020
+category: ai
+fields: [engineering, robotics]
+tags: [computer vision, PyTorch, object detection, GANs, segmentation]
+status: live
+color: "#4a3f7a"
+motif: eye
+sensitive: false
+order: 4
+blurb: >-
+  How machines learn to see. Slide a filter over pixels, measure box overlap, tune
+  anchors, watch a forger and a detective train each other, and use checklists and
+  recipes when you build your own vision system.

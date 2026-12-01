@@ -1,0 +1,148 @@
+---
+title: Practical image classification
+book: modern-cv-pytorch
+order: 7
+minutes: 13
+summary: "A model is only useful if you can explain it and trust it outside the lab. Learn class activation maps, what batch normalisation and augmentation buy you on road signs, and the pitfalls that bite in the real world."
+bigIdea: "High accuracy on your validation set is a claim about your data. Before you trust it, ask why the model answers as it does and whether the real world looks like your data."
+concepts:
+  - id: class-activation-maps
+    label: Class activation maps
+    related: [convolution-filter, feature-learning-visualised, intermediate-layers, backpropagation, deep-learning-python/class-activation-map]
+  - id: imbalanced-data
+    label: Imbalanced data
+    related: [loss-functions, data-augmentation, transfer-learning, train-val-differences]
+  - id: object-size
+    label: Small objects in big images
+    related: [region-proposals, bounding-box-ground-truth, image-size-and-flatten, anchor-boxes]
+  - id: train-val-differences
+    label: Training versus real-world data
+    related: [imbalanced-data, data-augmentation, overfitting-dropout, amount-of-training-data, deep-learning-python/overfitting-underfitting]
+  - id: image-size-and-flatten
+    label: Image size and the flatten layer
+    related: [images-as-arrays, batch-size, building-a-cnn, vgg16, object-size]
+  - id: opencv-helpers
+    label: Using OpenCV before building a model
+    related: [real-world-cnn, image-size-and-flatten, train-val-differences, transfer-learning]
+practices:
+  - id: cv-pitfall-check
+    label: Pre-launch pitfall check
+  - id: cv-model-doctor
+    label: Classification model doctor
+takeaways:
+  - "A class activation map shows which pixels pushed the model toward one class. It weights each feature channel by how strongly its gradient affects that class, averages the result, and stretches it over the picture."
+  - "On road signs, no batch norm and no augmentation gave 94.5 percent validation accuracy; batch norm alone reached 97.7 but overfit; both together kept 97.6 with train and validation close."
+  - "With a rare class, always guessing the common one can score 99 percent and be useless. Read the confusion matrix, weight the rare class, and oversample it."
+  - "If the thing that matters is tiny inside a big image, classification struggles. Splitting the image into cells and detecting objects is the better tool."
+  - "Check that real-world pictures match your training pictures in camera, lighting, population, and in how the split was made."
+  - "Keep the flatten layer to a few hundred to a few thousand values, resize or crop huge images, and prefer an OpenCV tool when it already does the job."
+---
+import { Reveal, FlipCards, Compare, Checklist, Menu, Idea } from '../../../components/blocks';
+
+## Why did it say that?
+
+Someone asks why your model called a cell infected. A class activation map answers with a heat patch laid over the picture. The book shows it for a malaria cell classifier.
+
+<FlipCards
+  client:visible
+  title="Building a class activation map"
+  frontLabel="Ingredient"
+  backLabel="Why it matters"
+  cards={[
+    { tag: "1. activations", front: "Feature maps from a chosen convolution layer", back: "A stack of small pictures, say 512 channels of 7 by 7. Bright spots mean that channel found something there." },
+    { tag: "2. gradients", front: "How much each channel affects the class", back: "Ask the network how the chosen class score would change if a channel changed. Channels that matter for that class get large gradients." },
+    { tag: "3. weights", front: "Average each channel gradient", back: "One number per channel: its importance for this class." },
+    { tag: "4. combine", front: "Multiply channels by importance and average", back: "Where a channel is both bright and important, the map lights up. This is the key step." },
+    { tag: "5. overlay", front: "Stretch the small map to the picture size", back: "Resize to the input, colour it, and blend it over the original so people can see the evidence." },
+  ]}
+/>
+
+<Idea title="Reading a CAM">
+  A good map lands on the cell content that makes sense. If it lights up the background or a ruler in the corner, the model has found a shortcut, which is a warning worth having before launch.
+</Idea>
+
+## What helps training: a controlled test
+
+On German road signs the book ran the same network three ways and compared accuracy.
+
+<Compare
+  client:visible
+  title="Road signs: three set-ups"
+  rowLabels={["Train accuracy", "Validation accuracy", "Reading"]}
+  items={[
+    { title: "Neither", glyph: "○", color: "var(--hyper)", rows: ["95.9 percent", "94.5 percent", "Weakest overall."] },
+    { title: "Batch norm only", glyph: "◑", color: "var(--warm)", rows: ["99.3 percent", "97.7 percent", "Much better, but the gap to training shows overfitting."] },
+    { title: "Batch norm and augmentation", glyph: "●", color: "var(--green)", rows: ["97.7 percent", "97.6 percent", "High and honest: the two scores almost match."] },
+  ]}
+/>
+
+<Reveal
+  client:visible
+  title="Why the third row is the winner"
+  steps={[
+    { title: "Batch norm steadies learning", body: "Normalising the numbers inside the network lets it train to a higher accuracy.", cue: "A big jump from 94.5 to 97.7." },
+    { title: "Alone it memorises", body: "Training reached 99.3 while validation stalled lower. The network is fitting quirks of its own examples.", cue: "A wide gap is a warning." },
+    { title: "Augmentation acts like a regulariser", body: "Colour jitter and small shifts force the network to ignore details that change from picture to picture. Training score falls a little, validation holds.", cue: "Never augment the validation pictures." },
+  ]}
+/>
+
+## Four ways the real world surprises you
+
+<FlipCards
+  client:visible
+  title="Pitfalls on the way to production"
+  frontLabel="Pitfall"
+  backLabel="What to do"
+  cards={[
+    { tag: "rare class", front: "Imbalanced data", back: "If an infection appears in 1 percent of X-rays, answering no every time scores 99 percent. Study the confusion matrix, give the rare class more weight in the loss, and oversample it while augmenting." },
+    { tag: "tiny evidence", front: "Small object in a big picture", back: "A few small nodules decide the label, yet they fill a sliver of the image. Divide the image into a grid, say 10 by 10, and check each cell: that is the idea behind detection." },
+    { tag: "different world", front: "Training data is not real data", back: "Cleaned clinic photos versus messy ones from the field, a different camera resolution, different lighting, or a different group of people all break a model that looked perfect." },
+    { tag: "careless split", front: "Unshuffled split", back: "If the first half of a file is one class and the second half another, cutting by position gives training one class and validation the other. Shuffle first." },
+  ]}
+/>
+
+## Size, shape and shortcuts
+
+<Compare
+  client:visible
+  title="Sizing decisions"
+  rowLabels={["Rule of thumb", "Why"]}
+  items={[
+    { title: "Flatten layer", glyph: "▥", color: "var(--calm)", rows: ["Aim for roughly 500 to 5,000 values.", "A huge flatten layer makes the next dense layer enormous. A pretrained body with frozen weights helps."] },
+    { title: "Large images", glyph: "⛶", color: "var(--brass-2)", rows: ["Resize if objects survive it, reduce batch size, or crop to the informative area.", "A 2000 by 1000 picture may not fit in GPU memory. Small text may be unreadable if you shrink it."] },
+    { title: "OpenCV first", glyph: "⚙", color: "var(--green)", rows: ["If a classic OpenCV module already solves it, try it.", "Simpler systems are easier to ship, unless a trained model gives a big accuracy gain."] },
+  ]}
+/>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="cv-pitfall-check"
+  title="Pre-launch pitfall check"
+  items={[
+    "I generated class activation maps on correct and wrong predictions.",
+    "I shuffled the data before splitting, and no near-duplicates cross the split.",
+    "If a class is rare, I read the confusion matrix, not just accuracy.",
+    "My training pictures come from the same camera, lighting and population as the real ones.",
+    "I augment training data only.",
+    "I checked memory use: image size, batch size and the flatten layer.",
+    "I asked whether a simple OpenCV approach would do.",
+  ]}
+  reflect="The biggest gap between my training data and the real world is:"
+/>
+
+<Menu
+  client:visible
+  id="cv-model-doctor"
+  title="Classification model doctor"
+  hint="For each symptom, gather what you would check first."
+  when="The symptom is"
+  then="I will check"
+  states={[
+    { id: "great-lab", label: "Great in the lab, poor in the field", color: "var(--hyper)", ideas: ["Compare camera, lighting and cropping", "Is the field population represented?", "Add augmentation that matches field conditions"] },
+    { id: "rare", label: "High accuracy but misses the rare class", color: "var(--warm)", ideas: ["Confusion matrix", "Class weights in the loss", "Oversample the rare class"] },
+    { id: "wrong-reason", label: "Right answers for odd reasons", color: "var(--calm)", ideas: ["Class activation maps", "Remove watermarks and borders", "Look at failures by hand"] },
+    { id: "gap", label: "Training far above validation", color: "var(--fawn)", ideas: ["Add augmentation", "Add dropout", "Get more data or use transfer learning"] },
+  ]}
+/>

@@ -1,0 +1,157 @@
+---
+title: Requirements Analysis and Design Definition
+book: babok-v3
+order: 6
+minutes: 16
+summary: "Turn raw elicitation notes into clear specifications and models, check them for quality, confirm they serve the business, arrange them into a coherent whole, then compare design options and recommend one."
+bigIdea: Verification asks whether the requirements are written well. Validation asks whether they are the right ones. A recommendation then picks the design option with the best value after cost.
+concepts:
+  - id: specify-and-model
+    label: Specify and model requirements
+    related: [process-modelling, data-modelling, use-cases-scenarios, requirements-classification, requirements-vs-designs]
+  - id: verify-requirements
+    label: Verify requirements
+    related: [validate-requirements, interview-verify-validate, acceptance-criteria, reviews, requirements-approval]
+  - id: validate-requirements
+    label: Validate requirements
+    related: [verify-requirements, interview-verify-validate, future-state, kpis-metrics, scope-modelling]
+  - id: requirements-architecture
+    label: Requirements architecture
+    related: [traceability, specify-and-model, architecture-perspective, design-options]
+  - id: design-options
+    label: Design options
+    related: [change-strategy, value-recommendation, requirements-architecture, vendor-assessment, requirements-vs-designs]
+  - id: value-recommendation
+    label: Analyse value and recommend a solution
+    related: [design-options, business-case, financial-analysis, risk-assessment, decision-analysis]
+practices:
+  - id: ba-verify-validate-quiz
+    label: Verify or validate?
+  - id: ba-requirement-quality-check
+    label: Requirement quality check
+takeaways:
+  - "Specifying and modelling turns elicitation results into text, matrices and diagrams. Pick the model that fits the audience and keep the meaning intact across views."
+  - "Verify means the requirement is written well: atomic, complete, consistent, concise, feasible, unambiguous, testable, prioritised and understandable."
+  - "Validate means the requirement is the right one: it serves a business objective, sits inside the solution scope and can be measured."
+  - "A requirements architecture fits the models together into one whole. Traceability proves each requirement has a purpose, but only the architecture shows the pieces cooperate."
+  - "Design options are tactical ways to meet requirements (create, purchase or both). Compare their benefits, costs and opportunity cost, and remember that doing nothing can be the answer."
+---
+import { Compare, Reveal, QuizDeck, Checklist, Layers, Idea } from '../../../components/blocks';
+
+## From notes to models
+
+Elicitation leaves you with sticky notes, transcripts and sketches. Specify and Model Requirements turns them into something others can review. A model can be a matrix (good for uniform structure, such as a data dictionary) or a diagram (good for complexity). Models also reveal gaps and duplicates.
+
+<Compare
+  client:visible
+  title="Which family of model?"
+  hint="Each family answers a different stakeholder question."
+  rowLabels={["Answers", "Typical techniques"]}
+  items={[
+    { title: "People and roles", glyph: "☺", color: "var(--calm)", rows: ["Who is involved and who may do what?", "Organisation model, roles and permissions matrix, personas."] },
+    { title: "Rationale", glyph: "?", color: "var(--warm)", rows: ["Why this change, and why this rule?", "Decision models, scope models, root cause, business rules."] },
+    { title: "Activity flow", glyph: "→", color: "var(--green)", rows: ["What happens, in what order?", "Process models, use cases, user stories."] },
+    { title: "Capability", glyph: "▣", color: "var(--hypo)", rows: ["What can the organisation or solution do?", "Capability analysis, decomposition, prototypes."] },
+    { title: "Data and information", glyph: "▤", color: "var(--fawn)", rows: ["What is known, held and exchanged?", "Data models, dictionaries, state models, interface analysis."] },
+  ]}
+/>
+
+When the focus is understanding the need, the outputs are called requirements. When the focus is a solution, they are called designs. In many IT shops, the word design is reserved for technical work, and everything the BA produces is simply a requirement.
+
+## Verify: is it written well?
+
+A hospital booking requirement such as the system should be fast fails several checks at once: it is vague and untestable. Verification catches this before stakeholders waste time reviewing it.
+
+<Reveal
+  client:visible
+  title="Nine quality traits"
+  hint="Step through them. Each one is a question you can ask about any requirement."
+  steps={[
+    { title: "Atomic and concise", body: "It says one thing and no filler, so it can be understood alone." },
+    { title: "Complete", body: "It has enough detail for the next piece of work to start. How much that is depends on the stage." },
+    { title: "Consistent", body: "It does not clash with another requirement or with the stakeholders' needs." },
+    { title: "Feasible", body: "It fits the budget, schedule and risk, or is promising enough to test with a prototype." },
+    { title: "Unambiguous and testable", body: "Anyone can tell whether a solution meets it, and a test can prove it. A slow page is vague; a page that opens in under two seconds can be checked." },
+    { title: "Prioritised and understandable", body: "It is ranked against the rest and uses words its audience knows.", cue: "Checklists, reviews and acceptance criteria are the usual tools for this task." },
+  ]}
+/>
+
+## Validate: is it the right thing?
+
+A requirement can be perfectly written and still pointless. Validation links it to the business objectives and future state. The BA states the assumptions behind it, defines how success will be measured and checks that it sits within the solution scope. A requirement that benefits nobody is a strong candidate for removal.
+
+<Idea title="Easy way to remember">
+  Verify: did we build the requirement right? Validate: did we choose the right requirement? Verification can finish before validation does, but validation cannot be completed until verification is.
+</Idea>
+
+<QuizDeck
+  client:visible
+  id="ba-verify-validate-quiz"
+  title="Verify or validate?"
+  hint="Seven situations. Decide which activity each one is."
+  questions={[
+    { q: "A reviewer notices that the requirement says user in one place and customer in another for the same person.", options: ["Verification", "Validation"], answer: 0, why: "Consistent terminology is a quality trait of the writing, so this is verification." },
+    { q: "A team asks whether the new loyalty-points feature supports any stated business objective.", options: ["Verification", "Validation"], answer: 1, why: "Checking alignment with objectives and value is validation." },
+    { q: "A tester says a requirement cannot be tested because it says the report must load quickly.", options: ["Verification", "Validation"], answer: 0, why: "Testability and being unambiguous are quality traits, which makes this verification." },
+    { q: "The sponsor asks whether a requirement sits inside the agreed solution scope.", options: ["Verification", "Validation"], answer: 1, why: "Evaluating alignment with the scope is part of validation." },
+    { q: "The BA checks that every diagram uses the notation the team agreed to use.", options: ["Verification", "Validation"], answer: 0, why: "Correct notation is part of verification activities." },
+    { q: "Someone realises that a requirement rests on the assumption that customers will pay for express delivery, and plans a test of that belief.", options: ["Verification", "Validation"], answer: 1, why: "Surfacing and testing assumptions about benefit is part of validation." },
+    { q: "Which comes to a finish first?", options: ["Validation", "Verification"], answer: 1, why: "Validation may begin early, but it cannot be completed until the requirements have been verified." },
+  ]}
+/>
+
+## Making the pieces fit
+
+Imagine a bank onboarding flow with process models, data models, security rules and screen designs. Each is correct alone, yet together they might contradict one another. A requirements architecture organises them into viewpoints (the conventions for one audience) and views (the actual content for a solution). A tidy test is that each view is simple enough for its own audience.
+
+<Layers
+  client:visible
+  title="Viewpoints around one solution"
+  shape="stack"
+  hint="No single viewpoint is enough. Click a layer."
+  layers={[
+    { label: "Business model and objectives", desc: "Why the solution exists, and which goals it serves." },
+    { label: "Process", desc: "How work flows, from application to account opening." },
+    { label: "Data and information", desc: "What is captured, stored and passed along." },
+    { label: "User interaction", desc: "Use cases and screens the customer sees." },
+    { label: "Audit and security", desc: "Controls, permissions and evidence regulators ask for." },
+  ]}
+/>
+
+Traceability proves that every requirement leads to an objective. It does not prove the whole works together. That is the architecture's job, and it also checks completeness: nothing missing, nothing contradictory.
+
+## Options and a recommendation
+
+Design options are tactical ways to meet a set of validated requirements, so they sit below the change strategy. Each is built, bought, or a mixture. Requirements are allocated to solution parts or releases so that value is maximised. Every option is then weighed on expected benefits, expected costs and opportunity cost, the value of the best alternative you did not pick.
+
+<Compare
+  client:visible
+  title="Solution approaches"
+  rowLabels={["What it means", "Watch out for"]}
+  items={[
+    { title: "Create", glyph: "⚒", color: "var(--hypo)", rows: ["Build or modify components for your own requirements.", "Time, skills and the cost of maintenance."] },
+    { title: "Purchase", glyph: "$", color: "var(--green)", rows: ["Choose a product or service run by a third party.", "Gaps in fit and dependence on a supplier."] },
+    { title: "Combine", glyph: "+", color: "var(--warm)", rows: ["Buy a core product, then build extras around it.", "Integration between the pieces."] },
+  ]}
+/>
+
+The recommendation might be one option, running two as proofs of concept, rejecting them all for more analysis, or doing nothing. Value is judged mostly from the enterprise point of view, even when one stakeholder group gains or loses more than another.
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="ba-requirement-quality-check"
+  title="Requirement quality check"
+  hint="Pick one requirement you have written and tick what is true."
+  items={[
+    "It says one thing only.",
+    "It could be tested by someone who did not write it.",
+    "No other requirement contradicts it.",
+    "It uses words the reader already knows.",
+    "I can name the business objective it supports.",
+    "It is inside the agreed solution scope.",
+    "I know how its success will be measured.",
+  ]}
+  reflect="One requirement I would rewrite after this check, and the improved wording:"
+/>

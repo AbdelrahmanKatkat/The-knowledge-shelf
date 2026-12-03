@@ -31,6 +31,7 @@ export const ICONS: Record<string, string> = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/>',
   pi: '<path d="M4 7h16M9 7v12M15 7v9c0 2 1 3 3 3"/>',
   robot: '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13v1M15 13v1M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18M11 13v2h2v-2"/>',
   chart: '<path d="M4 20V4M4 20h16"/><path d="M7 16l4-5 3 3 5-7"/>',
   pillar: '<path d="M3 21h18M4 8h16L12 3ZM6 8v10M10 8v10M14 8v10M18 8v10M4 18h16"/>',
 };

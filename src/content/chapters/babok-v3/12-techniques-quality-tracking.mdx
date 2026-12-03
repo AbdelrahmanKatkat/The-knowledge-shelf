@@ -1,0 +1,162 @@
+---
+title: Techniques for Quality, Priority and Tracking
+book: babok-v3
+order: 12
+minutes: 17
+summary: "The everyday toolkit that keeps work testable, ordered and visible: acceptance criteria, backlog and prioritisation, non-functional requirements, process analysis, stakeholder maps, vendor checks, reviews, lessons learned, item tracking, glossaries and data mining."
+bigIdea: Good analysis is not only finding requirements. It is making them testable, ordered, owned and understood by everyone.
+concepts:
+  - id: acceptance-criteria
+    label: Acceptance and evaluation criteria
+    related: [verify-requirements, validate-requirements, user-stories, nfr-analysis]
+  - id: backlog-management
+    label: Backlog management
+    related: [prioritisation-techniques, prioritisation, user-stories, agile-perspective]
+  - id: prioritisation-techniques
+    label: Prioritisation techniques
+    related: [prioritisation, backlog-management, decision-analysis, change-assessment]
+  - id: nfr-analysis
+    label: Non-functional requirements analysis
+    related: [requirements-classification, acceptance-criteria, it-perspective, kpis-metrics]
+  - id: process-analysis
+    label: Process analysis
+    related: [process-modelling, root-cause, current-state, bpm-perspective]
+  - id: stakeholder-map
+    label: Stakeholder list, map and personas
+    related: [stakeholder-engagement, stakeholder-roles, workshops, roles-permissions]
+  - id: vendor-assessment
+    label: Vendor assessment
+    related: [design-options, nfr-analysis, risk-analysis, business-case]
+  - id: reviews
+    label: Reviews
+    related: [verify-requirements, validate-requirements, requirements-approval, acceptance-criteria]
+  - id: lessons-learned
+    label: Lessons learned
+    related: [root-cause, performance-improvement, increase-value, workshops]
+  - id: item-tracking
+    label: Item tracking
+    related: [traceability, risk-analysis, change-assessment, stakeholder-collaboration]
+  - id: glossary
+    label: Glossary
+    related: [data-dictionary, key-terms, communicate-ba-info, business-rules]
+  - id: data-mining
+    label: Data mining
+    related: [bi-perspective, decision-modelling, data-modelling, analyse-measures]
+practices:
+  - id: ba-nfr-sharpen
+    label: Turn a vague quality into a measurable one
+  - id: ba-review-ready
+    label: Is my work ready for review?
+takeaways:
+  - "Acceptance criteria are pass or fail statements for one solution. Evaluation criteria are scales used to rank several solutions."
+  - "A backlog is an ordered list of work. The top is detailed and estimated; the bottom stays rough until it rises."
+  - "Four ways to prioritise: grouping, ranking, time or budget boxing, and negotiation. Pick by audience and stakes."
+  - "Non-functional requirements describe how well something works. They are only useful when they carry a number you can test."
+  - "A stakeholder list finds the people, a map shows influence and interest or layers of involvement, a RACI shows who does what, and personas bring typical users to life."
+  - "Reviews inspect the work, not the person. Log items with an owner and a due date until each is closed."
+---
+import { Compare, Reveal, FlipCards, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Criteria: what counts as good enough
+
+Say a bank is building a loan-application form. Acceptance criteria are yes-or-no checks for one chosen solution, such as every mandatory field blocks submission when empty. Evaluation criteria are scales for ranking several candidates, such as cost, speed and ease of use.
+
+<Compare
+  client:visible
+  title="Acceptance vs evaluation criteria"
+  rowLabels={["Used when", "Shape of the answer", "Example"]}
+  items={[
+    { title: "Acceptance", glyph: "✓", color: "var(--green)", rows: ["One solution is being judged.", "Pass or fail, testable.", "A returning customer can reorder in under three clicks."] },
+    { title: "Evaluation", glyph: "⇅", color: "var(--calm)", rows: ["Several options are being compared.", "A score or position on a scale.", "Vendor A scores 4 of 5 on ease of use, vendor B scores 3."] },
+  ]}
+/>
+
+## Order the work
+
+A backlog is a queue of work that is bigger than the team can do right now. Whatever is at the top is next, so it earns the most detail. Four common ways to decide that order sit below.
+
+<FlipCards
+  client:visible
+  title="Four ways to prioritise"
+  frontLabel="Approach"
+  backLabel="How it works"
+  cards={[
+    { tag: "labels", front: "Grouping", back: "Sort items into high, medium and low. Quick, but everything tends to drift into high." },
+    { tag: "order", front: "Ranking", back: "Line items up from most to least important. Forces a real choice between neighbours." },
+    { tag: "fixed limit", front: "Time or budget boxing", back: "Fill a fixed slice of time or money in order of value, and what does not fit waits." },
+    { tag: "agreement", front: "Negotiation", back: "Stakeholders talk until they agree what comes first. Slow, but builds ownership." },
+  ]}
+/>
+
+<Idea title="Watch the backlog size">
+  A growing backlog may mean demand is up or output is down. A shrinking one may mean the opposite. Ask why before celebrating or panicking.
+</Idea>
+
+## Quality attributes need numbers
+
+Non-functional requirements (NFRs) say how well the solution must behave: speed, availability, security, usability and similar. Words like fast or easy cannot be tested. Add a measure and they can.
+
+<Idea title="Vague to testable">
+  The booking page must load quickly cannot be tested. Ninety percent of searches return results within two seconds at peak hours can. Do the same below.
+</Idea>
+
+<Journal
+  client:visible
+  id="ba-nfr-sharpen"
+  title="Turn a vague quality into a measurable one"
+  hint="Rewrite each so a tester could pass or fail it."
+  prompts={[
+    "The hospital portal must be secure. Rewrite with a measurable condition.",
+    "The HR system must be easy to learn. Rewrite with a measurable condition.",
+    "The order service must be reliable. Rewrite with a measurable condition.",
+  ]}
+/>
+
+## Understand the process and the people
+
+Process analysis finds gaps and waste in how work flows. SIPOC gives a one-page view of Suppliers, Inputs, Process, Outputs and Customers. Value stream mapping marks time spent working against time spent waiting. Stakeholder tools work the same way: lists find people, maps rank them, a RACI says who is Responsible, Accountable, Consulted or Informed, and personas describe typical users.
+
+<Compare
+  client:visible
+  title="Stakeholder tools at a glance"
+  rowLabels={["What it shows", "Use it to"]}
+  items={[
+    { title: "List", glyph: "☰", color: "var(--brass-2)", rows: ["Everyone who is affected or has a say.", "Make sure nobody is missed."] },
+    { title: "Map", glyph: "◎", color: "var(--calm)", rows: ["Influence against interest, or layers from the team out to outsiders.", "Decide how closely to engage each group."] },
+    { title: "RACI", glyph: "R/A", color: "var(--warm)", rows: ["One Accountable person per task, plus Responsible, Consulted and Informed.", "Clear up who decides and who is merely told."] },
+    { title: "Persona", glyph: "☺", color: "var(--green)", rows: ["A research-based fictional user with goals and frustrations.", "Keep real users in mind while designing."] },
+  ]}
+/>
+
+## Check, look back, keep track
+
+<Reveal
+  client:visible
+  title="Who and what keeps quality up"
+  steps={[
+    { title: "Vendor assessment", body: "Before relying on an outside supplier, check expertise, pricing model, market position, contract terms and track record. Formal requests (RFI, RFQ, RFP) suit big purchases.", cue: "Check lock-in and data protection too." },
+    { title: "Reviews", body: "Inspect the work product, not the author. Formal types include inspection and walkthrough; informal ones include a desk check or a quick pass-around.", cue: "Pick the formality to match the risk." },
+    { title: "Lessons learned", body: "A retrospective after a milestone: what worked, what did not, what to change. Blame kills honesty.", cue: "Focus on process, not people." },
+    { title: "Item tracking", body: "Give every issue, assumption, constraint and dependency an ID, an owner, a priority and a due date until it is closed.", cue: "Do not over-record." },
+    { title: "Glossary", body: "One agreed meaning for terms people use differently, with an owner who keeps it current.", cue: "Add words with several meanings." },
+    { title: "Data mining", body: "Find patterns in large data with descriptive, diagnostic or predictive models, then deploy them for people or systems. Start from the decision you want to improve.", cue: "Correlation is not cause." },
+  ]}
+/>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="ba-review-ready"
+  title="Is my work ready for review?"
+  hint="Tick what is true before you ask others to read it."
+  items={[
+    "I told reviewers the purpose of the review and what I want from them.",
+    "Every requirement has an acceptance criterion a tester could pass or fail.",
+    "Vague quality words now carry numbers.",
+    "Terms people argue about are in a glossary.",
+    "Each open question is logged with an owner and a due date.",
+    "I chose a review style that matches the risk of this work product.",
+  ]}
+  reflect="The one item I will fix first, and by when:"
+/>

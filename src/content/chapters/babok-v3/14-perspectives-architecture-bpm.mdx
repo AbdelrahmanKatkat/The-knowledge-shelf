@@ -1,0 +1,160 @@
+---
+title: "Perspectives: Architecture and Process Management"
+book: babok-v3
+order: 14
+minutes: 14
+summary: "Two enterprise-level views of business analysis. Business architecture maps the whole organisation so strategy and change line up, while business process management improves how work flows from end to end."
+bigIdea: Architecture shows what the organisation is made of and how the parts fit; process management keeps improving how value actually gets delivered.
+concepts:
+  - id: architecture-perspective
+    label: The business architecture perspective
+    related: [capability-analysis, org-modelling, scope-modelling, current-state, future-state, bpm-perspective, change-strategy]
+  - id: bpm-perspective
+    label: The business process management perspective
+    related: [process-modelling, process-analysis, business-rules, kpis-metrics, architecture-perspective, root-cause]
+  - id: separation-of-concerns
+    label: Separation of concerns
+    related: [architecture-perspective, capability-analysis, requirements-vs-designs]
+  - id: bpm-lifecycle
+    label: The BPM life cycle
+    related: [bpm-perspective, process-analysis, measure-performance, performance-improvement]
+  - id: process-roles
+    label: Process owner, participants and analysts
+    related: [bpm-perspective, stakeholder-roles, stakeholder-map]
+practices:
+  - id: ba-lens-quiz
+    label: Architecture or process question?
+  - id: ba-process-health
+    label: Process health check
+takeaways:
+  - "Business architecture covers the whole enterprise, or at least a whole business line, and works at strategy and value-stream level, not at the level of a single task."
+  - "It separates what the business does from the information it uses, how, who, where, when, why and how well it is done. Mix those and nothing can be compared."
+  - "Typical blueprints include capability maps, value stream maps, organisation maps, information maps and roadmaps."
+  - "Business process management is a continuing cycle: design, model, execute and monitor, optimise, then around again."
+  - "Common process drivers are cost, quality, speed, compliance and risk. The process owner has final say on changes and owns the measures."
+  - "Lean removes waste, Six Sigma removes variation, re-engineering rethinks the process, and continuous improvement keeps adjusting it."
+---
+import { Layers, Wheel, Cycle, Compare, Reveal, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## The view from above
+
+Picture a retail bank with a mobile app team, a branch team and a call-centre team, each improving its own corner. Business architecture steps back and asks how the whole bank fits together so those efforts do not duplicate or contradict each other.
+
+<Wheel
+  client:visible
+  title="Separating concerns"
+  center="The business"
+  hint="Architecture pulls these questions apart so each can be mapped and then combined to answer a real issue."
+  segments={[
+    { label: "What", color: "var(--calm)", items: ["Capabilities: what the business can do", "For a bank: payments, lending, onboarding"] },
+    { label: "Information", color: "var(--hypo)", items: ["Core business concepts and their relationships", "Customer, account, loan"] },
+    { label: "How", color: "var(--green)", items: ["Value streams and processes", "Open an account end to end"] },
+    { label: "Who and where", color: "var(--warm)", items: ["Business units, partners, locations", "Who performs each capability"] },
+    { label: "When", color: "var(--fawn)", items: ["Timing, events and cycles", "Month-end close, daily cut-off"] },
+    { label: "Why and how well", color: "var(--brass-2)", items: ["Strategy, goals, policies and performance", "Why the capability exists and how it is measured"] },
+  ]}
+/>
+
+<Idea title="Scenario driven">
+  A blueprint is built to answer a specific question, such as where do we duplicate onboarding work. Facts are stored in a knowledge base so the next question starts further ahead.
+</Idea>
+
+## Blueprints and layers
+
+Architects deliver models rather than requirements: a capability map listing what the business does, a value stream map showing how value flows to a customer, an organisation map of how units interact, an information map of key concepts, and a roadmap from the current state through transition states to the future state.
+
+<Layers
+  client:visible
+  title="From strategy to day-to-day work"
+  shape="stack"
+  layers={[
+    { label: "Strategy and motivation", desc: "Vision, goals, policies. The reason anything is being changed." },
+    { label: "Capabilities and value streams", desc: "What the organisation can do and the stages in which it delivers value to a customer." },
+    { label: "Organisation and information", desc: "Which units perform what, and the shared business concepts behind them." },
+    { label: "Processes", desc: "Detailed work flows. Architecture looks at these at value-stream level, not task by task." },
+    { label: "Projects and change", desc: "Initiatives chosen and sequenced because the blueprint shows where they matter." },
+  ]}
+/>
+
+## Keep improving the flow of work
+
+Business process management (BPM) looks at the organisation through its processes: how an order, a claim or a hire moves across departments to reach a customer. It is not a one-off redesign; it is a loop.
+
+<Cycle
+  client:visible
+  title="The BPM life cycle"
+  center="Process"
+  steps={[
+    { label: "Design", desc: "Identify the process, describe how it works today (as-is) and where it should end up (to-be)." },
+    { label: "Model", desc: "Draw it, compare as-is to to-be and simulate variations to compare value." },
+    { label: "Execute and monitor", desc: "Run it and collect real data, which is objective evidence of how it behaves." },
+    { label: "Optimise", desc: "Use that evidence to remove waste and add value, then feed it back into design." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Improvement approaches"
+  rowLabels={["Aim", "Fits when"]}
+  items={[
+    { title: "Re-engineering", glyph: "✦", color: "var(--hyper)", rows: ["Rethink the process from scratch for big gains.", "Performance is far from what is needed."] },
+    { title: "Continuous improvement", glyph: "↻", color: "var(--green)", rows: ["Small steady adjustments toward targets.", "The process basically works."] },
+    { title: "Lean", glyph: "▽", color: "var(--calm)", rows: ["Remove work the customer would not pay for.", "There is visible waiting and rework."] },
+    { title: "Six Sigma", glyph: "σ", color: "var(--hypo)", rows: ["Reduce variation in outcomes using data.", "Results are inconsistent."] },
+  ]}
+/>
+
+## People, outputs and a comparison
+
+<Reveal
+  client:visible
+  title="Who and what in a BPM initiative"
+  steps={[
+    { title: "Process owner", body: "Has the authority to approve changes and is responsible for measuring performance.", cue: "The key decision maker." },
+    { title: "Participants", body: "People who do the work. Engage them in the design or the new process will not stick.", cue: "Ask the ones who live with it." },
+    { title: "Analyst and modeller", body: "Document as-is and to-be, assess options, recommend changes. Often one person.", cue: "Often the business analyst." },
+    { title: "Outputs", body: "Process models, business rules, performance measures, decision descriptions and performance assessments.", cue: "Measures cover time, cost, quality, rework." },
+    { title: "Customers and regulators", body: "Customers validate whether the change helps them; regulators may trigger it.", cue: "Involve both early." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Architecture vs BPM"
+  rowLabels={["Scope", "Focus", "Typical question"]}
+  items={[
+    { title: "Business architecture", glyph: "▦", color: "var(--calm)", rows: ["Enterprise or business line.", "Capabilities, value streams, structure and strategy alignment.", "Where should we invest, and what does it touch?"] },
+    { title: "BPM", glyph: "⇄", color: "var(--warm)", rows: ["One process up to all processes.", "How work flows end to end and how well.", "How do we make this process faster, cheaper or better?"] },
+  ]}
+/>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="ba-lens-quiz"
+  title="Architecture or process question?"
+  hint="Sort real questions under the lens that would answer them."
+  when="This question belongs to"
+  then="Questions like"
+  states={[
+    { id: "arch", label: "Business architecture", color: "var(--calm)", ideas: ["Which capabilities do we duplicate across divisions?", "What does the new strategy change on our capability map?", "Which initiatives touch the same capability?"] },
+    { id: "bpm", label: "Process management", color: "var(--warm)", ideas: ["Why do refunds take nine days?", "Where is the waiting in onboarding?", "Which step should we automate first?"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="ba-process-health"
+  title="Process health check"
+  hint="Pick one process you know and tick what is true."
+  items={[
+    "Someone is named as the process owner.",
+    "The as-is process is written down and matches what really happens.",
+    "At least one measure each for time, cost and quality is tracked.",
+    "Customers or users have been asked how it works for them.",
+    "The rules behind decisions are written, not carried in heads.",
+    "There is a regular moment to review and improve it.",
+  ]}
+  reflect="The process I would improve first, and the one measure I would watch:"
+/>

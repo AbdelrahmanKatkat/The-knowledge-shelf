@@ -1,0 +1,163 @@
+---
+title: Planning and monitoring
+book: babok-v3
+order: 2
+minutes: 15
+summary: "Before analysing anything, a business analyst plans how the work will be done, who is involved, who decides, where information lives, and how to get better. Five small plans, one loop."
+bigIdea: "Good analysis starts with a plan for the analysis itself, and that plan is revisited whenever conditions change."
+concepts:
+  - id: ba-approach
+    label: Plan the business analysis approach
+    related: [baccm, stakeholder-engagement, ba-governance, agile-perspective, interview-structure]
+  - id: stakeholder-engagement
+    label: Plan stakeholder engagement
+    related: [stakeholder-roles, stakeholder-map, stakeholder-collaboration, conflicting-stakeholders, ba-governance]
+  - id: ba-governance
+    label: Plan business analysis governance
+    related: [change-assessment, prioritisation, requirements-approval, scope-creep, ba-approach]
+  - id: information-management
+    label: Plan information management
+    related: [traceability, maintain-requirements, key-terms, glossary, ba-approach]
+  - id: performance-improvement
+    label: Identify performance improvements
+    related: [lessons-learned, kpis-metrics, ba-approach, measure-performance]
+  - id: predictive-vs-adaptive
+    label: Predictive and adaptive planning
+    related: [ba-approach, agile-perspective, acceptance-criteria, scope-creep]
+  - id: requirement-attributes
+    label: Requirement attributes
+    related: [information-management, traceability, prioritisation, maintain-requirements]
+practices:
+  - id: ba-stakeholder-map
+    label: Stakeholder power and interest map
+  - id: ba-planning-checklist
+    label: Planning kit check
+takeaways:
+  - "Planning and monitoring has five tasks: approach, stakeholder engagement, governance, information management and performance improvement. Each produces a plan other tasks rely on."
+  - "Predictive plans fix the solution early for control. Adaptive plans deliver in short rounds and learn along the way. Many projects mix both."
+  - "A stakeholder map should record attitude, authority and influence, not just names, and it must be refreshed as the work goes on."
+  - "Governance answers four questions in advance: who decides, how changes are requested, how priorities are set, and who approves."
+  - "Choose metrics for your own work carefully. Every measure nudges behaviour, and a poor one nudges it the wrong way."
+---
+import { Wheel, Compare, QuadGrid, Reveal, FlipCards, Cycle, Checklist, Idea } from '../../../components/blocks';
+
+## Five plans, one purpose
+
+Imagine a bank starting a new customer onboarding flow. Before the first interview, the analyst needs answers to five questions, and each answer is a small plan.
+
+<Wheel
+  client:visible
+  title="The five planning tasks"
+  center="Plan"
+  segments={[
+    { label: "Approach", items: ["How will the analysis be done, by whom, and in what order?", "Produces the business analysis approach."] },
+    { label: "Engagement", items: ["Who is involved, what do they think, how will we work together?", "Produces the stakeholder engagement approach."] },
+    { label: "Governance", items: ["Who decides, how are changes requested, how are things approved and prioritised?", "Produces the governance approach."] },
+    { label: "Information", items: ["Where do requirements and models live, and how are they organised?", "Produces the information management approach."] },
+    { label: "Improvement", items: ["How well is the analysis going, and what should we change?", "Produces a performance assessment."] },
+  ]}
+/>
+
+## Choosing an approach
+
+<Compare
+  client:visible
+  title="Predictive versus adaptive"
+  rowLabels={["Core idea", "Documents", "Best when", "Watch out for"]}
+  items={[
+    { title: "Predictive", glyph: "▤", color: "var(--hypo)", rows: ["Define the solution up front, then build it.", "Formal, templated, signed off.", "Rules are stable, mistakes are costly (for example, a regulated bank process), or stakeholders are hard to reach often.", "Late surprises are expensive to absorb."] },
+    { title: "Adaptive", glyph: "↻", color: "var(--green)", rows: ["Deliver value in short rounds and learn.", "Light: a ranked list plus models that help the team understand.", "The best answer is unknown, or an existing product is improving step by step.", "Less certainty about the final shape and cost."] },
+  ]}
+/>
+
+<Idea title="Mixing is normal">
+  One initiative can run a predictive plan for the legal workflow and an adaptive one for the mobile screens. Whatever you choose, plan to replan, because conditions will change.
+</Idea>
+
+## Who matters, and how much
+
+A stakeholder list is a start. What shapes your plan is each person's attitude, their decision authority, and their power or influence over the change. Drag your thinking onto the grid with the example below, then use the practice version for your own project.
+
+<QuadGrid
+  client:visible
+  id="ba-stakeholder-map"
+  title="Stakeholder power and interest map"
+  hint="Place people from your own project in each box. The prompts suggest how to engage each group."
+  xLabel="Interest in the change"
+  yLabel="Power over the change"
+  quads={[
+    { label: "Keep satisfied", color: "var(--warm)", prompt: "High power, lower interest. Example: the compliance officer. Brief them at key points and never surprise them." },
+    { label: "Manage closely", color: "var(--hyper)", prompt: "High power, high interest. Example: the sponsor and the head of operations. Involve them early and often." },
+    { label: "Monitor", color: "var(--hypo)", prompt: "Low power, low interest. Example: a distant department. Light-touch updates, and check now and then that nothing changed." },
+    { label: "Keep informed", color: "var(--green)", prompt: "Low power, high interest. Example: front-line staff who will use the tool. Share progress and listen, as they often spot practical problems." },
+  ]}
+/>
+
+## Governance: deciding how to decide
+
+<Reveal
+  client:visible
+  title="A change request, planned in advance"
+  steps={[
+    { title: "Who may ask?", body: "Decide who can propose a change to requirements and when. In a hospital booking project, any clinician may, but only through the product owner.", cue: "Avoids side-door requests." },
+    { title: "What goes in the request?", body: "Cost and time estimate, benefit, risk, priority, and the options on offer, including the requester's own idea.", cue: "Decision makers need facts, not just a wish." },
+    { title: "Who analyses the impact?", body: "Name the person who checks what else the change touches before anyone votes.", cue: "No surprises downstream." },
+    { title: "Who approves?", body: "Name the authority, and the escalation path when the group cannot agree.", cue: "Stops decisions stalling." },
+    { title: "How is it recorded?", body: "Update the versions and tell everyone affected, whether the change was approved, declined or deferred.", cue: "People stay in step." },
+  ]}
+/>
+
+## Keeping information findable
+
+Analysts produce a lot: notes, models, requirements, designs. Decide early where each lives, how much detail each reader needs, and how items link to each other. Attributes are the labels that make this manageable.
+
+<FlipCards
+  client:visible
+  title="Requirement attributes worth planning"
+  frontLabel="Attribute"
+  backLabel="Why it helps"
+  cards={[
+    { tag: "identity", front: "Unique reference", back: "A permanent ID that is never reused, even if the requirement is moved or deleted, so links stay valid." },
+    { tag: "origin", front: "Source and author", back: "Tells you whom to ask when the wording is unclear or the requirement changes." },
+    { tag: "importance", front: "Priority and urgency", back: "Priority is how much it matters. Urgency is how soon it is needed. They differ when a deadline exists." },
+    { tag: "state", front: "Status and stability", back: "Proposed, approved, built or cancelled, plus how settled the idea is. A shaky requirement should not be built yet." },
+    { tag: "effort", front: "Complexity and risk", back: "Helps the team trade requirements off against each other and spot trouble early." },
+  ]}
+/>
+
+## Getting better at the job
+
+<Cycle
+  client:visible
+  title="The performance loop"
+  center="Improve"
+  steps={[
+    { label: "Set measures", desc: "Pick a few signs of good analysis: on-time delivery, rework after review, stakeholder feedback, whether work needed long explanations." },
+    { label: "Measure", desc: "Compare plan with what actually happened, using numbers and honest opinions." },
+    { label: "Find causes", desc: "Look for why gaps appeared, not just who was late." },
+    { label: "Act", desc: "Prevent a problem, limit its damage, or grow a good result, then change the approach, templates or tools." },
+  ]}
+/>
+
+<Idea title="Metrics steer behaviour">
+  If you only count documents produced, people write more documents. Pair a speed measure with a quality measure so one cannot be gamed against the other.
+</Idea>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="ba-planning-checklist"
+  title="Planning kit check"
+  hint="Use this at the start of any initiative, then again when something big changes."
+  items={[
+    "I have chosen an approach and said why (predictive, adaptive or a mix).",
+    "I have listed stakeholders, including external ones such as suppliers and regulators.",
+    "For each key person I know their attitude, authority and influence.",
+    "I know how each group prefers to be reached, and how often.",
+    "Decision makers, change requests, priorities and approvals are written down.",
+    "I know where analysis information will be stored and who can reach it.",
+    "I have picked two or three measures of my own performance.",
+  ]}
+  reflect="The part of my plan most likely to change, and what would trigger the update:"
+/>

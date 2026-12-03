@@ -1,0 +1,139 @@
+---
+title: Requirements Life Cycle Management
+book: babok-v3
+order: 4
+minutes: 15
+summary: "Requirements do not stop moving once they are written. This chapter follows them through five tasks: tracing, maintaining, prioritising, assessing change and getting approval."
+bigIdea: A requirement is a living thing with a source, an owner, a rank and a history, and the BA keeps that picture true from the first idea until the solution retires.
+concepts:
+  - id: traceability
+    label: Traceability
+    related: [change-assessment, maintain-requirements, requirements-architecture, interview-traceability, requirements-vs-designs]
+  - id: maintain-requirements
+    label: Maintain requirements
+    related: [traceability, requirements-approval, information-management, glossary]
+  - id: prioritisation
+    label: Prioritisation
+    related: [prioritisation-techniques, backlog-management, change-assessment, scope-creep]
+  - id: change-assessment
+    label: Assess requirements changes
+    related: [traceability, ba-governance, scope-creep, risk-analysis, requirements-approval]
+  - id: requirements-approval
+    label: Approve requirements
+    related: [ba-governance, stakeholder-roles, conflicting-stakeholders, verify-requirements, change-assessment]
+practices:
+  - id: ba-moscow-board
+    label: MoSCoW board
+  - id: ba-change-checklist
+    label: Change request checklist
+takeaways:
+  - "Traceability links each requirement back to the need that justified it and forward to the design and test that deliver it. Its biggest payoff is fast impact analysis."
+  - "Maintaining requirements means keeping them correct, findable and reusable after each approved change. An attribute such as priority can change while the requirement itself stays the same."
+  - "Priority is relative value, judged on benefit, penalty, cost, risk, dependencies, time sensitivity, stability and compliance. It is revisited as facts arrive."
+  - "A change request is judged on benefit, cost, impact, schedule and urgency, and ends in one of three answers: approve, modify or deny."
+  - "Approval needs the right people (those with authority, plus those who influence them), a record of who agreed to what, and a plan for unresolved disagreement."
+---
+import { TraceGraph, Cycle, Compare, Reveal, Checklist, PriorityBoard, Idea } from '../../../components/blocks';
+
+## Every requirement has a lineage
+
+Picture an online shop that wants faster checkout. Each requirement should point back to a need that caused it and forward to the design and test that prove it. Trace Requirements is the task that keeps those links.
+
+<TraceGraph client:visible />
+
+<Idea title="Try this">
+  Click a requirement to see its chain, then switch on the impact view. A requirement with no line back to a need is a warning sign: it may be gold plating.
+</Idea>
+
+## Four kinds of link
+
+<Compare
+  client:visible
+  title="Relationship types in tracing"
+  rowLabels={["Links", "Example", "Question it answers"]}
+  items={[
+    { title: "Derive", glyph: "↧", color: "var(--hypo)", rows: ["One requirement grows out of a higher one.", "A one-page checkout rule derived from the goal of fewer abandoned carts.", "Where did this come from?"] },
+    { title: "Depends", glyph: "⇄", color: "var(--warm)", rows: ["One only makes sense, or is easier, with another.", "Saved cards only matter if customer accounts exist.", "What must travel together?"] },
+    { title: "Satisfy", glyph: "✓", color: "var(--green)", rows: ["A solution part delivers a requirement.", "The card vault service satisfies the saved-card rule.", "What builds this?"] },
+    { title: "Validate", glyph: "◎", color: "var(--calm)", rows: ["A test or check shows the need is met.", "A timed checkout test validates the speed rule.", "How will we know?"] },
+  ]}
+/>
+
+Trace as much as it pays back. Every extra link type and every extra level of formality costs effort, so a small team may need only a simple spreadsheet.
+
+## Keeping requirements alive
+
+Maintain Requirements is the housekeeping task. After a change is approved, the BA updates wording, attributes and links so the record matches reality. Requirements written without tying them to a specific tool or department also last longer and can be reused on the next project.
+
+<Reveal
+  client:visible
+  title="Reuse ladder"
+  hint="How far can a requirement travel?"
+  steps={[
+    { title: "This initiative", body: "The first reuse is inside the project that created it, for example one security rule applied to several screens." },
+    { title: "Similar initiatives", body: "A rule about identity checks written for one bank product can seed the next product." },
+    { title: "Similar departments", body: "General wording survives a move from the retail team to the business-banking team." },
+    { title: "The whole organisation", body: "Only requirements free from a specific tool or team name reach this level. Detail narrows reuse.", cue: "Reusable requirements must still reflect today's reality, so stakeholders re-validate them first." },
+  ]}
+/>
+
+## Deciding what comes first
+
+Prioritising ranks requirements by relative importance. It is not a single event: rankings move as costs become known and conditions change. Try the board and notice how a tight budget forces trade-offs.
+
+<PriorityBoard client:visible id="ba-moscow-board" />
+
+<Idea title="Factors worth weighing">
+  Benefit, penalty for leaving it out, cost, risk, dependencies, time sensitivity, stability and legal compliance. A risky item is sometimes moved up on purpose, to learn early whether the idea can work at all.
+</Idea>
+
+## When someone asks to change something
+
+A change request is not a yes or no on the spot. The BA looks at what it touches before anyone decides.
+
+<Cycle
+  client:visible
+  title="Change control loop"
+  center="Change"
+  steps={[
+    { label: "Receive", desc: "A change arrives from a stakeholder, a regulator or a strategy shift. Log it so it cannot vanish." },
+    { label: "Trace", desc: "Follow the links to see which requirements, designs and tests the change would touch." },
+    { label: "Weigh", desc: "Judge benefit, cost, impact on users and processes, schedule effect and urgency." },
+    { label: "Recommend", desc: "Offer one of three answers: approve, modify or deny, with the reasons." },
+    { label: "Decide and tell", desc: "The people with authority decide. The outcome is recorded and shared with everyone affected." },
+  ]}
+/>
+
+Predictive projects tend to formalise this loop because late changes cause heavy rework. Adaptive teams keep it lighter and absorb change in short iterations.
+
+## Getting a yes that sticks
+
+Approval means the people with authority accept requirements well enough for work to go on. Few people may sign, but many can influence, so the BA consults both. Full agreement is not always possible. When it is missing, name the risk and manage it. Always record who approved what and when.
+
+<Compare
+  client:visible
+  title="When approval happens"
+  rowLabels={["Timing", "Style"]}
+  items={[
+    { title: "Predictive", glyph: "▮", color: "var(--hypo)", rows: ["At phase end or in planned change meetings.", "Formal sign-off on documents."] },
+    { title: "Adaptive", glyph: "↻", color: "var(--green)", rows: ["Just before building starts on that item.", "Light, often a verbal yes recorded in the backlog."] },
+  ]}
+/>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="ba-change-checklist"
+  title="Change request checklist"
+  hint="Run this before you recommend anything on a change request."
+  items={[
+    "I can trace the change back to a real need.",
+    "I followed the links to find every requirement, design and test it affects.",
+    "I estimated benefit, cost, users affected, schedule effect and urgency.",
+    "I checked whether it conflicts with another requirement or raises risk.",
+    "I know who has authority to decide and how the decision will be recorded.",
+    "I have a plan to tell everyone affected.",
+  ]}
+  reflect="A change I saw (or can imagine) that skipped one of these steps, and what it cost:"
+/>

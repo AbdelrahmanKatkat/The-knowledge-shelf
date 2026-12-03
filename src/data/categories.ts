@@ -2,6 +2,7 @@ export const CATEGORIES = [
   { id: 'psychology', label: 'Psychology & Healing', icon: 'head' },
   { id: 'health', label: 'Body & Health', icon: 'heart' },
   { id: 'ai', label: 'Artificial Intelligence', icon: 'chip' },
+  { id: 'business', label: 'Business & Analysis', icon: 'briefcase' },
   { id: 'engineering', label: 'Engineering', icon: 'gear' },
   { id: 'mathematics', label: 'Mathematics', icon: 'pi' },
   { id: 'robotics', label: 'Robotics', icon: 'robot' },

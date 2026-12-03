@@ -1,0 +1,153 @@
+---
+title: "Elicitation techniques"
+book: babok-v3
+order: 9
+minutes: 16
+summary: "Ten ways to draw out what people need: interviews, workshops, observation, surveys, document analysis, focus groups, brainstorming, collaborative games, mind mapping and benchmarking. Learn what each is good for, where it fails, and how to pick one."
+bigIdea: "No single technique finds everything. People tell you what they believe, observation shows what they do, documents show what was written down, and a good BA mixes them."
+concepts:
+  - id: interviews
+    label: Interviews
+    related: [prepare-elicitation, conduct-elicitation, surveys, observation, interview-structure]
+  - id: workshops
+    label: Workshops
+    related: [interaction-skills, brainstorming, collaborative-games, conflicting-stakeholders, confirm-elicitation]
+  - id: observation
+    label: Observation
+    related: [interviews, process-modelling, current-state, document-analysis]
+  - id: surveys
+    label: Surveys and questionnaires
+    related: [interviews, focus-groups, data-mining, kpis-metrics]
+  - id: document-analysis
+    label: Document analysis
+    related: [observation, interviews, current-state, data-mining, business-rules]
+  - id: focus-groups
+    label: Focus groups
+    related: [surveys, workshops, stakeholder-map, brainstorming]
+  - id: brainstorming
+    label: Brainstorming
+    related: [workshops, mind-mapping, collaborative-games, question-types]
+  - id: collaborative-games
+    label: Collaborative games
+    related: [workshops, brainstorming, interaction-skills]
+  - id: mind-mapping
+    label: Mind mapping
+    related: [brainstorming, concept-modelling, analytical-thinking]
+  - id: benchmarking
+    label: Benchmarking and market analysis
+    related: [swot, current-state, future-state, performance-improvement]
+  - id: question-types
+    label: Open versus closed questions
+    related: [interviews, surveys]
+practices:
+  - id: ba-technique-picker
+    label: Pick a technique for the situation
+  - id: ba-interview-plan
+    label: Plan one interview
+takeaways:
+  - "Interviews are the most common technique. Structured ones follow a fixed list of questions, unstructured ones follow the conversation, and many BAs blend both."
+  - "Open questions invite stories and surprises, closed questions confirm facts. Good interviews open with purpose, listen actively, close with a summary and are followed up with written results soon after."
+  - "A workshop needs a goal, the right people, a facilitator, a visible output and a scribe. It reaches agreement faster than many separate interviews."
+  - "Observation (job shadowing) reveals workarounds people forget to mention, but it is intrusive and cannot show thinking-based work."
+  - "Surveys reach many people cheaply and give numbers with closed questions. Focus groups give themes and opinions from a moderated discussion of about six to twelve people."
+  - "Document analysis, benchmarking, brainstorming, games and mind maps each fill a gap: background facts, outside comparison, many ideas, shared understanding and structured thinking."
+---
+import { Compare, FlipCards, Menu, Reveal, Checklist, Idea } from '../../../components/blocks';
+
+## Ask, watch, read
+
+Almost every technique here does one of three things. You can ask people, watch them work, or read what already exists. The rest are ways to do those things in groups.
+
+<Compare
+  client:visible
+  title="Ask, watch, or read"
+  rowLabels={["Finds out", "Misses", "Online-orders example"]}
+  items={[
+    { title: "Ask (interviews, surveys, workshops, focus groups)", glyph: "?", color: "var(--hypo)", rows: ["What people think, want and remember.", "What they do without noticing and what they forget.", "Ask the packing lead what slows orders down."] },
+    { title: "Watch (observation)", glyph: "o", color: "var(--green)", rows: ["The real steps, workarounds and tools in use.", "Reasons and thinking that happen inside heads.", "Stand next to a packer for one afternoon."] },
+    { title: "Read (document analysis, benchmarking)", glyph: "#", color: "var(--warm)", rows: ["Rules, history, numbers and how others do it.", "Anything outdated or never written down.", "Study last year's returns report and a competitor's delivery promise."] },
+  ]}
+/>
+
+## Interviews
+
+<Reveal
+  client:visible
+  title="The life of one interview"
+  steps={[
+    { title: "Set a goal and choose people", body: "Decide what you need from this person, then pick interviewees with the sponsor or project manager. Write questions that serve the goal.", cue: "Goal first, questions second." },
+    { title: "Prepare questions and logistics", body: "Mix open questions (tell me about the last time a refund went wrong) with closed ones to confirm facts. Agree on place, recording, and whether answers stay confidential.", cue: "An interview guide keeps time and follow-ups handy." },
+    { title: "Open", body: "Explain the purpose, confirm their role, and say how the notes will be used and shared.", cue: "People talk more when they know why." },
+    { title: "Listen and adapt", body: "Stay on the goal but follow useful side paths. Paraphrase what you heard and watch body language. Avoid leading questions.", cue: "Silence is a tool." },
+    { title: "Close and follow up", body: "Ask what you missed, summarise, say what happens next, and send the written results soon so they can correct you.", cue: "Same day if possible." },
+  ]}
+/>
+
+<Idea title="Structured or unstructured">
+  Structured interviews use a fixed list, so answers compare easily. Unstructured ones follow the person and find surprises. Most real interviews start structured and drift.
+</Idea>
+
+## Groups together
+
+<Compare
+  client:visible
+  title="Four group techniques"
+  rowLabels={["Purpose", "Size and who", "Output", "Biggest risk"]}
+  items={[
+    { title: "Workshop", glyph: "W", color: "var(--hyper)", rows: ["Reach a goal together, such as agree the scope of a new HR portal.", "Representative stakeholders plus a facilitator and a scribe.", "A defined work product, for example a signed-off process.", "Weak facilitation or the wrong people."] },
+    { title: "Focus group", glyph: "F", color: "var(--calm)", rows: ["Hear opinions and attitudes about a product or service.", "Pre-selected participants, around six to twelve, with a moderator.", "Themes and perspectives, not numbers.", "Group opinion drowns out individuals."] },
+    { title: "Brainstorming", glyph: "B", color: "var(--green)", rows: ["Produce many ideas, then pick themes.", "Six to eight people with varied backgrounds.", "A condensed, rated list of ideas.", "Quiet people stay quiet; debate kills ideas too early."] },
+    { title: "Collaborative game", glyph: "G", color: "var(--fawn)", rows: ["Build shared understanding through structured play with sticky notes or drawing.", "A mixed group with a neutral facilitator.", "A shared model of the problem or of options.", "Some people find play silly or awkward."] },
+  ]}
+/>
+
+## Individual and background techniques
+
+Flip a card to see when to reach for it.
+
+<FlipCards
+  client:visible
+  title="Six more techniques"
+  frontLabel="Technique"
+  backLabel="When it shines, and its catch"
+  cards={[
+    { front: "Observation (job shadowing)", back: "Shines: you need the true steps, such as how clerks handle a bank onboarding form. Catch: people change behaviour when watched, and it takes time. Active observation lets you ask questions, passive keeps the flow natural.", tag: "watch" },
+    { front: "Survey or questionnaire", back: "Shines: many or scattered people, fast and cheap. Closed questions give numbers, open ones give detail but need effort to analyse. Catch: low response, ambiguous wording, and the need for neutral questions.", tag: "ask many" },
+    { front: "Document analysis", back: "Shines: background, existing rules, old requirements, procedure manuals and the reason a system exists, especially when its experts left. Catch: documents may be out of date, and too many sources overwhelm you.", tag: "read" },
+    { front: "Mind mapping", back: "Shines: capturing a messy topic as a branching diagram with the main idea in the centre. Works alone or with a group on paper or software. Catch: no standard format, so it is a thinking aid rather than a formal deliverable.", tag: "think" },
+    { front: "Benchmarking and market analysis", back: "Shines: comparing your practices with best-in-class or standards, and learning what customers want and who competes. Catch: it copies what already works, so it will not give you a breakthrough, and it can be slow and costly.", tag: "compare" },
+    { front: "Brainstorming", back: "Shines: a quick pile of options with no criticism during the session and evaluation afterwards using criteria set in advance. Catch: dependent on participation and workplace politics.", tag: "ideas" },
+  ]}
+/>
+
+## Pick a technique
+
+<Menu
+  client:visible
+  id="ba-technique-picker"
+  title="Pick a technique for the situation"
+  hint="For each situation, note which technique you would try first and what you would pair it with."
+  when="The situation is"
+  then="I will use"
+  states={[
+    { id: "unknown", label: "I know nothing about the process", color: "var(--hypo)", ideas: ["Document analysis first for background", "Observation of the work being done", "Interviews with the people doing it"] },
+    { id: "conflict", label: "Departments disagree on scope", color: "var(--hyper)", ideas: ["A workshop with a neutral facilitator", "Interviews before the workshop to learn positions"] },
+    { id: "many", label: "5000 customers use the app", color: "var(--calm)", ideas: ["A survey with mostly closed questions", "A few focus groups to explain the numbers"] },
+    { id: "ideas", label: "We need new options", color: "var(--green)", ideas: ["Brainstorming with criteria agreed beforehand", "A collaborative game to build shared understanding", "Benchmarking to see what others do"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="ba-interview-plan"
+  title="Plan one interview"
+  items={[
+    "I wrote the goal of this interview in one sentence.",
+    "I chose the person because they can provide that information.",
+    "I prepared open questions and a few closed ones to confirm facts.",
+    "I decided about recording, location and confidentiality.",
+    "I planned an opening that explains purpose and how notes are used.",
+    "I booked time to send the written summary back for correction.",
+  ]}
+  reflect="The person I will interview next and the one thing I need to learn:"
+/>

@@ -1,0 +1,166 @@
+---
+title: "Underlying competencies"
+book: babok-v3
+order: 8
+minutes: 14
+summary: "The six groups of skills that sit underneath every technique: thinking, behaviour, business knowledge, communication, working with people, and tools. See what each group contains and where your own gaps are."
+bigIdea: "Techniques are the tools, competencies are the craftsperson. A business analyst who knows every diagram but cannot listen, facilitate or stay trustworthy still delivers poor results."
+concepts:
+  - id: analytical-thinking
+    label: Analytical thinking and problem solving
+    related: [behavioural-traits, root-cause, decision-analysis, concept-modelling, key-terms]
+  - id: behavioural-traits
+    label: Behavioural characteristics
+    related: [analytical-thinking, interaction-skills, stakeholder-engagement, requirements-approval]
+  - id: business-knowledge
+    label: Business knowledge
+    related: [analytical-thinking, current-state, ba-approach, industry-lens]
+  - id: communication-skills
+    label: Communication skills
+    related: [interaction-skills, communicate-ba-info, glossary, conduct-elicitation]
+  - id: interaction-skills
+    label: Interaction skills
+    related: [communication-skills, workshops, conflicting-stakeholders, stakeholder-collaboration]
+  - id: tools-technology
+    label: Tools and technology
+    related: [traceability, communication-skills, maintain-requirements, item-tracking]
+  - id: industry-lens
+    label: Industry and organisation knowledge
+    related: [business-knowledge, current-state]
+practices:
+  - id: ba-competency-menu
+    label: When this happens, I will use this skill
+  - id: ba-competency-journal
+    label: My competency gap plan
+takeaways:
+  - "Competencies are grouped into six families: analytical thinking and problem solving, behavioural characteristics, business knowledge, communication skills, interaction skills, and tools and technology."
+  - "Analytical thinking is a bundle: creative thinking, decision making, learning, problem solving, systems thinking, conceptual thinking and visual thinking."
+  - "Behavioural traits (ethics, accountability, trustworthiness, time management, adaptability) are what make stakeholders believe your analysis."
+  - "Business knowledge has five layers: general business sense, industry, your own organisation, the solution, and the methodology in use."
+  - "Communication is shaped by the receiver, so check what they already know and pick the format that fits them. Listening counts as communication."
+  - "Interaction skills (facilitation, leadership, teamwork, negotiation, teaching) are how analysis turns into agreement."
+---
+import { Wheel, Compare, Layers, FlipCards, Menu, Journal, Idea } from '../../../components/blocks';
+
+## The six skill families
+
+A technique tells you what to do on Monday. A competency decides whether it works. Tap each slice to see what it holds.
+
+<Wheel
+  client:visible
+  title="Six families of underlying competencies"
+  center="BA"
+  segments={[
+    { label: "Analytical thinking", color: "var(--hyper)", items: ["Creative thinking", "Decision making", "Learning", "Problem solving", "Systems thinking", "Conceptual thinking", "Visual thinking"] },
+    { label: "Behaviour", color: "var(--green)", items: ["Ethics", "Personal accountability", "Trustworthiness", "Organisation and time management", "Adaptability"] },
+    { label: "Business knowledge", color: "var(--hypo)", items: ["Business acumen", "Industry knowledge", "Organisation knowledge", "Solution knowledge", "Methodology knowledge"] },
+    { label: "Communication", color: "var(--warm)", items: ["Verbal", "Non-verbal", "Written", "Listening"] },
+    { label: "Interaction", color: "var(--fawn)", items: ["Facilitation", "Leadership and influencing", "Teamwork", "Negotiation and conflict resolution", "Teaching"] },
+    { label: "Tools and technology", color: "var(--calm)", items: ["Office productivity tools", "BA tools such as modelling and requirements management", "Communication and collaboration tools"] },
+  ]}
+/>
+
+## Seven ways to think
+
+Analytical thinking is not one skill. Flip each card for a small online-orders example.
+
+<FlipCards
+  client:visible
+  title="Analytical thinking, seven flavours"
+  frontLabel="The skill"
+  backLabel="What it looks like on a project"
+  cards={[
+    { front: "Creative thinking", back: "Customers abandon the checkout. Instead of only shortening the form, you ask what a guest checkout or one-tap pay could replace.", tag: "new options" },
+    { front: "Decision making", back: "Two fixes for late deliveries. You compare cost, speed and risk, then record why you chose one.", tag: "choose" },
+    { front: "Learning", back: "A new warehouse system arrives. You pick up its vocabulary quickly by shadowing a picker for an hour.", tag: "pick up fast" },
+    { front: "Problem solving", back: "You define the real problem (wrong stock counts) before anyone proposes a barcode scanner.", tag: "define first" },
+    { front: "Systems thinking", back: "Faster picking raises returns because packing rushes. You see how parts push on each other.", tag: "see the whole" },
+    { front: "Conceptual thinking", back: "You spot that an order, a quote and a basket are all variations of one idea: a request to buy.", tag: "patterns" },
+    { front: "Visual thinking", back: "You sketch the order journey on a whiteboard and the argument about who owns refunds ends in two minutes.", tag: "draw it" },
+  ]}
+/>
+
+<Idea title="Think before you tool up">
+  Most failed projects solved a wrongly stated problem. Problem solving starts with a clear statement of what is wrong and for whom.
+</Idea>
+
+## Behaviour earns trust
+
+<Compare
+  client:visible
+  title="Behaviour that builds or breaks trust"
+  rowLabels={["Ethics", "Accountability", "Time management", "Adaptability"]}
+  items={[
+    { title: "Builds trust", glyph: "+", color: "var(--green)", rows: ["Flags that a requested feature would expose customer data, even if the sponsor wanted it quietly.", "Owns a missed requirement and fixes the document the same day.", "Plans the week around workshop dates and sends notes within a day.", "Changes the plan calmly when the sponsor swaps priorities."] },
+    { title: "Breaks trust", glyph: "-", color: "var(--hyper)", rows: ["Stays silent about a legal or privacy issue to keep the meeting pleasant.", "Blames the developers for a vague story that you wrote.", "Arrives unprepared, then rushes the review.", "Defends the first plan because it was the first plan."] },
+  ]}
+/>
+
+## Knowing the territory
+
+Business knowledge works in layers, from widely shared down to this exact project.
+
+<Layers
+  client:visible
+  title="Five layers of business knowledge"
+  hint="Click a layer. The outer ones travel with you between jobs, the inner ones you must learn on arrival."
+  shape="rings"
+  centerLabel="This change"
+  layers={[
+    { label: "Business acumen", desc: "How finance, logistics, HR, legal and sales generally work. Useful at a hospital or a bank alike." },
+    { label: "Industry knowledge", desc: "Rules, trends and vocabulary of the sector, for example appointment no-shows in healthcare." },
+    { label: "Organisation knowledge", desc: "Who decides, how the company makes money, which systems are old, what past projects went wrong." },
+    { label: "Solution knowledge", desc: "What the current or proposed system can and cannot do, so you stop promising the impossible." },
+    { label: "Methodology knowledge", desc: "How this team delivers, such as a staged plan or short sprints, so your outputs fit its rhythm." },
+  ]}
+/>
+
+## Talking, listening, working together
+
+<Compare
+  client:visible
+  title="Communication versus interaction"
+  rowLabels={["Main question", "Example", "Gone wrong looks like"]}
+  items={[
+    { title: "Communication skills", glyph: "A", color: "var(--warm)", rows: ["Does the receiver get the meaning I intended?", "A one-page summary for executives, a detailed table for testers, a quick call for the on-call developer.", "The word customer means a payer to finance and a user to support, and nobody noticed."] },
+    { title: "Interaction skills", glyph: "B", color: "var(--fawn)", rows: ["Can I get different people to decide, cooperate and agree?", "Running a workshop so the loud manager does not dominate, then negotiating a trade-off.", "Two directors leave the room still disagreeing and each thinks you sided with the other."] },
+  ]}
+/>
+
+<Idea title="Listening is half of communication">
+  Active listening means paraphrasing back what you heard and checking it. In elicitation it finds more requirements than any clever question.
+</Idea>
+
+## Tools are the third hand
+
+Group your tools by job, not by brand: office tools for documents and sheets, BA tools for modelling and tracking requirements and the links between them, and communication tools for meetings and shared boards. Learning one tool in a family usually transfers to the next one.
+
+## Your turn
+
+<Menu
+  client:visible
+  id="ba-competency-menu"
+  title="When this happens, I will use this skill"
+  hint="Pick a situation and write which skill you would reach for and how."
+  when="Situation"
+  then="Skill I will use"
+  states={[
+    { id: "quiet", label: "Nobody speaks in the workshop", color: "var(--fawn)", ideas: ["Facilitation: small groups, then report back", "Listening: ask one person to expand", "Visual thinking: put a draft on the wall"] },
+    { id: "jargon", label: "Two teams use one word differently", color: "var(--warm)", ideas: ["Communication: agree on a shared glossary", "Conceptual thinking: draw the term as a small model"] },
+    { id: "pressure", label: "Sponsor asks me to hide a risk", color: "var(--hyper)", ideas: ["Ethics: state the risk and its impact in writing", "Trustworthiness: keep my reports consistent"] },
+    { id: "newdomain", label: "First week at a bank", color: "var(--hypo)", ideas: ["Learning: shadow a front-line clerk", "Industry and organisation knowledge: read the process and product list"] },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="ba-competency-journal"
+  title="My competency gap plan"
+  hint="Stays on this device."
+  prompts={[
+    "Which of the six families do I use well already, and what is a recent example?",
+    "Which one family worries me most for my next role?",
+    "What is one small thing I can do this month to practise it?",
+    "Who could give me honest feedback on it?",
+  ]}
+/>

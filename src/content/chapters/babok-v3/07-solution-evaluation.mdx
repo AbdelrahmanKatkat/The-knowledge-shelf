@@ -1,0 +1,138 @@
+---
+title: Solution Evaluation
+book: babok-v3
+order: 7
+minutes: 14
+summary: "Once something is running, even as a pilot, the BA checks whether it really delivers the value it promised. Measure it, interpret the numbers, find what holds it back inside and outside the solution, then recommend what to do next."
+bigIdea: A solution that works is not the same as a solution that delivers value, so keep measuring, find the limit that holds it back, and recommend the smallest action that unlocks the most value.
+concepts:
+  - id: measure-performance
+    label: Measure solution performance
+    related: [kpis-metrics, analyse-measures, acceptance-criteria, surveys, observation]
+  - id: analyse-measures
+    label: Analyse performance measures
+    related: [measure-performance, root-cause, solution-limitations, risk-assessment, future-state]
+  - id: solution-limitations
+    label: Assess solution limitations
+    related: [enterprise-limitations, root-cause, analyse-measures, increase-value]
+  - id: enterprise-limitations
+    label: Assess enterprise limitations
+    related: [solution-limitations, current-state, increase-value, performance-improvement]
+  - id: increase-value
+    label: Recommend actions to increase value
+    related: [solution-limitations, enterprise-limitations, change-strategy, lessons-learned, value-recommendation]
+practices:
+  - id: ba-limit-finder
+    label: Inside or outside the solution?
+  - id: ba-evaluation-journal
+    label: My evaluation notes
+takeaways:
+  - "Solution evaluation needs an actual solution, even a prototype, pilot or partial release. It looks at real value rather than predicted value."
+  - "Good measures can be numbers (quantitative) or opinions (qualitative). Sample size, timing and how recent the data is all affect trust."
+  - "A high-performing solution can still deliver low value, and a weak one can hide great potential. Analysis compares results to what the business wanted."
+  - "Solution limitations live inside the solution, such as a slow component everything else depends on. Enterprise limitations live around it: culture, structure, skills, policies."
+  - "Recommendations include doing nothing, changing the organisation, removing waste or adjusting the measures themselves. Not every shortfall needs a technical fix."
+---
+import { Cycle, Compare, Reveal, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Value is only real after launch
+
+Until now, value was a forecast. In Solution Evaluation, something exists: a prototype, a pilot, or an operational release. Imagine an HR portal for leave requests that went live last quarter. The BA asks whether staff actually save time and whether the business benefits.
+
+<Cycle
+  client:visible
+  title="The evaluation loop"
+  center="Value"
+  steps={[
+    { label: "Measure", desc: "Decide what to measure and collect the data from the running solution." },
+    { label: "Analyse", desc: "Compare the results with the value stakeholders expected. Look for trends and variances." },
+    { label: "Find limits", desc: "Look inside the solution for faults, and outside it for blockers in the organisation." },
+    { label: "Recommend", desc: "Propose actions that raise value, which may mean changing very little." },
+  ]}
+  exit={{ at: 3, label: "Re-measure", desc: "After any action, measure again. Evaluation never really stops while the solution is in use." }}
+/>
+
+## Measuring what matters
+
+Measures can come from business goals, processes, vendors or regulators. Some are numbers, such as leave requests approved within a day. Others are perceptions, such as how supported managers feel. BAs validate each measure with stakeholders, then collect it carefully.
+
+<Compare
+  client:visible
+  title="Two kinds of measure"
+  rowLabels={["Nature", "HR portal example", "Good at"]}
+  items={[
+    { title: "Quantitative", glyph: "#", color: "var(--hypo)", rows: ["Counts, amounts and rates.", "Average days to approve a leave request.", "Showing size and trend."] },
+    { title: "Qualitative", glyph: "“”", color: "var(--warm)", rows: ["Attitudes and perceptions.", "How confident staff feel that their request was seen.", "Explaining why the numbers look as they do."] },
+  ]}
+/>
+
+<Idea title="Collect it carefully">
+  Too small a sample can mislead. Timing matters (month-end is not typical). Newer data usually describes the solution better than old data.
+</Idea>
+
+## Reading the numbers
+
+Numbers rarely announce a decision. The BA compares them with the potential value promised earlier. A fast system can still be low value, because speed was not what mattered. A slow but valuable process can be improved.
+
+<Reveal
+  client:visible
+  title="Five lenses for analysis"
+  hint="Walk through what to check before trusting a result."
+  steps={[
+    { title: "Performance against desired value", body: "Is the solution delivering what the business hoped for? If the measures cannot tell you, collect more or treat the gap as a risk." },
+    { title: "Risks", body: "New risks may appear in the data. Handle them like any other risk." },
+    { title: "Trends", body: "Look across enough time to avoid false signals. A repeated spike, such as errors every Monday morning, is a clue." },
+    { title: "Accuracy", body: "Measures should be repeatable. If two people measure and get different answers, the measure needs repair." },
+    { title: "Variances", body: "The gap between expected and actual points toward root cause analysis.", cue: "Next question: where does the cause live, inside the solution or around it?" },
+  ]}
+/>
+
+## Inside or outside?
+
+Two linked tasks hunt for causes. Solution limitations are inside the solution. Components depend on each other, so the weakest one caps the whole. For problems, the BA judges how severe they are, how often they recur and whether the business can absorb them. Enterprise limitations are around the solution: culture, structure, informal alliances, skills, training and policies.
+
+<Compare
+  client:visible
+  title="Two places a limit can hide"
+  rowLabels={["Where", "Typical culprit", "Typical fix"]}
+  items={[
+    { title: "Solution limitation", glyph: "▢", color: "var(--hyper)", rows: ["Inside the solution itself.", "A slow approval component that every leave request must pass through.", "Redesign, replace or work around the component."] },
+    { title: "Enterprise limitation", glyph: "◌", color: "var(--calm)", rows: ["In the organisation using it.", "Managers who never log in because nobody trained them, or a policy that forces paper copies.", "Training, a policy change, structure or communication."] },
+  ]}
+/>
+
+## What to recommend
+
+Recommendations are not always technical. Doing nothing is valid when the change is not worth the effort or the risks of change outweigh staying put. Others include supporting people through organisational change, automating or simplifying work, improving access to information, reducing interface complexity, removing redundancy and waste, and sometimes adjusting the measures when the solution is fine but the targets were wrong.
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="ba-limit-finder"
+  title="Inside or outside the solution?"
+  hint="Tick each question you can answer with evidence. The unticked ones are your next investigation."
+  items={[
+    "I know which measures show the value we expected.",
+    "I have enough data over enough time to trust the trend.",
+    "I compared actual results against the target and named the variance.",
+    "I checked whether one weak component is capping the others.",
+    "I asked users whether training, culture or structure is blocking use.",
+    "I considered doing nothing, and wrote down why or why not.",
+  ]}
+  reflect="One solution I know that is working technically but not delivering value, and where I would look first:"
+/>
+
+<Journal
+  client:visible
+  id="ba-evaluation-journal"
+  title="My evaluation notes"
+  prompts={[
+    "A solution to evaluate, and the value it promised:",
+    "Two measures I would use (one number, one perception):",
+    "What I expect the data to reveal, and what could surprise me:",
+    "A limitation I would investigate inside the solution:",
+    "A limitation I would investigate in the organisation:",
+    "My first recommendation, including the option of doing nothing:",
+  ]}
+/>

@@ -1,0 +1,140 @@
+---
+title: "Perspectives: Agile, BI and IT"
+book: babok-v3
+order: 13
+minutes: 15
+summary: "The same business analysis work looks different depending on where you do it. See what changes on an agile team, a business intelligence project and a traditional IT initiative."
+bigIdea: The knowledge areas and techniques stay the same, but the pace, the deliverables and the questions you ask change with the context.
+concepts:
+  - id: agile-perspective
+    label: The agile perspective
+    related: [backlog-management, user-stories, prioritisation-techniques, ba-approach, lessons-learned]
+  - id: bi-perspective
+    label: The business intelligence perspective
+    related: [data-mining, kpis-metrics, data-modelling, data-dictionary, decision-modelling, analytics-types]
+  - id: it-perspective
+    label: The information technology perspective
+    related: [requirements-vs-designs, nfr-analysis, vendor-assessment, change-strategy, ba-approach]
+  - id: analytics-types
+    label: Descriptive, predictive and prescriptive analytics
+    related: [bi-perspective, data-mining, decision-modelling]
+practices:
+  - id: ba-perspective-menu
+    label: Which perspective am I in?
+  - id: ba-context-journal
+    label: How my context changes my work
+takeaways:
+  - "Agile business analysis is continuous and just in time. You keep a prioritised backlog, deliver small slices, and write only the documentation that earns its keep."
+  - "On agile teams the analysis can be done by a business analyst, a product owner, or shared across the team."
+  - "Business intelligence turns scattered data into information for decisions at executive, management and operational levels."
+  - "Start BI from the decision to support (demand-driven) rather than from the data you happen to have (supply-driven) when you can."
+  - "In a traditional IT initiative you separate solution requirements from technical design, and judge effort by how much the business depends on the system."
+  - "Predictive plans finish each phase before the next; adaptive plans loop; hybrids mix a whole-project vision with iteration detail."
+---
+import { Compare, Layers, Cycle, Reveal, Menu, Journal, Idea } from '../../../components/blocks';
+
+## One craft, three settings
+
+Imagine the same analyst joining three jobs in one week: a sprint team building a mobile banking feature, a project that builds sales dashboards, and a team replacing an old HR payroll system. The perspectives describe how each setting changes the work.
+
+<Compare
+  client:visible
+  title="Three perspectives side by side"
+  rowLabels={["Main focus", "Rhythm", "Typical outputs"]}
+  items={[
+    { title: "Agile", glyph: "↻", color: "var(--green)", rows: ["Deliver valuable change early and keep adapting.", "Short iterations or continuous flow.", "Backlog, acceptance criteria, product vision, just-enough documents."] },
+    { title: "Business intelligence", glyph: "◔", color: "var(--calm)", rows: ["Turn data into information for decisions.", "Often phased by data source or decision area.", "Decision models, data dictionaries, transformation rules, report specs."] },
+    { title: "IT", glyph: "⌘", color: "var(--warm)", rows: ["Change to systems that support the business.", "Predictive, adaptive or hybrid.", "Verified requirements, models, interface and gap analysis."] },
+  ]}
+/>
+
+## The agile lens
+
+Agile teams commit to small amounts of work and welcome late changes. The analyst keeps the backlog prioritised, clarifies each item just before it is built, and helps the team ask whether a need is worth meeting at all. Detailed analysis done months early would be thrown away when priorities shift.
+
+<Cycle
+  client:visible
+  title="An iteration from the analyst's seat"
+  center="Iteration"
+  steps={[
+    { label: "Refine", desc: "Clarify the next backlog items, add acceptance criteria, check they are small enough." },
+    { label: "Plan", desc: "The team picks what fits its capacity and commits to it for this iteration only." },
+    { label: "Build and test", desc: "Answer questions fast, clarify rules, help test against the criteria." },
+    { label: "Demo", desc: "Stakeholders see working results and give feedback early." },
+    { label: "Reflect", desc: "A retrospective, much like lessons learned, to improve the way of working." },
+  ]}
+/>
+
+<Idea title="Roles shift, analysis stays">
+  A team may have no one titled business analyst. The product owner, an analyst or several teammates can share the work, as long as someone covers needs, value, priorities and acceptance.
+</Idea>
+
+## The business intelligence lens
+
+Business intelligence gathers data from many systems, cleans and joins it, then delivers it as reports, dashboards or alerts so people and systems decide better. The analyst specifies the decisions to support, the data needed, the rules for transforming it and the shape of the outputs.
+
+<Layers
+  client:visible
+  title="From raw data to a decision"
+  shape="stack"
+  layers={[
+    { label: "Decisions", desc: "Executive, management and operational choices the information must improve." },
+    { label: "Delivery", desc: "Reports, dashboards, ad hoc queries, alerts or automated decisions." },
+    { label: "Analytics", desc: "Descriptive (what happened), predictive (what may happen) and prescriptive (what to do)." },
+    { label: "Enterprise data view", desc: "A warehouse or marts holding one consistent set of definitions." },
+    { label: "Transformation and quality", desc: "Cleaning, coding, filling gaps, matching records across systems." },
+    { label: "Sources", desc: "Operational systems, partner or public data, documents, web and machine data." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Two ways to start a BI project"
+  rowLabels={["Starting question", "Path", "Risk"]}
+  items={[
+    { title: "Supply-driven", glyph: "⇢", color: "var(--hypo)", rows: ["For this cost, what can the data we hold give us?", "Map existing data, reuse and repair current reports, then look for new insight.", "Delivers what is easy, not necessarily what is needed."] },
+    { title: "Demand-driven", glyph: "⇠", color: "var(--green)", rows: ["For this value, what must we spend?", "Start from decisions, trace back to data, check feasibility and cost.", "May find the needed data does not exist yet."] },
+  ]}
+/>
+
+## The IT lens
+
+A bank replacing its loan system is an IT initiative. The analyst acts as translator between business and developers. Terminology matters here: design usually means technical design by developers and architects, so analysts often talk of solution requirements and keep a clean line between the two.
+
+<Reveal
+  client:visible
+  title="How big is this IT change?"
+  hint="Three factors guide how much analysis effort a change deserves."
+  steps={[
+    { title: "Solution impact", body: "What happens to the business if the system stops or slows down? The more it depends on it, the more rigorous the analysis.", cue: "Think of payroll on payday." },
+    { title: "Organisational maturity", body: "How formal are change processes here? A mature organisation may require set deliverables at each gate.", cue: "Check the methodology." },
+    { title: "Change scope", body: "Breadth, depth and complexity: one screen or a whole integrated estate, in-house or a packaged product needing customisation.", cue: "Packages often grow in scope." },
+    { title: "Pick the delivery model", body: "Predictive (finish each phase first), adaptive (loop and grow) or hybrid (overall vision, iterations inside).", cue: "Match the risk and the uncertainty." },
+  ]}
+/>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="ba-perspective-menu"
+  title="Which perspective am I in?"
+  hint="For each project, note the questions you would ask first."
+  when="If my project is"
+  then="I would ask"
+  states={[
+    { id: "agile", label: "A sprint-based product team", color: "var(--green)", ideas: ["What is the next most valuable item?", "Is this story small enough to finish?", "How will we know it is done?"] },
+    { id: "bi", label: "A reporting or dashboard project", color: "var(--calm)", ideas: ["Which decision will this change?", "Where does the data live and how clean is it?", "Who defines each measure?"] },
+    { id: "it", label: "A system replacement", color: "var(--warm)", ideas: ["What depends on this system?", "What must be migrated and integrated?", "Which requirements are business and which are technical?"] },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="ba-context-journal"
+  title="How my context changes my work"
+  prompts={[
+    "The setting I work in (or want to work in) is... and what that means for my day.",
+    "One habit from another perspective I could borrow, and why.",
+  ]}
+/>

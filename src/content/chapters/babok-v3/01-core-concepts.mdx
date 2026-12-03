@@ -1,0 +1,190 @@
+---
+title: Core concepts
+book: babok-v3
+order: 1
+minutes: 14
+summary: "What the BABOK Guide is, the six ideas that hold business analysis together, and the four kinds of requirement you will sort every day."
+bigIdea: "Business analysis is the work of turning a real need into a change that delivers value, and a handful of shared terms keep everyone talking about the same thing."
+concepts:
+  - id: baccm
+    label: The Core Concept Model (BACCM)
+    related: [need-change-solution, stakeholder-value-context, key-terms, interview-baccm, ba-approach]
+  - id: need-change-solution
+    label: Need, change and solution
+    related: [baccm, stakeholder-value-context, requirements-vs-designs, current-state]
+  - id: stakeholder-value-context
+    label: Stakeholder, value and context
+    related: [baccm, need-change-solution, stakeholder-roles, stakeholder-engagement]
+  - id: key-terms
+    label: Key terms
+    related: [baccm, requirements-vs-designs, information-management, risk-assessment]
+  - id: requirements-classification
+    label: Requirements classification
+    related: [requirements-vs-designs, interview-requirement-types, specify-and-model, traceability]
+  - id: requirements-vs-designs
+    label: Requirements versus designs
+    related: [requirements-classification, need-change-solution, design-options, interview-requirement-types]
+  - id: stakeholder-roles
+    label: Stakeholder roles
+    related: [stakeholder-value-context, stakeholder-engagement, stakeholder-map, stakeholder-collaboration]
+  - id: certifications
+    label: IIBA certifications
+    related: [interview-knowledge-areas, key-terms, interview-structure]
+  - id: guide-structure
+    label: How the Guide is organised
+    related: [baccm, interview-knowledge-areas, ba-approach, requirements-classification]
+practices:
+  - id: ba-requirement-sorter
+    label: Sort the requirement
+  - id: ba-baccm-check
+    label: Six-concept check
+takeaways:
+  - "The BABOK Guide is a reference book for the profession, not a method. It lists what business analysts do and know, and leaves the order to you."
+  - "Six core concepts describe every piece of business analysis: change, need, solution, stakeholder, value and context. Move one and the other five shift."
+  - "Requirements come in four families: business, stakeholder, solution (functional and non-functional) and transition."
+  - "A requirement describes the need, a design describes the answer, and the line between them is blurry, so keep asking why."
+  - "Stakeholders are more than the people who pay: users, regulators, testers and suppliers all shape the work, and one person can wear several hats."
+---
+import { Layers, Wheel, Compare, Reveal, ReqSorter, Checklist, Idea } from '../../../components/blocks';
+
+## What the Guide is
+
+The BABOK Guide is a reference book published by the IIBA, the professional body for business analysis. Think of a cookery encyclopaedia: it names the dishes, ingredients and methods, but it never tells you what to cook tonight.
+
+<Layers
+  client:visible
+  title="How the Guide is built"
+  shape="stack"
+  layers={[
+    { label: "Core concepts", desc: "Six shared ideas that give every analyst the same vocabulary.", color: "var(--brass-2)" },
+    { label: "Knowledge areas", desc: "Six groups of tasks: planning, elicitation, requirements life cycle, strategy, design definition and solution evaluation. They run side by side, not as phases.", color: "var(--green)" },
+    { label: "Tasks and techniques", desc: "Each task has a purpose, inputs, outputs and a menu of techniques. Techniques are optional tools, such as interviews or process models.", color: "var(--hypo)" },
+    { label: "Competencies", desc: "The personal skills that make the tasks work: thinking, communicating, behaving well.", color: "var(--fawn)" },
+    { label: "Perspectives", desc: "Five lenses for different settings: agile, business intelligence, IT, business architecture and process management.", color: "var(--warm)" },
+  ]}
+/>
+
+<Idea title="Not a methodology">
+  Scrum or Waterfall tell a team the order of the steps. The Guide only says what the work involves. Any task can be the first one, as long as its inputs exist.
+</Idea>
+
+## The six core concepts
+
+Every business analysis question can be asked through six lenses. Click each segment and see an online-shop example.
+
+<Wheel
+  client:visible
+  title="The Core Concept Model"
+  center="BACCM"
+  segments={[
+    { label: "Need", items: ["A problem or opportunity worth acting on.", "Shop example: customers abandon the cart because delivery dates are vague."] },
+    { label: "Change", items: ["The deliberate transformation made in response to the need.", "Shop example: add a live delivery-date estimate to checkout."] },
+    { label: "Solution", items: ["A specific way to satisfy the need in its setting.", "Shop example: a courier-integration service plus a revised checkout page."] },
+    { label: "Stakeholder", items: ["Anyone with a relationship to the need, the change or the solution.", "Shop example: shoppers, warehouse staff, the courier, the finance team."] },
+    { label: "Value", items: ["The worth of something to a stakeholder. It can be tangible (money) or intangible (trust).", "Shop example: fewer abandoned carts and fewer calls asking where a parcel is."] },
+    { label: "Context", items: ["The surroundings that shape the change: culture, rules, technology, season.", "Shop example: peak sales season, an ageing warehouse system, a delivery-time law."] },
+  ]}
+/>
+
+<Idea title="They lean on each other">
+  No concept outranks the others, and none can be fully defined alone. If the context changes (a new law), the need, the stakeholders and the value you expect may all need a second look.
+</Idea>
+
+## A few words to define once
+
+<Compare
+  client:visible
+  title="Terms that are easy to blur"
+  rowLabels={["In one line", "Quick example"]}
+  items={[
+    { title: "Requirement", glyph: "?", color: "var(--hyper)", rows: ["A usable description of a need: the what and why.", "Customers can see the delivery date before paying."] },
+    { title: "Design", glyph: "✎", color: "var(--calm)", rows: ["A usable description of a solution: the how.", "A mock-up of the checkout page with a date banner."] },
+    { title: "Enterprise", glyph: "◎", color: "var(--green)", rows: ["The set of organisations and tools chasing shared goals, drawn around the change, not around a legal entity.", "The shop, its courier and its payment provider."] },
+    { title: "Risk", glyph: "!", color: "var(--warm)", rows: ["The effect of uncertainty on the value of a change.", "The courier API may be slow on sale days."] },
+  ]}
+/>
+
+## Four kinds of requirement
+
+The Guide groups requirements by how close they sit to the organisation's goals, from the broad why down to the detailed what.
+
+<ReqSorter
+  client:visible
+  id="ba-requirement-sorter"
+  title="Sort the requirement"
+  items={[
+    { text: "Cut the cost of handling a returned order by 20 percent this year.", kind: "business", why: "It states a goal for the organisation and explains why the change exists." },
+    { text: "As a warehouse picker I need to scan a barcode so I can confirm the right item.", kind: "stakeholder", why: "It describes what one group of people needs in order to do their job." },
+    { text: "The system shall email the customer a receipt after payment succeeds.", kind: "functional", why: "It describes behaviour the solution must perform." },
+    { text: "The checkout page must load in under three seconds on a mobile network.", kind: "nonfunctional", why: "It sets a quality level, not a feature: how well the solution must work." },
+    { text: "Migrate three years of old customer records into the new system before launch.", kind: "transition", why: "It is only needed to move from old to new, and disappears once the move is done." },
+    { text: "Increase the share of patients who keep their appointment from 70 to 85 percent.", kind: "business", why: "It is a measurable outcome the hospital wants, so it sits at the top of the chain." },
+    { text: "Reception staff need to see a patient's booking history on a single screen.", kind: "stakeholder", why: "It is a need of a specific group that supports the business goal." },
+    { text: "All patient data must be encrypted when stored.", kind: "nonfunctional", why: "It is a security quality that applies across the whole solution." },
+    { text: "Train all front-desk staff on the new booking screen before go-live.", kind: "transition", why: "Training is temporary: needed for the switch, not for the system once it runs." },
+    { text: "The portal shall let an employee submit a leave request and notify their manager.", kind: "functional", why: "It states two behaviours the solution performs." },
+  ]}
+/>
+
+<Idea title="Which family is it?">
+  Ask four questions. Is it a goal for the organisation (business)? Is it a person's need (stakeholder)? Is it about what the solution does or how well (functional or non-functional)? Does it vanish after go-live (transition)?
+</Idea>
+
+## Requirement or design?
+
+<Reveal
+  client:visible
+  title="Follow one need down to a design"
+  steps={[
+    { title: "The need", body: "Staff lose time hunting for a customer's order history across three systems.", cue: "Why does the organisation care?" },
+    { title: "A requirement", body: "Staff can see a customer's full order history in one place.", cue: "This says what, without saying how." },
+    { title: "A design", body: "A sketch of a single-screen view with a search box and a timeline of orders.", cue: "This is one way to meet the requirement." },
+    { title: "New requirements appear", body: "Looking at the sketch, people ask: should refunds show here too? Who may see payment details? The design has raised fresh requirements.", cue: "The cycle continues until the need is met." },
+  ]}
+/>
+
+## Who is in the room
+
+The Guide names eleven generic roles. Real projects mix them: a team lead can be both a domain expert and an end user.
+
+<Compare
+  client:visible
+  title="Stakeholder roles in an HR portal project"
+  rowLabels={["Who", "What they bring"]}
+  items={[
+    { title: "Sponsor and customer", glyph: "$", color: "var(--brass-2)", rows: ["The director funding the portal; staff whose data it holds.", "Authority over budget and scope; a claim on good service."] },
+    { title: "Experts and users", glyph: "☺", color: "var(--green)", rows: ["HR officers who know the rules; employees who use it daily.", "Knowledge of how work really happens."] },
+    { title: "Builders and keepers", glyph: "⚙", color: "var(--hypo)", rows: ["Developers, trainers, the help desk.", "Skills to implement and then keep it running."] },
+    { title: "Checkers", glyph: "✓", color: "var(--warm)", rows: ["Testers, the project manager, regulators, outside suppliers.", "Quality, delivery discipline, legal limits and bought-in parts."] },
+  ]}
+/>
+
+## The IIBA levels
+
+<Reveal
+  client:visible
+  title="Three levels of certification"
+  steps={[
+    { title: "ECBA", body: "Entry level, with no work experience required. Good for career-changers.", cue: "Step one: show you know the Guide." },
+    { title: "CCBA", body: "Mid-career. Around 3,750 hours of business analysis work is expected.", cue: "Step two: show you have applied it." },
+    { title: "CBAP", body: "Senior. Around 7,500 hours of experience is expected.", cue: "Step three: show sustained practice." },
+  ]}
+/>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="ba-baccm-check"
+  title="Six-concept check"
+  hint="Pick a real or imagined project and see which lenses you have covered."
+  items={[
+    "I can say the need in one sentence, as a problem or an opportunity.",
+    "I know what change is being proposed in response.",
+    "I can name two or more solutions that could meet the need.",
+    "I have listed the stakeholders, including quiet ones such as support and legal.",
+    "I know what each group would count as valuable, in money and in other ways.",
+    "I have noted the context: rules, technology, timing, culture.",
+  ]}
+  reflect="The lens I skip most often, and one question that would bring it back:"
+/>

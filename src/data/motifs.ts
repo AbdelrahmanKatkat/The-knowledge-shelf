@@ -9,6 +9,7 @@ export const MOTIF_ART = {
   flame: '<path d="M50 86 C30 86 22 70 28 56 C32 46 40 42 40 30 C50 36 54 44 52 52 C58 48 60 42 60 36 C72 46 78 60 72 72 C68 80 60 86 50 86 Z"/><path d="M50 86 C42 86 40 78 44 72 C46 68 50 66 50 60 C56 66 58 74 54 80" opacity=".6"/>',
   gear: '<circle cx="50" cy="50" r="14"/><path d="M50 18 V28 M50 72 V82 M18 50 H28 M72 50 H82 M27 27 L34 34 M66 66 L73 73 M27 73 L34 66 M66 34 L73 27"/><circle cx="50" cy="50" r="26" opacity=".5"/>',
   eye: '<path d="M8 50 C26 24 74 24 92 50 C74 76 26 76 8 50 Z"/><circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="5" fill="currentColor"/>',
+  blueprint: '<rect x="12" y="14" width="30" height="22" rx="3"/><rect x="58" y="14" width="30" height="22" rx="3"/><rect x="35" y="64" width="30" height="22" rx="3"/><path d="M42 25h16M27 36v14h46V36M50 50v14"/><circle cx="27" cy="25" r="3" fill="currentColor"/>',
   chart: '<path d="M14 84 H88 M14 84 V16"/><path d="M20 72 L36 58 L50 64 L66 40 L84 28"/><circle cx="84" cy="28" r="3" fill="currentColor"/>',
 } as const;
 

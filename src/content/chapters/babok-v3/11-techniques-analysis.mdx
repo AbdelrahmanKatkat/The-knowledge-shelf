@@ -1,0 +1,173 @@
+---
+title: Techniques for Analysis and Decisions
+book: babok-v3
+order: 11
+minutes: 16
+summary: "Ten techniques that turn a hunch into a defensible recommendation: SWOT, root cause, risk, estimation, financial analysis, business case, decision analysis, balanced scorecard, business model canvas and KPIs."
+bigIdea: A good recommendation shows its working. These techniques make the evidence, the uncertainty and the trade-offs visible so others can challenge them.
+concepts:
+  - id: swot
+    label: SWOT analysis
+    related: [current-state, future-state, business-case, balanced-scorecard]
+  - id: root-cause
+    label: Root cause analysis
+    related: [current-state, process-analysis, lessons-learned, brainstorming]
+  - id: risk-analysis
+    label: Risk analysis and management
+    related: [risk-assessment, estimation, business-case, change-strategy]
+  - id: estimation
+    label: Estimation
+    related: [risk-analysis, financial-analysis, backlog-management, ba-approach]
+  - id: financial-analysis
+    label: Financial analysis
+    related: [business-case, estimation, value-recommendation, increase-value]
+  - id: business-case
+    label: Business case
+    related: [financial-analysis, need-change-solution, design-options, decision-analysis]
+  - id: decision-analysis
+    label: Decision analysis
+    related: [business-case, decision-modelling, design-options, prioritisation-techniques]
+  - id: balanced-scorecard
+    label: Balanced scorecard
+    related: [kpis-metrics, swot, measure-performance, business-model-canvas]
+  - id: business-model-canvas
+    label: Business model canvas
+    related: [balanced-scorecard, current-state, capability-analysis, swot]
+  - id: kpis-metrics
+    label: Metrics and KPIs
+    related: [balanced-scorecard, measure-performance, analyse-measures, acceptance-criteria]
+practices:
+  - id: ba-swot
+    label: My SWOT grid
+  - id: ba-analysis-picker
+    label: Which analysis technique fits?
+takeaways:
+  - "SWOT separates what is inside the organisation (strengths, weaknesses) from what is outside (opportunities, threats). Keep each point short and backed by evidence."
+  - "Root cause work asks why until you reach something you can fix. A fishbone lists candidate causes; data confirms which one is real."
+  - "Estimates are ranges, not single numbers. Three-point (PERT) weights the likely value four times as heavily as the best and worst cases."
+  - "NPV, ROI and payback answer different questions about the same cost and benefit. Use the same time period when you compare options."
+  - "A business case always includes the do-nothing option, measurable outcomes and stated assumptions."
+  - "A good KPI is clear, relevant, affordable, adequate, quantifiable and credible. Track a few leading and lagging ones, not everything."
+---
+import { QuadGrid, ThreePoint, ValueCalc, Reveal, Compare, Cycle, Menu, Idea } from '../../../components/blocks';
+
+## Look inward, look outward
+
+SWOT sorts what you know about a team, product or project into four boxes. Strengths and weaknesses are inside; opportunities and threats are outside. It is quick, so treat it as a starting map, not a verdict.
+
+<QuadGrid
+  client:visible
+  id="ba-swot"
+  title="SWOT for an online shop's returns process"
+  hint="Add short, evidence-backed points to each box. Try it on a team or project you know."
+  xLabel="Helpful to goals  to  Harmful to goals"
+  yLabel="Inside  to  Outside"
+  quads={[
+    { label: "Strengths", color: "var(--green)", prompt: "What do we do well? e.g. fast courier partner, friendly support team." },
+    { label: "Weaknesses", color: "var(--warm)", prompt: "What do we do badly or not at all? e.g. returns tracked in a spreadsheet." },
+    { label: "Opportunities", color: "var(--calm)", prompt: "What outside change could we use? e.g. customers now expect free return labels." },
+    { label: "Threats", color: "var(--hyper)", prompt: "What outside change could hurt us? e.g. a rival offers instant refunds." },
+  ]}
+/>
+
+<Idea title="Why it matters">
+  Pairing boxes gives strategies: use a strength against a threat, or fix a weakness to catch an opportunity. Without a clear question up front, a SWOT drifts into a generic wish list.
+</Idea>
+
+## Find the cause, not the symptom
+
+Root cause analysis keeps asking what sits behind a problem so you fix the origin, not the visible effect. A fishbone diagram organises possible causes by category; the five whys drills down one cause at a time.
+
+<Reveal
+  client:visible
+  title="Five whys: late refunds"
+  hint="Step through. Notice that each answer is a fact to verify, not a guess to accept."
+  steps={[
+    { title: "Problem", body: "Customers receive refunds about nine days after a return arrives.", cue: "State it with numbers." },
+    { title: "Why 1", body: "Refunds wait in a queue for manual approval.", cue: "Check the queue data." },
+    { title: "Why 2", body: "Every return needs a person to compare it with the original order.", cue: "Ask the approvers." },
+    { title: "Why 3", body: "The warehouse scan does not tell the finance system what arrived.", cue: "Look at the system hand-off." },
+    { title: "Why 4", body: "The two systems were bought separately and nobody owns the link.", cue: "Ask who is accountable." },
+    { title: "Root cause", body: "No owned integration between warehouse and finance. Adding more approvers would only treat a symptom.", cue: "Now brainstorm fixes." },
+  ]}
+/>
+
+## Plan for what could go wrong
+
+A risk is an uncertain event with a consequence. You list it, rate how likely and how damaging it is, then decide to avoid, reduce, accept or share it. Many teams score level as probability times impact and keep a risk register with an owner for each line.
+
+<Cycle
+  client:visible
+  title="The risk loop"
+  center="Risk"
+  steps={[
+    { label: "Identify", desc: "Collect risks from experts, stakeholders and past projects. Write each as if X happens then Y results." },
+    { label: "Analyse", desc: "Rate probability and impact on an agreed scale. Count controls that already exist." },
+    { label: "Evaluate", desc: "Compare the total exposure with the value at stake. Is it acceptable?" },
+    { label: "Treat", desc: "Avoid, reduce, transfer or accept, and name an owner and a date." },
+    { label: "Monitor", desc: "Revisit often. New risks appear and old ones fade." },
+  ]}
+/>
+
+## Estimate honestly
+
+Early on you know little, so a single number pretends to certainty you lack. Give a range. Three-point estimation takes a best case, a likely case and a worst case and blends them, with the likely case counting four times.
+
+<ThreePoint client:visible title="How long to migrate customer data?" hint="Drag the three sliders. Watch the expected value and the range move." />
+
+<Compare
+  client:visible
+  title="Common estimation methods"
+  rowLabels={["How it works", "Best when"]}
+  items={[
+    { title: "Top-down", glyph: "↓", color: "var(--calm)", rows: ["Estimate the whole, then split it.", "You need a fast figure early."] },
+    { title: "Bottom-up", glyph: "↑", color: "var(--green)", rows: ["Estimate each small task, then add up.", "The work is well broken down."] },
+    { title: "Analogous or parametric", glyph: "≈", color: "var(--brass-2)", rows: ["Reuse a similar past job, or a model calibrated on your own history.", "You have trustworthy records."] },
+    { title: "Delphi", glyph: "◎", color: "var(--hypo)", rows: ["Experts estimate alone, share, then repeat until they converge.", "Opinions differ and nobody should dominate."] },
+  ]}
+/>
+
+## Is it worth the money?
+
+Financial analysis compares cost and benefit over time. Money later is worth less than money now, so benefits are discounted. NPV gives today's net worth, ROI the return per unit invested, and payback how long until you recover the cost.
+
+<ValueCalc client:visible title="Automating invoice approval" hint="Change cost, yearly benefit, years and discount rate and see which verdicts survive." />
+
+<Idea title="Use several lenses">
+  A project can have a good ROI but a slow payback, or a positive NPV that depends on year ten. Different executives care about different numbers, so show more than one and state the assumptions behind each.
+</Idea>
+
+## Make the case, then choose
+
+A business case pulls together the need, the outcomes you want, the options (including doing nothing), their cost and risk, and a recommendation. Decision analysis supports the choosing: a weighted matrix scores each option against criteria that matter, where weights show importance.
+
+<Compare
+  client:visible
+  title="Frameworks for strategy and performance"
+  rowLabels={["Shape", "Question it answers"]}
+  items={[
+    { title: "Balanced scorecard", glyph: "⊞", color: "var(--calm)", rows: ["Four views: financial, customer, internal process, learning and growth.", "Are we measuring more than money?"] },
+    { title: "Business model canvas", glyph: "▦", color: "var(--warm)", rows: ["Nine blocks from partners and activities to customers and revenue.", "How does this organisation create and capture value?"] },
+    { title: "KPI set", glyph: "◔", color: "var(--green)", rows: ["A few indicators with targets and baselines, reported on a rhythm.", "Are we moving toward the goal, and how fast?"] },
+  ]}
+/>
+
+A KPI works only if it is clear, relevant, affordable to collect, adequate, quantifiable and credible. Pair leading indicators (they predict) with lagging ones (they confirm results).
+
+## Your turn
+
+<Menu
+  client:visible
+  id="ba-analysis-picker"
+  title="Which analysis technique fits?"
+  hint="Pick a situation and add the technique you would reach for and why."
+  when="When I face"
+  then="I will use"
+  states={[
+    { id: "why", label: "A recurring problem", color: "var(--hyper)", ideas: ["Five whys with the people involved", "Fishbone to list candidate causes", "Pull data to test the likeliest cause"] },
+    { id: "plan", label: "A fuzzy early plan", color: "var(--warm)", ideas: ["Rough order of magnitude estimate", "Three-point estimate with ranges", "Risk register with owners"] },
+    { id: "fund", label: "Asking for funding", color: "var(--green)", ideas: ["Business case with a do-nothing option", "NPV, ROI and payback side by side", "Stated assumptions and sensitivity checks"] },
+    { id: "choose", label: "Several options", color: "var(--calm)", ideas: ["Weighted decision matrix", "Agree criteria and weights first", "SWOT per option"] },
+    { id: "track", label: "Proving it worked", color: "var(--brass-2)", ideas: ["Baseline then target metrics", "Balanced scorecard view", "Leading plus lagging indicators"] },
+  ]}
+/>

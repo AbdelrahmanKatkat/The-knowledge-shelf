@@ -1,0 +1,155 @@
+---
+title: Elicitation and collaboration
+book: babok-v3
+order: 3
+minutes: 15
+summary: "Information does not fall out of stakeholders on its own. Learn the four-step loop of preparing, drawing out, confirming and sharing it, and how to keep people working with you."
+bigIdea: "Elicitation is a loop that never really ends: prepare, gather, check what you heard, share it back, and keep the relationships healthy throughout."
+concepts:
+  - id: prepare-elicitation
+    label: Prepare for elicitation
+    related: [conduct-elicitation, stakeholder-engagement, interviews, workshops, stakeholder-map]
+  - id: conduct-elicitation
+    label: Conduct elicitation
+    related: [prepare-elicitation, confirm-elicitation, observation, interviews, document-analysis]
+  - id: confirm-elicitation
+    label: Confirm elicitation results
+    related: [conduct-elicitation, communicate-ba-info, verify-requirements, reviews, unsure-stakeholders]
+  - id: communicate-ba-info
+    label: Communicate business analysis information
+    related: [confirm-elicitation, stakeholder-collaboration, information-management, workshops, interview-structure]
+  - id: stakeholder-collaboration
+    label: Manage stakeholder collaboration
+    related: [stakeholder-engagement, stakeholder-map, conflicting-stakeholders, communicate-ba-info, behavioural-traits]
+  - id: elicitation-types
+    label: Collaborative, research and experiment
+    related: [conduct-elicitation, observation, document-analysis, prototyping, interviews]
+practices:
+  - id: ba-elicitation-prep
+    label: Elicitation session prep
+  - id: ba-collab-menu
+    label: Keeping collaboration healthy
+takeaways:
+  - "Elicitation and collaboration is not a phase. It runs for as long as there is analysis work, and one session often leads to another."
+  - "Preparation decides the outcome: know the goal, the participants, the techniques, the logistics and the supporting material before anyone sits down."
+  - "Information comes from three routes: working with people, researching sources, and running experiments for what nobody knows yet."
+  - "Always confirm what you captured against its source and against other findings before building on it."
+  - "Communication is two-way. Pick the audience, format and channel, then check that people understood, not just that you sent it."
+  - "Relationships are an asset to manage: agree commitments early, watch engagement, and make people feel heard."
+---
+import { Cycle, Compare, Reveal, FlipCards, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## A loop, not a phase
+
+Suppose an airline wants a new baggage-claim app. You learn something in a hallway chat on Monday, run a workshop on Wednesday, and find a contradiction on Friday that sends you back to ask again. That is normal.
+
+<Cycle
+  client:visible
+  title="The elicitation loop"
+  center="Elicit"
+  steps={[
+    { label: "Prepare", desc: "Decide the goal, who to involve, which techniques fit, and what material and logistics you need. Get stakeholders ready too, with an agenda and a reason to take part." },
+    { label: "Conduct", desc: "Draw out the information while keeping the session on its goal, and write down what you learn as you go." },
+    { label: "Confirm", desc: "Check your notes with the source, and compare them with other findings, to catch errors, gaps and conflicts early." },
+    { label: "Communicate", desc: "Share what you know in a form each audience can use, and check that it was understood." },
+  ]}
+/>
+
+<Idea title="Collaboration sits underneath">
+  A fifth task, managing stakeholder collaboration, runs alongside all four steps. Without trust, people stop giving you good information.
+</Idea>
+
+## Preparing well
+
+Preparation is a handful of decisions. Open each to see an example from the baggage-claim project.
+
+<Reveal
+  client:visible
+  title="Five preparation moves"
+  steps={[
+    { title: "Define the scope", body: "What do we want to learn, and what will the answers feed? For example, how lost-bag cases are reported today, to shape the first screen.", cue: "A clear scope also tells you when to stop." },
+    { title: "Choose techniques", body: "Usually several: interviews with ground staff, observation at the desk, and a look at past complaint records.", cue: "Fit the technique to cost, time, location and culture." },
+    { title: "Set up logistics", body: "Goal, participants and roles, rooms, tools, dates, channels, and the languages people speak.", cue: "Boring, and decisive." },
+    { title: "Secure supporting material", body: "Process documents, last year's complaint data, a draft model to react to.", cue: "People respond better to something concrete." },
+    { title: "Prepare stakeholders", body: "Explain the purpose, send an agenda, and ask them to look at material beforehand. Confused people become unresponsive people.", cue: "Buy-in beats attendance." },
+  ]}
+/>
+
+## Three ways to get information
+
+<Compare
+  client:visible
+  title="Three kinds of elicitation"
+  rowLabels={["How it works", "Example", "Good for"]}
+  items={[
+    { title: "Collaborative", glyph: "☺", color: "var(--green)", rows: ["Work directly with people and draw on their experience and judgement.", "A workshop with baggage handlers and desk agents.", "Needs, pain points, opinions."] },
+    { title: "Research", glyph: "⌕", color: "var(--hypo)", rows: ["Study material that stakeholders may not know about, including historical data.", "Reading two years of complaint logs for patterns.", "Facts, trends, rules."] },
+    { title: "Experiment", glyph: "⚗", color: "var(--warm)", rows: ["Run a controlled test to learn what nobody can tell you yet.", "Show ten travellers a clickable prototype of the claim form.", "Unknowns: will people actually use it?"] },
+  ]}
+/>
+
+## Check before you build
+
+Elicitation notes are a first draft. Confirming is lighter than the formal review that comes later, but it catches the cheap mistakes.
+
+<FlipCards
+  client:visible
+  title="What confirming looks for"
+  frontLabel="Check"
+  backLabel="What it catches"
+  cards={[
+    { tag: "against the source", front: "Does it match what they meant?", back: "Show the person or document you drew it from. Your note-taking may have bent their words." },
+    { tag: "against other results", front: "Does it agree with other sessions?", back: "The desk agent says claims take five minutes. The data says fifteen. Resolve it before it becomes a requirement." },
+    { tag: "for gaps", front: "What is missing?", back: "A model sketched during the session often exposes the steps nobody mentioned." },
+    { tag: "for ambiguity", front: "Could two people read this differently?", back: "Words like 'quickly' or 'soon' hide different expectations, so replace them with numbers." },
+  ]}
+/>
+
+## Saying it so it lands
+
+Sending a document is not the same as communicating. The test is whether people understood and agreed, and the right format depends on who they are.
+
+<Compare
+  client:visible
+  title="Choosing a channel"
+  rowLabels={["Use when", "Strength", "Limit"]}
+  items={[
+    { title: "Group session", glyph: "◉", color: "var(--hyper)", rows: ["Many people need the same message and discussion helps.", "Questions and decisions happen in the moment.", "Quieter voices can be drowned out."] },
+    { title: "One to one", glyph: "◐", color: "var(--calm)", rows: ["A single person, or a sensitive topic.", "Honest, tailored conversation.", "Slow to repeat for many people."] },
+    { title: "Written or email", glyph: "✉", color: "var(--brass-2)", rows: ["The material is mature and needs little explanation.", "A lasting record that reaches everyone.", "No guarantee it was read or understood."] },
+  ]}
+/>
+
+## Keeping people on side
+
+<Menu
+  client:visible
+  id="ba-collab-menu"
+  title="Keeping collaboration healthy"
+  hint="For each situation, collect the moves you would try first."
+  when="When I notice"
+  then="I will try"
+  states={[
+    { id: "unresponsive", label: "A key expert keeps missing sessions", color: "var(--hyper)", ideas: ["Re-confirm the time commitment with them and their manager", "Explain what their input will change", "Offer shorter or asynchronous slots", "Log it as a risk and tell the project manager"] },
+    { id: "sceptic", label: "A stakeholder doubts the change", color: "var(--warm)", ideas: ["Ask what worries them, then listen", "Link the goal to something they care about", "Show an early, small win", "Recheck their attitude after each milestone"] },
+    { id: "silent", label: "A group says nothing in meetings", color: "var(--hypo)", ideas: ["Follow up one to one", "Use anonymous input or a short survey", "Rotate who speaks first", "Thank people visibly for contributions"] },
+    { id: "late", label: "Reviews and approvals keep slipping", color: "var(--fawn)", ideas: ["Agree review windows at the start", "Make the review smaller and easier", "Show what is blocked by waiting", "Name a backup approver"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="ba-elicitation-prep"
+  title="Elicitation session prep"
+  hint="Run through this before any interview or workshop."
+  items={[
+    "I can state what I want to learn in one sentence.",
+    "I know what the results will feed (a model, a list, a decision).",
+    "I chose techniques that fit the people, place and time I have.",
+    "Participants know the purpose and have an agenda.",
+    "I have the supporting material, such as current process documents.",
+    "I have a way to capture notes that I can confirm afterwards.",
+    "I have booked a follow-up to confirm what I heard.",
+  ]}
+  reflect="One session I could prepare better this week, and how:"
+/>

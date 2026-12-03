@@ -1,4 +1,6 @@
 <script lang="ts">
+  /** lower-case the first word unless it is the pronoun "I" ("I will try" stays "I will try"). */
+  const lc = (t: string) => (/^I(\s|')/.test(t) ? t : t.toLowerCase());
   import Shell from '../ui/Shell.svelte';
   import { Persisted } from '../../lib/persisted.svelte';
   import { downloadText } from '../../lib/store';
@@ -28,7 +30,7 @@
   }
   function del(t: string) { st.value = { ...st.value, [cur.id]: mine.filter((x) => x !== t) }; }
   function exportMd() {
-    const md = [`# ${title}`, '', ...states.flatMap((s) => [`## ${when} ${s.label.toLowerCase()}, ${then.toLowerCase()}…`, '', ...(st.value[s.id] ?? ['_(nothing yet)_']).map((x) => `- ${x}`), ''])].join('\n');
+    const md = [`# ${title}`, '', ...states.flatMap((s) => [`## ${when} ${s.label.toLowerCase()}, ${lc(then)}…`, '', ...(st.value[s.id] ?? ['_(nothing yet)_']).map((x) => `- ${x}`), ''])].join('\n');
     downloadText(`${id}.md`, md);
   }
 </script>
@@ -46,7 +48,7 @@
     {/each}
   </div>
   <div class="panelx" style="--c:{cur.color}">
-    <p class="when">{when} <b>{cur.label.toLowerCase()}</b>, {then.toLowerCase()}…</p>
+    <p class="when">{when} <b>{cur.label.toLowerCase()}</b>, {lc(then)}…</p>
     {#if mine.length}
       <ul class="mine">
         {#each mine as m (m)}<li><span>{m}</span><button aria-label="Remove {m}" onclick={() => del(m)}>{@html icon('x', 14)}</button></li>{/each}

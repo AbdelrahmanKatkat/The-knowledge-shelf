@@ -1,0 +1,150 @@
+---
+title: Interview round 2 - the scenarios
+book: babok-v3
+order: 16
+minutes: 16
+summary: "Seven practical questions mid-level interviewers love, from clashing stakeholders to a failing project, with a four-step answer shape, model answers to practise against, and your own stories to prepare."
+bigIdea: A scenario answer is judged on how you think and collaborate. Give the situation, your action, the reason, and the outcome, and always return to value and the business need.
+concepts:
+  - id: interview-structure
+    label: Situation, action, why, outcome
+    related: [communicate-ba-info, stakeholder-collaboration, interview-baccm]
+  - id: conflicting-stakeholders
+    label: Conflicting stakeholders
+    related: [stakeholder-collaboration, workshops, prioritisation, stakeholder-map, interview-structure]
+  - id: scope-creep
+    label: Scope creep and change control
+    related: [change-assessment, traceability, interview-traceability, requirements-approval, ba-governance, prioritisation-techniques]
+  - id: unsure-stakeholders
+    label: Stakeholders who do not know what they want
+    related: [prototyping, observation, process-modelling, conduct-elicitation, use-cases-scenarios]
+  - id: failing-project
+    label: A project that is failing
+    related: [root-cause, traceability, stakeholder-engagement, measure-performance, interview-verify-validate]
+practices:
+  - id: ba-scenario-cards
+    label: Scenario answer cards
+  - id: ba-interview-day
+    label: Interview-day checklist
+  - id: ba-my-stories
+    label: My own stories
+takeaways:
+  - "Structure every scenario answer as situation, what you would do, why, and the outcome."
+  - "With conflicting requirements, trace each to its business need, surface the conflict openly, and let value and priority decide. Escalate if needed."
+  - "Prioritise with a technique such as MoSCoW, against value, risk, cost, dependencies and urgency, agreed with stakeholders."
+  - "When people cannot say what they want, show them things: prototypes, observation, scenarios, process models."
+  - "Change is fine, unmanaged change is not. Capture it, assess impact via traceability, and route it through approval."
+  - "A strong BA facilitates decisions rather than making them alone, and may say it depends on context, then name what it depends on."
+---
+import { AnswerCards, Cycle, Reveal, Checklist, Journal, Compare, Idea } from '../../../components/blocks';
+
+## The shape of a good answer
+
+Scenario questions have no single correct answer. Interviewers listen for a repeatable way of thinking, and for you to collaborate rather than rule.
+
+<Cycle
+  client:visible
+  title="The answer loop"
+  center="Say it in this order"
+  steps={[
+    { label: "Situation", color: "var(--calm)", desc: "Name the context in one breath: who is involved and what is at stake. Keep it short." },
+    { label: "Action", color: "var(--hypo)", desc: "Say what you would do, in sequence, using BA techniques by name." },
+    { label: "Why", color: "var(--warm)", desc: "Give the reason behind each choice, linked to value and the business need." },
+    { label: "Outcome", color: "var(--green)", desc: "Finish with the result you aim for, such as an agreed decision, less rework or a clear baseline." },
+  ]}
+/>
+
+<Idea title="Two habits that score points">
+  Show you collaborate, because a BA facilitates decisions and does not make them alone. And feel free to say it depends on context, then explain what it depends on.
+</Idea>
+
+## Clash, rank, creep
+
+<Reveal
+  client:visible
+  title="Two stakeholders want opposite things"
+  steps={[
+    { title: "Do not pick a side", body: "Siding early costs trust. A hospital booking team wants walk-in slots, the call centre wants only pre-booked ones. Both sound reasonable.", cue: "Stay neutral." },
+    { title: "Find the need behind each", body: "Trace each request to its business need. Walk-ins serve urgent patients, pre-booking cuts waiting-room crowding. The needs may not conflict at all.", cue: "Positions versus needs." },
+    { title: "Bring them together", body: "Surface the conflict openly, often in a joint workshop with the facts on the table.", cue: "Make it visible." },
+    { title: "Decide on value and priority", body: "Weigh the options against agreed goals. If they still cannot agree, escalate to the product owner or sponsor who owns the decision.", cue: "Escalate, do not stall." },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Managed change versus scope creep"
+  rowLabels={["How it arrives", "What happens next", "Result"]}
+  items={[
+    { title: "Scope creep", glyph: "~", color: "var(--hyper)", rows: ["A quick favour in a hallway chat: 'can you also add gift wrap?'", "Added silently, with no assessment of cost or knock-on effects.", "Late delivery, hidden risk, a baseline nobody trusts."] },
+    { title: "Controlled change", glyph: "OK", color: "var(--green)", rows: ["The request is written down and linked to a need.", "Impact is checked through traceability, cost, value and risk are weighed, and governance decides.", "The baseline moves on purpose, with everyone aware."] },
+  ]}
+/>
+
+## Rehearse the seven
+
+<AnswerCards
+  client:visible
+  id="ba-scenario-cards"
+  title="Scenario answer cards"
+  hint="Aim for four sentences: situation, action, why, outcome. Write yours, then compare."
+  cards={[
+    { q: "Two stakeholders give you conflicting requirements. What do you do?", hint: "Do not choose a side.", model: "Situation: sales wants customers to edit orders until dispatch, the warehouse wants them locked after payment. I would not pick a side. I would document both, trace each back to its business need, which is flexibility for one and accuracy for the other, and bring both to a short workshop to make the conflict visible. We would then weigh options such as a ten-minute edit window against value and priority. Why: needs are often compatible even when requested solutions clash. If we still cannot agree, I escalate to the product owner, who decides. Outcome: a decision everyone understands and a record of why." },
+    { q: "How do you prioritise requirements?", hint: "A technique, criteria, and who agrees.", model: "I use a structured technique, commonly MoSCoW with Must, Should, Could and Won't, and rate items against value, risk, dependencies, cost and urgency. I run it with the stakeholders, because priority is agreed with the business, not my opinion. Example: for a bank onboarding flow, identity checks are a Must for regulation, while a progress bar is a Could. Outcome: a ranked list the sponsor signs off, with a clear cut line for the first release." },
+    { q: "Stakeholders do not know what they want. How do you elicit requirements?", hint: "Move from asking to showing.", model: "I shift from asking to showing. I start with the problem and current pain points instead of asking people to design the solution. Then I observe how they work today, sketch the process with them, and put wireframes or a clickable prototype in front of them so they can react. Scenarios and examples help too. Why: people recognise what they need far more easily than they can invent it. Outcome: concrete feedback, which I turn into requirements and confirm back with them." },
+    { q: "How do you handle scope creep and changing requirements?", hint: "Change is fine; unmanaged change is not.", model: "I make sure there is a change process. A new request is captured, linked to a need, and its impact is checked using traceability, so we see which requirements, designs and tests it touches. Then cost, value and risk are assessed and it goes through approval under the governance agreed at the start. Only then does it enter the baseline. Change is not bad, unmanaged change is. In an agile team the formality is lighter, but the idea is the same: the product owner decides what enters the backlog." },
+    { q: "How would you understand and document an existing as-is process?", hint: "Observe, ask, model, confirm.", model: "I would watch the process being done, interview the people who do it including those who handle exceptions, and then model it with a flowchart or a BPMN diagram, maybe with swim lanes for each team. Then I confirm the model with the people involved, because mistakes in the as-is flow into the design. Only after they agree it is accurate would I design the to-be. Outcome: a shared picture of today, often showing delays and rework that we measure." },
+    { q: "How do business rules differ from requirements?", hint: "Policy versus system behaviour.", model: "A business rule is a policy or constraint the business follows regardless of any system, for example orders over 500 need manager approval. A requirement says what a solution must do, often to enforce a rule, for example the system routes such orders to a manager. Rules are reusable and outlive any single requirement or system, so I record them separately and link requirements to them. That way, if the policy changes, I know which requirements to update." },
+    { q: "A project is failing. What is your first move?", hint: "Back to the need.", model: "I step back to the root cause and the need. I check whether the requirements still trace to the real business problem, whether scope has drifted, and whether stakeholders are aligned. I would talk to sponsor, users and the delivery team, and compare what is being built with what was actually needed. Often failure is a misalignment between the solution and the need. Outcome: a short, honest view of where we are, and options to realign, descope or stop, which I take to the sponsor to decide." },
+  ]}
+/>
+
+## Failure and unsure stakeholders, step by step
+
+<Reveal
+  client:visible
+  title="A failing project, first week"
+  steps={[
+    { title: "Pause and listen", body: "Meet the sponsor, a couple of users and the delivery lead one to one. Ask what success was meant to look like.", cue: "Facts before fixes." },
+    { title: "Re-anchor on the need", body: "Restate the business problem and goals. Trace today's requirements back to them to spot orphans and gaps.", cue: "Does each item trace to the need?" },
+    { title: "Look for the drift", body: "Compare the baseline with the work in progress. Check for unmanaged changes and for stakeholders who have changed their mind.", cue: "Scope and alignment." },
+    { title: "Propose options", body: "Bring a few options with value and cost to the decision makers: realign, cut, delay, stop. You facilitate, they choose.", cue: "Give choices." },
+  ]}
+/>
+
+## Get ready
+
+<Checklist
+  client:visible
+  id="ba-interview-day"
+  title="Interview-day checklist"
+  hint="Tick them as you prepare. Your ticks stay on this device."
+  items={[
+    "I can explain BABOK, BACCM and the six knowledge areas in my own words, with a small example each.",
+    "I have said each scenario answer out loud at least once, not just read it.",
+    "Each answer ends with value or the business need.",
+    "I can name MoSCoW, process modelling, prototyping and traceability and say when I would use them.",
+    "I have two real stories ready: one conflict and one change request.",
+    "I have prepared questions for the interviewer about the team, the process and how BAs are measured.",
+    "I am ready to say it depends on context, then explain what it depends on.",
+  ]}
+  result={[
+    { min: 4, text: "Good progress. Say the rest out loud once more." },
+    { min: 7, text: "Ready. Go in calm and curious." },
+  ]}
+  reflect="The one answer I least trust myself on, and what I will do about it today:"
+/>
+
+<Journal
+  client:visible
+  id="ba-my-stories"
+  title="My own stories"
+  hint="Real examples beat textbook ones. Write short notes; you can say the rest."
+  prompts={[
+    "A time two people wanted different things. What was each really after, and how did it end?",
+    "A time a request grew bigger than planned. What did I do, or what would I do now?",
+    "A time I had to work out a process or need nobody could explain. Which technique helped?",
+    "A time a project drifted off course. What did I notice first, and what happened next?",
+  ]}
+  rows={4}
+/>

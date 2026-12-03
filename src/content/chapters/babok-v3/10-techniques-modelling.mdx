@@ -1,0 +1,168 @@
+---
+title: "Modelling techniques"
+book: babok-v3
+order: 10
+minutes: 17
+summary: "Eighteen ways to draw or structure what a business does and knows, sorted by the question each one answers: how work flows, what things exist, when things change state, who may do what, where the boundary is, and what the user wants."
+bigIdea: "Every model answers one question and hides everything else. Choosing the right model means asking first what you need to understand, then picking the picture that makes it visible."
+concepts:
+  - id: process-modelling
+    label: Process modelling
+    related: [swimlane-note, state-modelling, data-flow-diagrams, process-analysis, bpm-perspective]
+  - id: data-modelling
+    label: Data modelling
+    related: [concept-modelling, data-dictionary, data-flow-diagrams, business-rules]
+  - id: data-flow-diagrams
+    label: Data flow diagrams
+    related: [process-modelling, data-dictionary, data-modelling, scope-modelling]
+  - id: state-modelling
+    label: State modelling
+    related: [process-modelling, sequence-diagrams, business-rules, use-cases-scenarios]
+  - id: sequence-diagrams
+    label: Sequence diagrams
+    related: [use-cases-scenarios, interface-analysis, state-modelling]
+  - id: use-cases-scenarios
+    label: Use cases and scenarios
+    related: [user-stories, sequence-diagrams, acceptance-criteria, roles-permissions]
+  - id: user-stories
+    label: User stories
+    related: [use-cases-scenarios, acceptance-criteria, backlog-management, agile-perspective]
+  - id: decision-modelling
+    label: Decision modelling
+    related: [business-rules, decision-analysis, specify-and-model]
+  - id: scope-modelling
+    label: Scope modelling
+    related: [functional-decomposition, data-flow-diagrams, change-strategy, org-modelling]
+  - id: prototyping
+    label: Prototyping
+    related: [validate-requirements, interface-analysis, user-stories, design-options]
+  - id: data-dictionary
+    label: Data dictionary
+    related: [data-modelling, glossary, concept-modelling, data-flow-diagrams]
+  - id: business-rules
+    label: Business rules analysis
+    related: [decision-modelling, data-modelling, state-modelling, requirements-vs-designs]
+  - id: interface-analysis
+    label: Interface analysis
+    related: [sequence-diagrams, prototyping, data-flow-diagrams, it-perspective]
+  - id: org-modelling
+    label: Organizational modelling
+    related: [roles-permissions, stakeholder-roles, scope-modelling, architecture-perspective]
+  - id: concept-modelling
+    label: Concept modelling
+    related: [data-modelling, glossary, mind-mapping, data-dictionary]
+  - id: capability-analysis
+    label: Business capability analysis
+    related: [architecture-perspective, current-state, change-strategy, org-modelling]
+  - id: functional-decomposition
+    label: Functional decomposition
+    related: [scope-modelling, capability-analysis, process-modelling, estimation]
+  - id: roles-permissions
+    label: Roles and permissions matrix
+    related: [org-modelling, use-cases-scenarios, stakeholder-roles, nfr-analysis]
+  - id: swimlane-note
+    label: Swimlanes and bottlenecks
+    related: [process-modelling, process-analysis]
+practices:
+  - id: ba-story-builder
+    label: Build and check a user story
+  - id: ba-model-picker
+    label: Which model for which question
+takeaways:
+  - "Process models show how work flows. In swimlanes each lane is a role or system, and handoffs between lanes are where delays and errors tend to appear."
+  - "State models follow one thing (an order, a booking) through its life: states, the events that move it, and the moves that must never happen."
+  - "Decision tables put business rules into a grid of conditions and outcomes, so gaps and contradictions show up before coding."
+  - "User stories say who wants what and why, acceptance scenarios (given, when, then) say how you will know it works, and good stories are small, valuable and testable."
+  - "Data models, data dictionaries and concept models describe what the business knows. Data flow diagrams, sequence diagrams and interface analysis describe how information moves."
+  - "Scope, decomposition, capability, organisation and roles models set boundaries and ownership. Prototypes let users react to something real before you build it."
+---
+import { SwimLane, StateDiagram, DecisionTable, StoryBuilder, Wheel, Compare, Menu, Reveal, Idea } from '../../../components/blocks';
+
+## Pick the question first
+
+You do not need all eighteen. You need to know which family answers your question.
+
+<Wheel
+  client:visible
+  title="Six questions, eighteen models"
+  center="Model"
+  segments={[
+    { label: "How does work flow?", color: "var(--hypo)", items: ["Process modelling", "Sequence diagrams", "Data flow diagrams", "Use cases and scenarios"] },
+    { label: "What exists and what do we call it?", color: "var(--green)", items: ["Data modelling", "Concept modelling", "Data dictionary"] },
+    { label: "What changes, and by which rule?", color: "var(--hyper)", items: ["State modelling", "Decision modelling", "Business rules analysis"] },
+    { label: "Who does and who may?", color: "var(--fawn)", items: ["Organizational modelling", "Roles and permissions matrix"] },
+    { label: "Where are the edges and the parts?", color: "var(--warm)", items: ["Scope modelling", "Functional decomposition", "Business capability analysis"] },
+    { label: "What does the user want or see?", color: "var(--calm)", items: ["User stories", "Prototyping", "Interface analysis"] },
+  ]}
+/>
+
+## How does work flow
+
+A process model draws the steps in order. Swimlanes add who does each step. Flip between the current and the improved version and look at where time is lost.
+
+<SwimLane client:visible />
+
+<Idea title="Same flow, three more views">
+  A data flow diagram follows the data instead of the people (a top level context diagram shows the whole system as one box). A sequence diagram follows messages between parts for one scenario, top to bottom. Use cases and scenarios tell the story from the actor goal, with a main flow and exception flows.
+</Idea>
+
+## What happens to one thing over time
+
+An order is not just a step in a process, it is something with a life. A state model lists its states and which events are allowed. Try firing events, including ones that should not work.
+
+<StateDiagram client:visible />
+
+## Which rule applies
+
+<DecisionTable client:visible />
+
+<Idea title="Rules versus decisions">
+  A business rule is one testable statement the business controls, such as free delivery above a set amount. A decision model shows how several rules and data combine to give one answer. Keep rules in one place so they are changed once.
+</Idea>
+
+## What does the user want
+
+<StoryBuilder client:visible id="ba-story-builder" title="Build and check a user story" hint="Write who, what and why, add a given, when, then scenario, and run the quality check." />
+
+<Compare
+  client:visible
+  title="Story, use case, prototype"
+  rowLabels={["Shape", "Best for", "Watch out"]}
+  items={[
+    { title: "User story", glyph: "S", color: "var(--green)", rows: ["One or two sentences plus acceptance scenarios.", "Short delivery cycles, planning and splitting work.", "Too vague without conversation and criteria."] },
+    { title: "Use case", glyph: "U", color: "var(--hypo)", rows: ["Actor goal with a main flow and alternative or exception flows.", "Complex interactions with many paths, such as bank onboarding.", "Can become heavy and drift into design."] },
+    { title: "Prototype", glyph: "P", color: "var(--warm)", rows: ["A sketch, mock-up or partly working model.", "Letting users react early to screens and flows.", "Stakeholders mistake it for the finished product."] },
+  ]}
+/>
+
+## Information, boundaries and people
+
+<Reveal
+  client:visible
+  title="The supporting models, in one sentence each"
+  steps={[
+    { title: "Data model and concept model", body: "Data models show things, their attributes and relationships (customer, order, product). Conceptual versions speak business language, logical and physical ones move towards a database. A concept model organises vocabulary.", cue: "What do we know?" },
+    { title: "Data dictionary", body: "A shared list of data elements with a definition and allowed values, such as order status and its allowed entries.", cue: "What exactly does this field mean?" },
+    { title: "Interface analysis", body: "Who or what connects to the solution, what information crosses, how often and in what format: people, other systems, APIs, devices.", cue: "Where does it touch others?" },
+    { title: "Scope model and functional decomposition", body: "Scope models mark what is in or out. Decomposition splits a big function into smaller parts, each with only one parent, so you can estimate and track each.", cue: "How big, and where does it end?" },
+    { title: "Capability analysis", body: "Describes what the enterprise is able to do (take payments, ship goods) regardless of how, so you can see performance gaps and where to invest.", cue: "What can we do, and how well?" },
+    { title: "Organisation model and roles and permissions matrix", body: "Who reports to whom and who may perform which activity in the solution. A matrix reveals missing roles and uncovered activities.", cue: "Who is allowed?" },
+  ]}
+/>
+
+## Your turn
+
+<Menu
+  client:visible
+  id="ba-model-picker"
+  title="Which model for which question"
+  hint="For each question, write the model you would draw first and one more to pair it with."
+  when="Someone asks"
+  then="I will draw"
+  states={[
+    { id: "who", label: "Who handles a refund and where does it stall?", color: "var(--hypo)", ideas: ["Swimlane process model", "Then process analysis on the slow handoffs"] },
+    { id: "life", label: "Can a cancelled booking be reopened?", color: "var(--hyper)", ideas: ["State model of a booking", "Business rules for who may reopen"] },
+    { id: "disc", label: "Which discount applies to this customer?", color: "var(--green)", ideas: ["Decision table", "Data dictionary for customer type values"] },
+    { id: "edge", label: "Does payroll integration belong in this project?", color: "var(--warm)", ideas: ["Scope model or context diagram", "Interface analysis for the payroll connection"] },
+  ]}
+/>

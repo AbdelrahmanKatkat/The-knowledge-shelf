@@ -58,6 +58,33 @@
   {:else if kind === 'VisionPicker'}
     <circle cx="30" cy="35" r="10" class="node" /><path d="M40 35h30M70 35l40-20M70 35h40M70 35l40 20" class="thin" />
     {#each [15, 35, 55] as y}<rect x="112" y={y - 7} width="70" height="14" rx="7" class={y === 15 ? 'on-r' : 'node'} />{/each}
+  {:else if kind === 'TraceGraph'}
+    {#each [14, 35, 56] as y}<circle cx="24" cy={y} r="7" class="node" />{/each}{#each [8, 24, 40, 56] as y}<rect x="86" y={y - 5} width="28" height="10" rx="3" class="node" />{/each}{#each [14, 35, 56] as y}<circle cx="176" cy={y} r="7" class={y === 35 ? 'on-r' : 'node'} />{/each}
+    <path d="M31 14L86 8M31 35L86 24M31 35L86 40M31 56L86 56M114 8L169 14M114 24L169 35M114 40L169 35M114 56L169 56" class="thin" />
+  {:else if kind === 'SwimLane'}
+    {#each [0, 1, 2] as r}<rect x="6" y={6 + r * 21} width="188" height="19" rx="3" class="node" />{/each}
+    <rect x="22" y="9" width="30" height="13" rx="3" class="on-r" /><rect x="70" y="30" width="30" height="13" rx="3" class="node" /><rect x="118" y="51" width="30" height="13" rx="3" class="node" /><path d="M52 16h18l0 20M100 36h18l0 20" class="ln" />
+  {:else if kind === 'StateDiagram'}
+    <circle cx="30" cy="35" r="14" class="node" /><circle cx="100" cy="35" r="14" class="on-r" /><circle cx="170" cy="35" r="14" class="node" /><path d="M44 35h42M114 35h42" class="ln" />
+  {:else if kind === 'DecisionTable'}
+    {#each [0, 1, 2, 3] as r}{#each [0, 1, 2, 3] as c}<rect x={20 + c * 44} y={6 + r * 15} width="40" height="12" rx="2" class={r === 2 ? 'on-r' : 'node'} />{/each}{/each}
+  {:else if kind === 'ThreePoint'}
+    <path d="M10 60C40 58 60 8 100 8S160 58 192 60" class="ln" /><path d="M100 8V62M60 36V62M140 36V62" class="dash" />
+  {:else if kind === 'ValueCalc'}
+    {#each [-18, -8, 6, 18, 30, 42, 52] as hh, i}<rect x={20 + i * 24} y={hh < 0 ? 38 : 38 - hh} width="16" height={Math.abs(hh)} rx="2" class={hh < 0 ? 'node' : 'on-r'} />{/each}
+    <path d="M10 38h184" class="dash" />
+  {:else if kind === 'ReqSorter'}
+    {#each [0, 1, 2, 3, 4] as i}<rect x={10 + i * 38} y="40" width="32" height="22" rx="3" class={i === 2 ? 'on-r' : 'node'} />{/each}<rect x="62" y="8" width="76" height="20" rx="4" class="ring" /><path d="M100 28v10" class="dash" />
+  {:else if kind === 'QuizDeck'}
+    <rect x="40" y="6" width="120" height="18" rx="4" class="ring" />{#each [0, 1, 2] as i}<rect x="40" y={30 + i * 14} width="120" height="11" rx="5" class={i === 1 ? 'on-r' : 'node'} />{/each}
+  {:else if kind === 'AnswerCards'}
+    <rect x="22" y="12" width="70" height="46" rx="5" class="node" /><rect x="108" y="12" width="70" height="46" rx="5" class="on-r" /><path d="M32 28h50M32 38h34M118 28h50M118 38h40" class="thin" />
+  {:else if kind === 'StoryBuilder'}
+    <rect x="34" y="8" width="132" height="54" rx="5" class="ring" /><path d="M46 22h60M46 34h100M46 46h76" class="thin" /><circle cx="150" cy="22" r="5" class="on-r" />
+  {:else if kind === 'QuadGrid'}
+    {#each [0, 1] as r}{#each [0, 1] as c}<rect x={34 + c * 70} y={6 + r * 32} width="64" height="28" rx="4" class={r === 0 && c === 1 ? 'on-r' : 'node'} />{/each}{/each}
+  {:else if kind === 'PriorityBoard'}
+    {#each [0, 1, 2, 3] as c}<rect x={10 + c * 47} y="8" width="42" height="54" rx="4" class="node" />{#each [0, 1] as k}<rect x={14 + c * 47} y={14 + k * 18 + c * 2} width="34" height="12" rx="3" class={c === 0 ? 'on-r' : 'thin'} />{/each}{/each}
   {:else if kind === 'WeekTracker'}
     {#each [0, 1, 2] as r}{#each [0, 1, 2, 3, 4, 5, 6] as d}<rect x={30 + d * 21} y={10 + r * 18} width="17" height="14" rx="3" class={(r * 3 + d) % 4 === 0 ? 'on-r' : 'node'} />{/each}{/each}
   {:else if kind === 'Spectrum'}

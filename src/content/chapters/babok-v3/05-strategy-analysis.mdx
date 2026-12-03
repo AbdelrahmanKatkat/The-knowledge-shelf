@@ -1,0 +1,150 @@
+---
+title: Strategy Analysis
+book: babok-v3
+order: 5
+minutes: 15
+summary: "Before anyone designs a solution, the BA works out why change is needed, what success looks like, what could go wrong and how to get there. Four tasks cover it: current state, future state, risks and change strategy."
+bigIdea: Know where you are, define where you are going and why it is worth the trip, size the risks, then choose the route. Only then does it make sense to specify a solution.
+concepts:
+  - id: current-state
+    label: Analyse the current state
+    related: [future-state, root-cause, swot, business-model-canvas, process-analysis, need-change-solution]
+  - id: future-state
+    label: Define the future state
+    related: [current-state, change-strategy, kpis-metrics, business-case, stakeholder-value-context]
+  - id: risk-assessment
+    label: Assess risks
+    related: [risk-analysis, change-strategy, future-state, decision-analysis]
+  - id: change-strategy
+    label: Define the change strategy
+    related: [current-state, future-state, risk-assessment, capability-analysis, design-options, business-case]
+practices:
+  - id: ba-gap-journal
+    label: My gap analysis
+  - id: ba-strategy-checklist
+    label: Strategy readiness check
+takeaways:
+  - "Business needs belong to the enterprise, not to one stakeholder. A request often arrives wrapped in a presumed solution, so question it before accepting it."
+  - "Describe the current state only in enough detail to confirm the need and the strategy. Look at people, process, technology, policy, assets and outside forces."
+  - "A future state states success: goals, measurable SMART objectives, constraints, assumptions and the potential value left after running costs."
+  - "Risk is likelihood times impact against value, and the right response depends on how much risk the organisation is willing to carry."
+  - "A change strategy compares options through gap analysis, readiness and opportunity cost, and often delivers value in stages through transition states."
+---
+import { Compare, Layers, Reveal, Cycle, Checklist, Journal, Idea } from '../../../components/blocks';
+
+## Start with the why
+
+Strategy analysis happens as a need is first noticed, and it carries on while the context shifts. It answers four questions in any order, often together.
+
+<Cycle
+  client:visible
+  title="The four strategy tasks"
+  center="Strategy"
+  steps={[
+    { label: "Analyse current state", desc: "Why must something change, and what would the change touch? This sets the baseline." },
+    { label: "Define future state", desc: "What conditions would show the need is met, and is the prize worth the effort?" },
+    { label: "Assess risks", desc: "What uncertainties could erode that value, and how much can we tolerate?" },
+    { label: "Define change strategy", desc: "Which route from here to there is best, and what stops lie along the way?" },
+  ]}
+/>
+
+## Looking at where you stand
+
+Take a hospital booking system that loses patients to long phone queues. The need is the enterprise problem, not one person's wish. Often it arrives with a built-in answer such as buy a new app, so the BA tests that assumption first. Then the BA scans the setting, only deeply enough to confirm the need.
+
+<Layers
+  client:visible
+  title="What shapes the current state"
+  hint="Rings run from inside the organisation to the world outside. Click each one."
+  centerLabel="The need"
+  layers={[
+    { label: "People and culture", desc: "Structure, reporting lines and shared habits. Staff may not even see the present way as a problem." },
+    { label: "Capabilities and processes", desc: "What the organisation does and how. Use a process view to speed up work, a capability view to combine strengths in new ways." },
+    { label: "Technology, assets and policy", desc: "Systems, infrastructure, brand and money on one side, and the rules limiting which answers are allowed on the other." },
+    { label: "Outside forces", desc: "Competitors, customers, suppliers, regulators, technology trends and the wider economy push on the need without taking part." },
+  ]}
+/>
+
+<Idea title="Cost of doing nothing">
+  Quantify the damage in lost bookings, wasted staff hours or unhappy patients, and say how fast it could be fixed. That figure is what makes the need worth acting on.
+</Idea>
+
+## Painting the destination
+
+A future state is a definition of success. Goals are broad and lasting; objectives are sharp enough to measure. A good objective passes the SMART test: specific, measurable, achievable, relevant and time-bound. Constraints such as budget, rules, deadlines and technology narrow the solution space. Assumptions must be written down so the team knows what to recheck.
+
+<Compare
+  client:visible
+  title="Current state versus future state"
+  rowLabels={["Question", "Detail level", "Example (hospital booking)"]}
+  items={[
+    { title: "Current state", glyph: "◐", color: "var(--hypo)", rows: ["Where are we and why must we move?", "Enough to confirm the need and expose its causes.", "Patients wait on hold, and half the slots go unused."] },
+    { title: "Future state", glyph: "◑", color: "var(--green)", rows: ["What does success look like?", "Enough to compare strategies and judge value.", "Eight in ten bookings made online within six months."] },
+  ]}
+/>
+
+The potential value of the future state is the net benefit once running costs are taken off. Sometimes the future state is worth less than today for some groups, as when a new law forces a change, and that is still a valid reason to proceed.
+
+## What could go wrong
+
+Risks are uncertain events that could harm value. For each, the BA estimates how likely it is and how bad it would be. Constraints, assumptions and dependencies can be rewritten as risks too.
+
+<Reveal
+  client:visible
+  title="Choosing a risk response"
+  hint="Three attitudes towards risk lead to different advice."
+  steps={[
+    { title: "Risk-averse", body: "Little appetite for uncertainty. The organisation avoids risky options or pays extra to reduce likelihood or impact, accepting lower value." },
+    { title: "Neutral", body: "Some risk is fine as long as the worst case does not cause a net loss." },
+    { title: "Risk-seeking", body: "Willing to take on more uncertainty for a bigger prize." },
+    { title: "Recommendation", body: "Choose to go ahead, go ahead while reducing the risk, boost the benefit to outweigh it, manage the opportunity, or do not proceed.", cue: "Name someone to watch each accepted risk. The very highest risks get handled whatever the appetite." },
+  ]}
+/>
+
+## Choosing the route
+
+Gap analysis sets the future state beside the current one for each capability, such as process, skills, systems and data. Then options are compared on readiness, cost, timing, fit with objectives, time to value and opportunity cost, the benefit you give up by not choosing the alternative. Rejected options are kept on record so people see why.
+
+<Reveal
+  client:visible
+  title="Staged delivery"
+  hint="A transition state is a stable stop on the way."
+  steps={[
+    { title: "Today", body: "Bookings go by phone only. All value comes from the old process." },
+    { title: "Transition state 1", body: "Online booking for check-ups. Phones still handle everything else, so some value arrives early." },
+    { title: "Transition state 2", body: "Online booking for most clinics, with reminders that cut missed appointments." },
+    { title: "Future state", body: "Full self-service, with phones kept for complex cases.", cue: "Release planning decides which requirements go into which stage, weighing budget, deadlines, training and what the business can absorb." },
+  ]}
+/>
+
+## Your turn
+
+<Journal
+  client:visible
+  id="ba-gap-journal"
+  title="My gap analysis"
+  hint="Pick a real or imagined change and fill in each line in a sentence or two."
+  prompts={[
+    "The business need (from the enterprise point of view, with the cost of doing nothing):",
+    "Current state in brief: people, process, technology, policy:",
+    "Future state as two SMART objectives:",
+    "The biggest gaps between the two:",
+    "One assumption that could prove false, and how to test it early:",
+    "Two options I would compare, and what each would cost me in opportunity:",
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="ba-strategy-checklist"
+  title="Strategy readiness check"
+  items={[
+    "I asked whether the stated solution is really the need.",
+    "My objectives are measurable and have a date.",
+    "Constraints and assumptions are written down.",
+    "Key risks have likelihood, impact and an owner.",
+    "I compared at least two options and recorded the rejected ones.",
+    "I know whether the organisation is ready to adopt the change.",
+  ]}
+  reflect="The item I am least sure about, and who could help me close it:"
+/>

@@ -1,0 +1,169 @@
+---
+title: Interview round 1 - the concepts
+book: babok-v3
+order: 15
+minutes: 16
+summary: "The eleven conceptual questions every business analyst interview opens with, from what BABOK is to what solution evaluation means. Drill them, then say each answer out loud in your own words."
+bigIdea: Interviewers are not testing your memory of a glossary. They are checking that you can explain the ideas simply and tie each one back to value and the business need.
+concepts:
+  - id: interview-baccm
+    label: Explaining BACCM in an interview
+    related: [baccm, need-change-solution, stakeholder-value-context, key-terms]
+  - id: interview-knowledge-areas
+    label: Naming the six knowledge areas
+    related: [ba-approach, prepare-elicitation, traceability, current-state, specify-and-model, measure-performance]
+  - id: interview-requirement-types
+    label: Business, stakeholder, solution and transition requirements
+    related: [requirements-classification, requirements-vs-designs, nfr-analysis, acceptance-criteria]
+  - id: interview-verify-validate
+    label: Verify versus validate
+    related: [verify-requirements, validate-requirements, reviews, interview-requirement-types]
+  - id: interview-traceability
+    label: Traceability and impact analysis
+    related: [traceability, change-assessment, maintain-requirements, scope-creep, interview-verify-validate]
+practices:
+  - id: ba-concepts-quiz
+    label: Concepts quiz
+  - id: ba-concepts-cards
+    label: Conceptual answer cards
+takeaways:
+  - "BABOK is a framework and a shared language, not a methodology. It says what business analysis involves, not the order of steps."
+  - "BACCM has six linked ideas: need, change, solution, stakeholder, value, context. Change one and the others move."
+  - "The six knowledge areas are groups of tasks that run in loops, never a fixed sequence."
+  - "Know the four requirement types and one example of each. Transition requirements vanish after go-live."
+  - "Verify asks if the requirement is written well. Validate asks if it is worth building."
+  - "Always finish an answer by tying it to value, and say it depends on context when it does."
+---
+import { QuizDeck, AnswerCards, FlipCards, Compare, Reveal, Idea } from '../../../components/blocks';
+
+## What they are really listening for
+
+Round one is usually short definitions. Strong candidates give a plain sentence, then one small example from a shop, a hospital or a bank. Weak ones recite a list and stop.
+
+<Reveal
+  client:visible
+  title="Anatomy of a good short answer"
+  steps={[
+    { title: "Say it in one plain sentence", body: "If a new colleague from another team could repeat it, you got it right. Skip the textbook voice.", cue: "Short beats clever." },
+    { title: "Add a tiny example", body: "Pick something concrete, such as an online shop that wants fewer abandoned baskets. The example proves you can apply the idea.", cue: "One example is enough." },
+    { title: "Tie it to value", body: "Close with why it matters to the business or the user. This is the mindset interviewers look for.", cue: "Value, then stop talking." },
+  ]}
+/>
+
+## Framework or methodology?
+
+The first two questions test a single idea. BABOK is a body of knowledge about the work, while Scrum or Waterfall dictate how a team moves through a project.
+
+<Compare
+  client:visible
+  title="BABOK versus a methodology"
+  rowLabels={["What it is", "What it tells you", "Example of use"]}
+  items={[
+    { title: "BABOK", glyph: "B", color: "var(--calm)", rows: ["A reference guide from the IIBA that gives BAs a common language.", "What business analysis involves: knowledge areas, tasks, techniques, competencies.", "A bank team uses its terms to agree what 'stakeholder requirement' means, whatever process they follow."] },
+    { title: "Methodology", glyph: "M", color: "var(--warm)", rows: ["A prescribed way of running a project, such as Scrum or Waterfall.", "Who does what, in which order, with which meetings and artefacts.", "A hospital app team works in two-week sprints with a daily stand-up."] },
+  ]}
+/>
+
+## Six ideas, six areas
+
+<FlipCards
+  client:visible
+  title="Name it, then say what it is"
+  frontLabel="Term"
+  backLabel="Plain meaning"
+  cards={[
+    { tag: "core concept", front: "Need", back: "A problem or opportunity worth acting on, such as customers waiting days for an account to open." },
+    { tag: "core concept", front: "Change", back: "The deliberate move made in response, such as redesigning onboarding." },
+    { tag: "core concept", front: "Solution", back: "A specific way of satisfying the need, such as an online ID check." },
+    { tag: "core concept", front: "Stakeholder", back: "Anyone with a link to the need, the change or the solution: customers, compliance, call-centre staff." },
+    { tag: "core concept", front: "Value", back: "How worthwhile something is to a stakeholder in a given setting, such as faster approvals or fewer errors." },
+    { tag: "core concept", front: "Context", back: "The surroundings that shape and give meaning to the change: regulation, culture, market, systems." },
+    { tag: "knowledge area", front: "Planning and Monitoring", back: "Deciding how the BA work will be done, with whom, and how it will be tracked and improved." },
+    { tag: "knowledge area", front: "Elicitation and Collaboration", back: "Getting information from people, confirming it, and keeping them engaged." },
+    { tag: "knowledge area", front: "Requirements Life Cycle Management", back: "Looking after requirements after they exist: tracing, changing, prioritising, approving." },
+    { tag: "knowledge area", front: "Strategy Analysis", back: "Understanding the need, the current and desired states, and choosing a change strategy." },
+    { tag: "knowledge area", front: "Requirements Analysis and Design Definition", back: "Shaping raw information into modelled, checked requirements and design options." },
+    { tag: "knowledge area", front: "Solution Evaluation", back: "Judging how well a solution performs and what to do to get more value." },
+  ]}
+/>
+
+<Idea title="Do not say 'phases'">
+  The knowledge areas are not steps one to six. A BA may elicit, analyse and evaluate in the same week. Saying so signals real experience.
+</Idea>
+
+## Requirement types and the verify trap
+
+<Compare
+  client:visible
+  title="Four kinds of requirement, one online-orders example each"
+  rowLabels={["Meaning", "Example", "Does it expire?"]}
+  items={[
+    { title: "Business", glyph: "B", color: "var(--calm)", rows: ["The enterprise goal, the why.", "Reduce abandoned checkouts by a fifth.", "Lives while the goal does."] },
+    { title: "Stakeholder", glyph: "S", color: "var(--hypo)", rows: ["Needs of a specific group, the bridge to the solution.", "Shoppers want to save their basket for later.", "Lives while that group has the need."] },
+    { title: "Solution", glyph: "F", color: "var(--green)", rows: ["What the solution must do (functional) and how well (non-functional).", "The system emails a basket reminder after a day. Pages load within two seconds.", "Lives as long as the solution."] },
+    { title: "Transition", glyph: "T", color: "var(--warm)", rows: ["Temporary needs to move from today to tomorrow.", "Move old customer baskets into the new system and train support staff.", "Disappears after go-live."] },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Verify versus validate"
+  rowLabels={["The question", "What you check", "Typical failure"]}
+  items={[
+    { title: "Verify", glyph: "V", color: "var(--hypo)", rows: ["Is the requirement written well?", "Clear, complete, consistent, feasible, testable.", "'Fast checkout' cannot be tested, so it fails here."] },
+    { title: "Validate", glyph: "?", color: "var(--green)", rows: ["Is it the right thing to build?", "Real value, matching stakeholder goals and the strategy.", "A flawless requirement for a feature nobody needs fails here."] },
+  ]}
+/>
+
+## Why traceability matters
+
+<Reveal
+  client:visible
+  title="A change request, traced"
+  steps={[
+    { title: "A request arrives", body: "Marketing asks for gift wrapping on orders. Where does it touch what already exists?", cue: "Ask what it connects to." },
+    { title: "Follow the links", body: "Traceability links connect needs, requirements, designs and tests. Walking them shows the checkout page, the packing report and two test cases are affected.", cue: "Impact analysis." },
+    { title: "Spot the gaps", body: "The same links show a stakeholder need that no requirement covers, and a screen nobody asked for. Coverage works both ways.", cue: "Missing and extra work." },
+    { title: "Decide with facts", body: "With cost, risk and value in view, the change goes through the agreed approval route instead of slipping in.", cue: "Change control." },
+  ]}
+/>
+
+## Your turn
+
+<QuizDeck
+  client:visible
+  id="ba-concepts-quiz"
+  title="Concepts quiz"
+  hint="Eight questions. You see why straight after each answer."
+  questions={[
+    { q: "A colleague says BABOK is the process your team must follow. What is the best correction?", options: ["It is right, BABOK is a methodology", "It is a knowledge framework that describes the work, not a fixed process", "It is only a certification syllabus", "It is a software tool"], answer: 1, why: "BABOK describes what business analysis involves. Methodologies such as Scrum or Waterfall prescribe sequences." },
+    { q: "Which set lists the six BACCM concepts?", options: ["Need, change, solution, stakeholder, value, context", "Plan, elicit, analyse, design, test, deliver", "Business, stakeholder, solution, transition, risk, value", "Scope, time, cost, quality, risk, people"], answer: 0, why: "The other lists are a made-up sequence, a mix of requirement types, and the classic project management constraints." },
+    { q: "Staff need temporary training and a data migration to move to a new HR portal. Which requirement type is that?", options: ["Business", "Functional", "Non-functional", "Transition"], answer: 3, why: "Transition requirements are needed only to get from the current to the future state." },
+    { q: "'The portal must encrypt employee records at rest.' What kind of requirement is this?", options: ["Functional", "Non-functional", "Transition", "Business"], answer: 1, why: "It describes a quality or constraint on the solution, not a behaviour a user triggers." },
+    { q: "A requirement says 'the system should be user friendly'. Which activity catches the weakness?", options: ["Verification, because it cannot be tested", "Validation, because it has no value", "Elicitation", "Transition planning"], answer: 0, why: "Vague wording is a quality problem with the requirement itself, which verification checks." },
+    { q: "A team perfectly specifies a feature, then learns no customer wants it. Which check was skipped?", options: ["Verify", "Validate", "Trace", "Baseline"], answer: 1, why: "Validation asks if it delivers value and fits stakeholder goals." },
+    { q: "Which knowledge area is mainly about managing requirements after they have been found?", options: ["Elicitation and Collaboration", "Strategy Analysis", "Requirements Life Cycle Management", "Solution Evaluation"], answer: 2, why: "Tracing, maintaining, prioritising, assessing changes and approval are its tasks." },
+    { q: "When can Solution Evaluation happen?", options: ["Only after the final release", "On a live product, a pilot or even a prototype", "Only before development starts", "Only if the project failed"], answer: 1, why: "It judges performance and value of whatever solution exists, in whole or in part." },
+    { q: "What is the main benefit of tracing a change request?", options: ["It makes documents longer", "It shows what else is affected and what need it serves", "It removes the need for approval", "It replaces testing"], answer: 1, why: "Traceability supports impact analysis, coverage checks and change control." },
+  ]}
+/>
+
+<AnswerCards
+  client:visible
+  id="ba-concepts-cards"
+  title="Conceptual answer cards"
+  hint="Say it out loud first, type a short version, then compare with the model and rate yourself."
+  cards={[
+    { q: "What is BABOK and why does it matter?", hint: "Who publishes it, and what problem does it solve?", model: "BABOK is the guide the IIBA publishes as the global reference for business analysis. It matters because it gives BAs on different teams and industries one vocabulary, a set of tasks and a toolbox of techniques. When a bank and a hospital both say 'stakeholder requirement' they mean the same thing, so work is easier to share, compare and hire for." },
+    { q: "Is BABOK a methodology?", hint: "Think what and how.", model: "No. It is a framework of knowledge. It lays out what business analysis involves, such as knowledge areas, tasks and techniques, but not a fixed order of steps. Scrum or Waterfall decide how a team runs the project, and BA tasks slot into either one. That is why I can use the same BABOK ideas on an agile product team and a regulated project." },
+    { q: "Explain BACCM and its six concepts.", hint: "Six words, one sentence about how they relate.", model: "The Business Analysis Core Concepts Model gives a shared picture of any analysis. Need, change, solution, stakeholder, value and context are linked, so you cannot define one without touching the others. Example: a need for faster account opening, a change to onboarding, a solution such as online ID checks, stakeholders in compliance and sales, value in time saved, and a context of strict regulation. If the regulation shifts, the solution and the value both shift." },
+    { q: "Name the six knowledge areas.", hint: "Not a sequence.", model: "Business Analysis Planning and Monitoring, Elicitation and Collaboration, Requirements Life Cycle Management, Strategy Analysis, Requirements Analysis and Design Definition, and Solution Evaluation. They group related tasks and I move between them as the work needs, so a late change might send me from evaluation back to elicitation." },
+    { q: "What is the difference between business, stakeholder, solution and transition requirements?", hint: "Why, who, what, and the temporary bridge.", model: "Business requirements are the enterprise goals, the why, such as cutting order errors. Stakeholder requirements are the needs of a specific group, the bridge between the goal and the system. Solution requirements say what the solution must do, split into functional behaviour and non-functional qualities. Transition requirements are temporary needs for moving over, such as data migration and staff training, and they are dropped once the change is live." },
+    { q: "Functional versus non-functional requirements?", hint: "Behaviour or quality.", model: "A functional requirement describes behaviour, for example a customer can reset a password. A non-functional requirement describes a quality or constraint, for example the reset email arrives within a minute and all data is encrypted. Functional ones tell you what to build, non-functional ones tell you how well it must perform, and they often drive the design just as much." },
+    { q: "What is the difference between a requirement and a design?", hint: "Problem versus how.", model: "A requirement states a need, the problem to solve. A design describes a way to meet it. The line moves with level and role: a screen layout is a design to a business sponsor but a requirement to the developer who must build it. BABOK treats them as a continuum, so I ask which level of need I am talking about." },
+    { q: "Verify versus validate?", hint: "Right way, right thing.", model: "Verifying asks whether we are writing the requirement right: is it clear, complete, consistent, feasible and testable. Validating asks whether we are building the right thing: does it deliver value and line up with stakeholder goals. A vague line like 'the app should be fast' fails verification. A crisp, testable feature nobody needs fails validation. I need both." },
+    { q: "What is Requirements Life Cycle Management and how does it differ from elicitation?", hint: "Find them, then manage them.", model: "It is managing requirements once they exist: tracing them, keeping them current, prioritising, assessing changes and getting approval. Elicitation is finding and confirming the information in the first place. One is about discovering, the other about looking after what was discovered, and in practice they overlap because change keeps arriving." },
+    { q: "What is traceability and why does it matter?", hint: "Links, then three benefits.", model: "Traceability links requirements to each other, to designs and tests, and back to business objectives. It gives impact analysis, so I know what breaks when something changes. It gives coverage, so I can see which needs have no requirement and which features have no need. And it supports change control, because every proposed change can be shown against its source need." },
+    { q: "What is Solution Evaluation and when does it happen?", hint: "Not only at the end.", model: "It assesses how well a solution, or part of one, performs and delivers value, then recommends actions to improve it. It can be done on a live system, a pilot or a prototype, so I can start well before the final release. In an online-orders example I would compare actual checkout completion to the target and recommend changes if it falls short." },
+  ]}
+/>

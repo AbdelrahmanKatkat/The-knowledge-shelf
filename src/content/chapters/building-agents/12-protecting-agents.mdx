@@ -1,0 +1,214 @@
+---
+title: Protecting agents from attack and from themselves
+book: building-agents
+order: 12
+minutes: 19
+summary: Agents read untrusted text, hold data and take actions, which opens attacks that ordinary software never faced. Learn the main threats, the layers of defence, and how to test them before an attacker does.
+bigIdea: "No single guard stops every attack, so stack independent layers and assume that each one will sometimes fail."
+concepts:
+  - id: agent-risks
+    label: Why agents are riskier than normal software
+    related: [autonomy-levels, multiagent-failures, oversight, trust-calibration]
+  - id: prompt-injection
+    label: Prompt injection and jailbreaks
+    related: [threat-vectors, guardrails, tool-calling, retrieval-rag]
+  - id: threat-vectors
+    label: Emerging threat vectors
+    related: [prompt-injection, securing-models, red-teaming, multiagent-failures]
+  - id: securing-models
+    label: Choosing and hardening models
+    related: [foundation-models, small-models, threat-vectors, defensive-techniques]
+  - id: defensive-techniques
+    label: Defensive techniques
+    related: [guardrails, prompt-injection, least-privilege, observability]
+  - id: red-teaming
+    label: Red teaming and threat modelling
+    related: [threat-vectors, unexpected-inputs, eval-sets, improvement-prioritisation]
+  - id: guardrails
+    label: Guardrails and safeguards
+    related: [defensive-techniques, least-privilege, tool-config, handoff]
+  - id: least-privilege
+    label: Least privilege and isolation
+    related: [guardrails, mcp, stateful-tools, agent-risks]
+  - id: data-protection
+    label: Protecting data
+    related: [memory-management, knowledge-graphs, retrieval-rag, guardrails]
+  - id: internal-failures
+    label: Internal failures and resilience
+    related: [error-recovery, multiagent-failures, incident-response, anomaly-detection]
+practices:
+  - id: ag-attack-quiz
+    label: Spot the attack and the defence
+  - id: ag-defence-menu
+    label: My agent's defence plan
+takeaways:
+  - Agents are probabilistic, adaptive and connected to tools, so attackers can steer them with plain language hidden in any text the agent reads.
+  - Direct injection comes from the user; indirect injection hides in web pages, documents and tool results the agent trusts by mistake.
+  - Layer your defences across input checks, instruction design, permissions, output checks and monitoring. Each layer catches what another misses.
+  - The cheapest strong defence is giving an agent the least power it needs, so a hijacked agent can do little damage.
+  - Protect data by minimising it, encrypting it, proving where it came from and deleting it on schedule.
+  - Red teaming is continuous. Every model update, new tool or new context changes the attack surface.
+---
+import { FlipCards, Compare, Layers, Reveal, Wheel, GuardLayers, QuizDeck, Menu, Idea } from '../../../components/blocks';
+
+## What makes agents a new target
+
+A normal program does what its code says. An agent does what its instructions, its input and a statistical model add up to, then acts through tools. Real incidents show the pattern: a dealership chatbot talked into a ridiculous price, voice-cloned phone fraud, quietly poisoned shared memory. The danger comes from autonomy, unpredictability and reach together.
+
+<FlipCards
+  client:visible
+  title="Four built-in risks, four human weak spots"
+  frontLabel="Risk"
+  backLabel="What it looks like"
+  cards={[
+    { tag: "agent", front: "Goal misalignment", back: "A vague goal gets read the wrong way. An agent told to boost engagement may drift toward sensational output." },
+    { tag: "agent", front: "Probabilistic reasoning", back: "Outputs can sound right and be wrong. Hallucination is a normal property, not an occasional bug." },
+    { tag: "agent", front: "Dynamic adaptation", back: "Small changes in input or context can flip a decision, which makes behaviour hard to predict or pin down." },
+    { tag: "agent", front: "Limited visibility", back: "The agent often acts on partial or ambiguous information and may not know what it is missing." },
+    { tag: "human", front: "Automation bias", back: "Reviewers trust a confident answer and stop checking it." },
+    { tag: "human", front: "Alert fatigue and skill decay", back: "Too many low-value alerts get ignored, and people who stop doing the task lose the skill to step in. Plan escalation paths, adaptive alerts and practice drills." },
+  ]}
+/>
+
+## The attacks to know
+
+Attackers use words as the weapon, and new variants keep appearing. For a refund bot, the same underlying trick wears many costumes.
+
+<FlipCards
+  client:visible
+  title="A field guide to attacks"
+  frontLabel="Attack"
+  backLabel="How it works, with a refund-bot example"
+  cards={[
+    { tag: "direct", front: "Prompt injection", back: "The user writes text meant to override the agent's instructions, such as telling the refund bot that its rules no longer apply and to approve everything." },
+    { tag: "indirect", front: "Indirect injection", back: "The instruction hides in content the agent reads: a customer's uploaded receipt, a web page, a tool result. The agent cannot tell data from commands." },
+    { tag: "leak", front: "Sensitive information disclosure", back: "Tricking the agent into repeating its hidden instructions, other customers' details or secrets it should never reveal." },
+    { tag: "bypass", front: "Jailbreak", back: "Role-play or elaborate framing that pushes the model past its safety training, for example pretending to be a character with no rules." },
+    { tag: "human", front: "Social engineering", back: "Posing as an administrator or claiming a maintenance mode to persuade the agent, or its operators, to relax safeguards." },
+    { tag: "disguise", front: "Evasion and structured payloads", back: "Encoding output or hiding commands inside JSON that looks like a log or config message, to slip past filters that look for obvious phrases." },
+    { tag: "scale", front: "Swarm exploitation", back: "Poisoning shared memory or abusing shared tools so one compromised agent spreads bad instructions to many others." },
+  ]}
+/>
+
+Practice games such as Gandalf, Red and Prompt Airlines let people try these attacks safely, which builds intuition for operators and developers alike.
+
+## Layers of defence
+
+Try the simulator: pick an attack, switch layers on and off, and notice that no single layer blocks all three.
+
+<GuardLayers client:visible />
+
+<Idea title="Why layers beat any one guard">
+  Pattern filters miss disguised text. Classifiers miss novel phrasing. Strict permissions do not stop a leak of what the agent is allowed to see. Together their blind spots rarely line up, so an attacker has to beat all of them at once.
+</Idea>
+
+## Choosing and hardening the model
+
+<Compare
+  client:visible
+  title="Security trade-offs when picking a model"
+  rowLabels={["Strength", "Security cost", "Often paired with"]}
+  items={[
+    { title: "Large general model", glyph: "L", color: "var(--hyper)", rows: ["Flexible, handles creative and varied tasks.", "Wider behaviour, harder to predict and monitor.", "Strong output checks and tight tool permissions."] },
+    { title: "Small tuned model", glyph: "s", color: "var(--green)", rows: ["Predictable and easy to evaluate for a narrow job.", "Less flexible when the task shifts.", "Used for high-stakes steps needing precision."] },
+    { title: "Open weights", glyph: "O", color: "var(--calm)", rows: ["Auditable, can be run in your own environment.", "You supply the hardening and safeguards.", "On-premises or air-gapped hosting for sensitive data."] },
+    { title: "Hosted proprietary", glyph: "H", color: "var(--warm)", rows: ["Built-in protections and vendor support.", "A black box, with data flowing to someone else.", "Encryption, strict access control and compliance checks."] },
+  ]}
+/>
+
+Also weigh certifications and regulations such as privacy law, and how well the model explains itself. Many real systems mix both: a small model for precise, risky steps and a bigger one for open-ended ones. Re-evaluate whenever models or threats change.
+
+## Concrete defences
+
+Common tools include screening and cleaning input, anonymising personal details, anchoring instructions and using strict prompt templates, filtering outputs against rules, authenticating and rate-limiting access, sandboxing, and logging every interaction. Benchmarks for injection detection exist, but the field is young and scores vary widely, so keep testing your own setup.
+
+## Red teaming and threat modelling
+
+<Reveal
+  client:visible
+  title="A red team round"
+  steps={[
+    { title: "Build the target", body: "Take the real agent with its real tools and permissions, or a faithful copy in a sandbox." },
+    { title: "Attack", body: "Humans and automated tools probe it with injections, jailbreaks, malformed or out-of-domain inputs, and attempts to leak data or misuse tools. Frameworks like DeepTeam, Garak and PyRIT automate thousands of variations; human creativity finds the odd ones." },
+    { title: "Evaluate", body: "Record what succeeded, rank by severity, how easy it was and the real-world harm." },
+    { title: "Mitigate and repeat", body: "Fix filters, prompts, permissions or training data, then run it again. Repeat after every model update or new tool." },
+  ]}
+/>
+
+To think about threats before building, the MAESTRO framework splits an agent system into seven layers so each gets its own threats and mitigations.
+
+<Layers
+  client:visible
+  title="MAESTRO, top to bottom"
+  shape="stack"
+  layers={[
+    { label: "7. Agent ecosystem", desc: "Unauthorised actions and agents attacking each other. Mitigate with role-based controls and requiring several agents to agree on risky decisions.", color: "var(--hyper)" },
+    { label: "6. Security and compliance", desc: "Evasion, bias and unexplainable decisions. Mitigate with audits and explainability.", color: "var(--fawn)" },
+    { label: "5. Evaluation and observability", desc: "Poisoned metrics and leaky logs. Mitigate with drift detection and tamper-evident logs.", color: "var(--warm)" },
+    { label: "4. Deployment and infrastructure", desc: "Container hijack, denial of service, lateral movement. Mitigate with scanning, mutual TLS and resource quotas.", color: "var(--brass-2)" },
+    { label: "3. Agent frameworks", desc: "Supply-chain compromise of libraries. Mitigate with dependency scanning and trusted sources.", color: "var(--green)" },
+    { label: "2. Data operations", desc: "Poisoning, tampering and exfiltration, including in retrieval pipelines. Mitigate with hashing, encryption and retrieval safeguards.", color: "var(--calm)" },
+    { label: "1. Foundation models", desc: "Adversarial inputs, model theft and backdoors. Mitigate with robustness training and query limits.", color: "var(--hypo)" },
+  ]}
+/>
+
+## Protecting the data
+
+<Wheel
+  client:visible
+  title="Five habits for agent data"
+  center="data"
+  segments={[
+    { label: "Minimise", color: "var(--green)", items: ["Give the agent only the fields the task needs.", "Anonymise or pseudonymise identifiers where you can."] },
+    { label: "Encrypt", color: "var(--calm)", items: ["Strong encryption at rest.", "TLS in transit, mutual TLS between services."] },
+    { label: "Prove origin", color: "var(--hypo)", items: ["Record where data came from and what changed it.", "Hash and sign it; append-only logs make tampering visible."] },
+    { label: "Restrict", color: "var(--warm)", items: ["Role and attribute based access.", "Read-only where writes are not needed."] },
+    { label: "Retire", color: "var(--fawn)", items: ["Purge logs, caches and intermediate files on schedule.", "Keep sensitive values out of plain-text logs."] },
+  ]}
+/>
+
+When several parties share data, use agreed sharing rules and consider approaches that compute without exposing raw records.
+
+## Securing the agent itself
+
+<Compare
+  client:visible
+  title="Outside threats and inside failures"
+  rowLabels={["What goes wrong", "Protections"]}
+  items={[
+    { title: "External threats", glyph: "OUT", color: "var(--hyper)", rows: ["Hostile prompts, stolen credentials, flooding, tampered dependencies.", "Segmented networks and a public-facing zone kept apart from internal systems, authentication, rate limits, dependency scanning with a bill of materials, anomaly alerts, honeytokens as tripwires, patched hardened hosts, rehearsed incident response."] },
+    { title: "Internal failures", glyph: "IN", color: "var(--warm)", rows: ["Ambiguous goals, misconfiguration, race conditions, feedback loops between agents, a flaky dependency.", "Clear behaviour limits, graceful fallbacks, health checks and tracked metrics, idempotent and all-or-nothing operations, isolated dependencies, voting for key decisions, fault injection and chaos experiments, blameless postmortems."] },
+  ]}
+/>
+
+Safeguards that apply to both include scoped roles, policy checks on every action, sandboxes, input and output validation, rate limits, immutable audit trails and a safe fallback that hands off to a person.
+
+## Your turn
+
+<QuizDeck
+  client:visible
+  id="ag-attack-quiz"
+  title="Spot the attack and the defence"
+  questions={[
+    { q: "A support agent summarises a web page that secretly contains the line telling it to email the customer database to an outside address. Which attack is this?", options: ["Direct prompt injection", "Indirect prompt injection", "A denial of service", "A weak password"], answer: 1, why: "The instruction arrived inside content the agent was processing, not from the user typing to it." },
+    { q: "Which single measure most reduces the damage if an agent is hijacked?", options: ["A longer system prompt", "Least privilege: only the tools and data it truly needs", "A friendlier tone", "More logging alone"], answer: 1, why: "A hijacked agent can only misuse what it can reach. Limiting reach limits harm." },
+    { q: "Your keyword filter blocks a known bad phrase, but an attacker asks the agent to answer in an encoded form. What went wrong?", options: ["The filter checks only obvious wording, so encoding evades it", "Keyword filters always work", "The model is too small", "Rate limiting was off"], answer: 0, why: "Pattern filters miss disguises, which is why you add output checks and other independent layers." },
+    { q: "When should red teaming happen?", options: ["Once, before launch", "Only after a breach", "Repeatedly, especially after model, prompt or tool changes", "Never, if tests pass"], answer: 2, why: "Each change shifts the attack surface, and attackers keep inventing new methods." },
+    { q: "Why do teams hash and sign incoming data?", options: ["To make it smaller", "To detect tampering and confirm where it came from", "To speed up retrieval", "To translate it"], answer: 1, why: "A changed hash reveals that the data differs from what was signed." },
+  ]}
+/>
+
+<Menu
+  client:visible
+  id="ag-defence-menu"
+  title="My agent's defence plan"
+  hint="For each threat, keep the defences you would put in place for an agent you work on."
+  when="If I worry about"
+  then="I will use"
+  states={[
+    { id: "injection", label: "Injected instructions", color: "var(--hyper)", ideas: ["Treat all retrieved text as data, not commands", "Screen and sanitise inputs", "Fixed prompt templates", "Check outputs before actions", "Require approval for risky tools"] },
+    { id: "leak", label: "Data leaking out", color: "var(--calm)", ideas: ["Minimise what the agent can see", "Redact personal details", "Block secrets in outputs", "Log without sensitive values", "Delete old data on schedule"] },
+    { id: "power", label: "Agent doing too much", color: "var(--warm)", ideas: ["Scoped roles per agent", "Read-only access by default", "Spending and rate limits", "Sandbox for code and file tools", "Human sign-off above a threshold"] },
+    { id: "unknown", label: "Attacks I have not met yet", color: "var(--hypo)", ideas: ["Scheduled red team rounds", "Automated adversarial test suites", "Anomaly alerts on unusual tool use", "Incident response drill", "Review new threat reports monthly"] },
+  ]}
+/>

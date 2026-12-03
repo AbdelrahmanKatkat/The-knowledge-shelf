@@ -1,0 +1,196 @@
+---
+title: "Watching agents in the wild"
+book: building-agents
+order: 10
+minutes: 18
+summary: "Once an agent is live, you learn from reality or you are surprised by it. See what to measure, how traces and logs tell the story, which tools to pick, how to release safely, and how to spot slow drift."
+bigIdea: "Agent failures are quiet: the reply sounds fine and is wrong. Monitoring is how you notice, and every failure it catches becomes a test."
+concepts:
+  - id: observability
+    label: Observability for agents
+    related: [tracing, metrics-and-logs, eval-lifecycle, anomaly-detection]
+  - id: tracing
+    label: Traces and spans
+    related: [observability, metrics-and-logs, tool-calling, orchestration-frameworks]
+  - id: metrics-and-logs
+    label: Metrics, logs and the stack
+    related: [tracing, observability, cost-monitoring, alerting]
+  - id: anomaly-detection
+    label: Failure versus normal variation
+    related: [observability, drift, alerting, consistency-coherence]
+  - id: drift
+    label: Distribution shift and drift
+    related: [anomaly-detection, feedback-collection, continuous-learning, unexpected-inputs]
+  - id: cost-monitoring
+    label: Cost and token monitoring
+    related: [metrics-and-logs, design-tradeoffs, alerting]
+  - id: alerting
+    label: Alerting
+    related: [metrics-and-logs, incident-response, anomaly-detection]
+  - id: incident-response
+    label: Incident response and release safety
+    related: [alerting, shadow-deployments, deployment-readiness, ab-testing]
+  - id: metric-ownership
+    label: Metric ownership across teams
+    related: [observability, alerting, oversight]
+practices:
+  - id: ag-alert-playbook
+    label: My alert playbook
+  - id: ag-observe-ready
+    label: Is my agent observable?
+takeaways:
+  - "Monitor two layers: ordinary service health (latency, errors, uptime) and meaning (was the intent understood, was the right tool picked, did it invent facts, did the user give up)."
+  - "A trace is the full story of one request as nested timed steps. Attach just enough context to each step to find the cause later, and strip private data before export."
+  - "Ask first whether a bad output is a real defect or normal variation: rerun it, compare with a baseline, then decide."
+  - "Release safely with shadow mode (new version runs unseen) and canaries (a small share of real users), with rollback ready."
+  - "Drift is slow: track input and output distributions with simple statistics and alert on thresholds."
+  - "Metrics need owners from product, ML and operations together. Every captured failure should be added to the test set."
+---
+import { Layers, Reveal, Compare, FlipCards, Menu, Checklist, Idea } from '../../../components/blocks';
+
+## Why agents need their own kind of watching
+
+A classic service fails loudly: a crash, a timeout. An agent fails softly. A tool call succeeds but triggers a chain of errors, a fluent answer is false, a plan half works and misses the goal. Because you cannot pre-test every user message, production is where the remaining surprises show up. The good news is that each one can be turned into a test.
+
+<Layers
+  client:visible
+  title="What to measure, layer by layer"
+  shape="stack"
+  hint="Click a layer. Outer layers are cheap and familiar; inner ones are about meaning."
+  layers={[
+    { label: "Infrastructure", desc: "CPU and memory, uptime, and request latency at the median and at the slow tail. Answers: is the service healthy? A slow tail often means retries or oversized prompts.", color: "var(--hypo)" },
+    { label: "Workflow", desc: "Task success rate, tool call failures, retries, fallbacks, rate-limit hits, token use per task. A sudden jump in retries or tokens usually points at a broken tool or a looping plan.", color: "var(--green)" },
+    { label: "Output quality", desc: "Hallucination indicators, input and output length, and how far today's inputs have moved from a baseline. These need a scoring model or a critic step to produce.", color: "var(--warm)" },
+    { label: "User signals", desc: "Rephrasing rate (was I understood the first time?), abandonment, thumbs up or down. Cheap to log and an early sign of friction.", color: "var(--fawn)" },
+  ]}
+/>
+
+<Idea title="Use the pipeline you already have">
+  Agent metrics can live beside service metrics on the same dashboards. Extend your current logging stack first, and add specialist tools only for needs it cannot meet, such as built-in scoring of model outputs.
+</Idea>
+
+## Failure, or just variation?
+
+Because outputs differ run to run, not every poor answer is a bug. A short decision path keeps you from chasing noise and from ignoring real decay.
+
+<Reveal
+  client:visible
+  title="Is this really a failure?"
+  hint="Step through the questions you ask of one suspicious output."
+  steps={[
+    { title: "Did it meet the success bar?", body: "Score it against your criteria, say an eval score above a set line. If yes, no action; keep watching trends.", cue: "Passing outputs still feed the trend charts." },
+    { title: "Does it fail again?", body: "Rerun the same input several times. If it fails nearly every time, you have a systematic defect for engineers to fix.", cue: "A failure that repeats is a bug, not luck." },
+    { title: "Is it inside the usual spread?", body: "If it fails only sometimes, compare confidence and output behaviour with the baseline. Inside the normal range means expected variation: note it and watch for drift.", cue: "Do not alarm the team over ordinary noise." },
+    { title: "Outside the range?", body: "Outside it, treat it as an anomaly. Check whether the inputs have shifted, then choose a response such as a guardrail, a prompt change or retraining.", cue: "Every confirmed failure goes into the regression set." },
+  ]}
+/>
+
+## Traces, logs and what to put in them
+
+A trace is one request seen from start to finish as a tree of timed steps, called spans: understand the question, plan, call a tool, write the answer. Instrumenting each step of an agent is cheap, because agent frameworks already split work into named steps. Common standards (OpenTelemetry) let one set of instrumentation feed many tools.
+
+<FlipCards
+  client:visible
+  title="Traces, logs and metrics"
+  frontLabel="Signal"
+  backLabel="What it tells you"
+  cards={[
+    { tag: "one request", front: "Traces", back: "One request as nested timed spans with attributes. Answers: where did the time go, and which step failed? Stored in a trace backend such as Tempo or Jaeger." },
+    { tag: "events", front: "Logs", back: "Structured events (JSON lines) such as tool invoked or fallback fired. Carry the trace ID so you can jump from a log line to its trace. Loki, or Elasticsearch for heavy search." },
+    { tag: "numbers over time", front: "Metrics", back: "Aggregated counts and rates. Answers: is it getting worse, and how often? They drive alerts. Prometheus feeding Grafana dashboards is the usual pair." },
+  ]}
+/>
+
+What belongs on a span? The tool name and result status, token counts, model latency, prompt version, a request or session ID, feature flag, and any evaluation or hallucination score. Too little and you cannot find the cause; too much and it becomes noise. Logs often contain private user text, so mask or hash personal data before export and keep sensitive backends behind strict role-based access.
+
+## Choosing a stack
+
+<Compare
+  client:visible
+  title="Open source stack options"
+  rowLabels={["Key strength", "Best for", "Cost to you"]}
+  items={[
+    { title: "Grafana + Loki + Tempo", glyph: "G", color: "var(--brass-2)", rows: ["Mix-and-match building blocks with strong dashboards.", "Teams extending existing operations monitoring.", "Several components to run; steeper for non-infra people."] },
+    { title: "ELK", glyph: "E", color: "var(--hypo)", rows: ["Powerful full-text and vector search, built-in anomaly jobs.", "Large log volumes and teams already using it.", "Heavy on memory, many moving parts."] },
+    { title: "Arize Phoenix", glyph: "Φ", color: "var(--warm)", rows: ["Tracing plus built-in evaluators, notebook friendly.", "Developers iterating on agent quality.", "Smaller production scale, not a full ops stack."] },
+    { title: "SigNoz", glyph: "S", color: "var(--green)", rows: ["One app for metrics, traces and logs, native to OpenTelemetry.", "Startups and small ML teams.", "Fewer plug-ins, plainer charts."] },
+    { title: "Langfuse", glyph: "L", color: "var(--fawn)", rows: ["Built for model apps: prompts, token cost, scoring, session replay.", "Semantic monitoring of agents.", "Weak on server-level metrics; pair with another tool."] },
+  ]}
+/>
+
+Practical rule: if your company already pays for a logging platform, extend it with agent signals and reach for a specialised tool only when you need model-aware scoring or search it cannot give.
+
+## Dashboards and alerts
+
+A useful agent dashboard shows tokens per agent per hour, slow-tail latency for tool calls and planning, task success by workflow or prompt version, fallback rate, and a drift indicator over user queries. Alerts turn charts into action: for example, hallucination rate above a few percent over half an hour, the same session looping on retries, or a key tool getting much slower than usual. Route them to chat or a paging tool, and add an error tracker for stack traces inside model and tool calls. All-in-one agent platforms exist if you prefer less assembly, at the price of dependence on one vendor.
+
+## Releasing safely, and healing
+
+<FlipCards
+  client:visible
+  title="Four patterns around change"
+  frontLabel="Pattern"
+  backLabel="How it works"
+  cards={[
+    { tag: "no user exposure", front: "Shadow mode", back: "The new version receives the same real inputs as the live one, but its answers are only logged. Share a request ID, then compare tool choice, latency, tokens and hallucination rate side by side." },
+    { tag: "small exposure", front: "Canary release", back: "A small slice of users, say one in twenty, gets the new version. Tag every metric by version, watch for regressions, widen if healthy, roll back at once if not." },
+    { tag: "learn from breakage", front: "Regression trace collection", back: "Export failed traces into the test suite so a fixed bug stays fixed. Export great successes too, as golden examples." },
+    { tag: "agent reads telemetry", front: "Self-healing", back: "The agent notices repeated tool failure, slow responses or high uncertainty and switches to a simpler plan, skips optional steps, adds a caveat or hands off to a person. Log each fallback." },
+  ]}
+/>
+
+## Slow drift
+
+Distribution shift means the world your agent sees changes: users adopt new words, an API changes its output, a model is updated. Nothing crashes; quality just fades. Simple statistics catch it.
+
+<Compare
+  client:visible
+  title="Three drift detectors"
+  rowLabels={["Works on", "Idea", "Rule of thumb"]}
+  items={[
+    { title: "KS test", glyph: "KS", color: "var(--hypo)", rows: ["Numbers such as query length or latency.", "Finds the biggest gap between two cumulative curves, today versus a baseline.", "A gap near a tenth with a small p-value is worth an alert."] },
+    { title: "KL divergence", glyph: "KL", color: "var(--warm)", rows: ["Word or token frequency distributions.", "Measures how surprising the new distribution is given the old one. It is not symmetric.", "Larger values mean bigger change; set your own line from history."] },
+    { title: "PSI", glyph: "Ψ", color: "var(--green)", rows: ["Categories or bins, such as how often each tool is used.", "Sums how far each category share moved.", "Under 0.1 stable; 0.1 to 0.25 watch; above 0.25 act."] },
+  ]}
+/>
+
+Other signals: a sharp drop in accuracy over a day, more abandonment, a surge in retries, or lower similarity between new query embeddings and the baseline. Short-lived blips may need only a threshold tweak; lasting shifts call for retraining or adapting to the new interface. Confirm a fix with an experiment rather than hope.
+
+## Who owns each number?
+
+Agent behaviour crosses team lines. A slow plan is a prompt choice by product, a model setting by ML, and a capacity matter for operations. So share dashboards tagged by version and feature, review telemetry together after launches, and name an accountable owner for each metric (for example product for task success, ML for hallucination and drift, operations for reliability and spend). Hold model latency to the same bar as any other service.
+
+## Your turn
+
+<Menu
+  client:visible
+  id="ag-alert-playbook"
+  title="My alert playbook"
+  hint="For each symptom, list the first things you would check or do."
+  when="When I see"
+  then="I will first"
+  states={[
+    { id: "latency", label: "Latency creeping up", color: "var(--hypo)", ideas: ["Open a slow trace and find the longest span", "Check for extra retries or very long prompts", "Compare the new version tag with the old", "Skip optional reasoning steps under load"] },
+    { id: "halluc", label: "Hallucination score rising", color: "var(--hyper)", ideas: ["Check whether the knowledge source went stale", "Add or tighten a grounding step", "Route low-confidence answers to a person", "Add the bad examples to the eval set"] },
+    { id: "loops", label: "Retry loops in sessions", color: "var(--warm)", ideas: ["Find the tool whose failure rate jumped", "Cap attempts and fall back to asking the user", "Look for a changed API response", "Alert when one session retries more than a few times"] },
+    { id: "abandon", label: "Users giving up", color: "var(--fawn)", ideas: ["Read the traces from abandoned sessions", "Check whether the agent asks too many questions", "Look at rephrasing rate for intent confusion", "Simplify or shorten the flow"] },
+    { id: "drift", label: "Inputs drifting", color: "var(--green)", ideas: ["Run the distribution tests on a fresh window", "Review new phrases or topics in the logs", "Update prompts or parsing, or retrain if it persists", "Validate with a small experiment"] },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="ag-observe-ready"
+  title="Is my agent observable?"
+  items={[
+    "Every request has an ID that appears in traces and logs.",
+    "Each step (plan, tool call, model call) is a span with tool, status, tokens and latency.",
+    "Private data is masked before it leaves the app, and access is restricted.",
+    "I track both service health and meaning (success, fallbacks, hallucination, abandonment).",
+    "Alerts exist for loops, slow tools and quality drops, and they reach a person.",
+    "New versions can run in shadow or as a canary, and rollback is rehearsed.",
+    "Failed traces flow into the regression set.",
+    "Each metric has a named owner, and teams review the data together.",
+  ]}
+  reflect="The blind spot in my setup today, and who could close it:"
+/>

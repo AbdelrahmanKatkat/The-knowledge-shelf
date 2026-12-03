@@ -1,0 +1,180 @@
+---
+title: Designing the Experience People Trust
+book: building-agents
+order: 3
+minutes: 17
+summary: "Choose the right interface (text, graphical, voice, video or a mix), give users an autonomy slider, design for real-time and background work, keep context, show what the agent can do, admit uncertainty, ask when unsure, and fail gracefully."
+bigIdea: "Capability is only half of an agent. Whether people use it depends on whether they can tell what it can do, steer how much it does alone, and recover when it gets things wrong."
+concepts:
+  - id: interaction-modes
+    label: Interaction modalities
+    related: [multimodal-interfaces, autonomy-levels, agent-kinds, collaboration-modes]
+  - id: multimodal-interfaces
+    label: Combining modalities
+    related: [interaction-modes, context-retention, memory-types, agent-kinds]
+  - id: autonomy-slider
+    label: The autonomy slider
+    related: [autonomy-levels, oversight, trust-calibration, collaboration-modes, handoff]
+  - id: sync-async
+    label: Synchronous and asynchronous experiences
+    related: [interaction-modes, context-retention, alerting, handoff]
+  - id: context-retention
+    label: Context and personalisation
+    related: [memory-types, context-window, memory-management, note-taking, ux-trust]
+  - id: transparency
+    label: Capabilities, confidence and questions
+    related: [ux-trust, feedback-and-control, hallucination-checks, trust-calibration]
+  - id: ux-trust
+    label: Trust through predictability
+    related: [transparency, error-recovery, consistency-coherence, trust-calibration]
+  - id: feedback-and-control
+    label: Feedback and control
+    related: [autonomy-slider, feedback-collection, oversight, guardrails]
+  - id: error-recovery
+    label: Failing gracefully
+    related: [ux-trust, planning-failures, incident-response, handoff]
+practices:
+  - id: ag-autonomy-grid
+    label: Autonomy against stakes
+  - id: ag-failure-message
+    label: Write a graceful failure
+takeaways:
+  - "Match the modality to the task: text for traceable and asynchronous work, graphical interfaces for structure and status, voice for hands-free use, video for expressive presence, and often a blend."
+  - "An autonomy slider (manual, ask, agent) lets users set how much the agent does alone, and the right setting changes with trust, stakes and workload."
+  - "Real-time agents need brevity and quick replies. Background agents need status, timelines and good summaries. Proactive messages must be relevant, well timed and controllable."
+  - "Context is part of the experience. Users should never repeat themselves, and personalisation should be transparent and resettable."
+  - "Tell users what the agent can do, signal confidence honestly, ask focused questions when input is ambiguous, and fail with an explanation, a next step and preserved progress."
+---
+import { Compare, Reveal, Layers, FlipCards, QuadGrid, Journal, Idea } from '../../../components/blocks';
+
+## Pick the channel for the job
+
+An agent's interface shapes what people believe it can do. Each channel has a sweet spot, and a recurring weakness to design around.
+
+<Compare
+  client:visible
+  title="Four interaction modalities"
+  hint="Tap a column to compare. None wins everywhere."
+  rowLabels={["Shines when", "Watch out for", "Design move"]}
+  items={[
+    { title: "Text", glyph: "Aa", color: "var(--calm)", rows: ["Clarity, searchable records and asynchronous chats, such as support bots and AI-powered terminals.", "Discoverability. Nothing shows the user what to ask, so a request outside scope meets a blank refusal.", "Greet with what you can do, offer quick replies, and keep answers short, with a human fallback."] },
+    { title: "Graphical", glyph: "▦", color: "var(--green)", rows: ["Structured, multistep work: dashboards, workflow builders, coding editors with an assistant panel.", "Cluttered screens, device differences, and too many generated elements in generative layouts.", "Prioritise what is shown, update in real time and let users approve or override with a click."] },
+    { title: "Voice", glyph: "◖", color: "var(--warm)", rows: ["Hands-free moments such as driving or cooking, and for users who cannot easily type or see.", "Slow for dense information, and awkward when people interrupt or correct themselves mid-sentence.", "Handle interruptions and revisions smoothly, keep options to a few, and send the detail as text."] },
+    { title: "Video", glyph: "◉", color: "var(--hyper)", rows: ["Expressive, human presence for tutoring, training, sales and telehealth.", "Bandwidth, lag, the uncanny valley and extra privacy worries.", "Use only where expression adds real value, and be open about what is captured."] },
+  ]}
+/>
+
+<Idea title="Speed of the channel">People speak at roughly 150 to 180 words a minute but read at 250 to 300 and skim much faster. That is why a voice agent should summarise aloud and send the full detail to a screen.</Idea>
+
+Real journeys cross channels. A user might ask by voice while driving, continue by text on the walk in, then open a dashboard at the desk. The agent must carry state across all three and adapt its style to each, with brief spoken summaries and fuller written output.
+
+## Let the user turn the autonomy dial
+
+How much should the agent do without asking? The honest answer is that it depends on the person, the task and the day, so give users a slider instead of choosing for them.
+
+<Reveal
+  client:visible
+  title="Manual, Ask, Agent"
+  hint="The same three modes work in a code editor or a support desk."
+  steps={[
+    { title: "Manual", body: "The person does everything. In an editor, no suggestions appear. In support, humans answer every query and the model stays out of the front line.", cue: "Full control, no speed-up." },
+    { title: "Ask (assisted)", body: "The agent proposes and the person approves. It drafts a reply with the policy reference, and the human edits and sends it.", cue: "Faster, with judgement still human." },
+    { title: "Agent", body: "The agent acts on its own for routine work, such as password resets or standard fixes, notifies the person and escalates sensitive cases.", cue: "Fastest, needs earned trust." },
+    { title: "Design rules", body: "Label the levels in plain words and explain what each means. Make switching effortless. Keep behaviour predictable at each level, with status updates even in full autonomy. Spell out risks and benefits, and confirm before enabling full autonomy on critical tasks.", cue: "The slider is a trust-building feature, not decoration." },
+    { title: "Let trust move it", body: "Suggest a step up once the agent has proved itself, for example after several good results in assisted mode. Preferences are not fixed: they shift with stakes, familiarity and workload.", cue: "One size fits nobody." },
+  ]}
+/>
+
+<QuadGrid
+  client:visible
+  id="ag-autonomy-grid"
+  title="Autonomy against stakes"
+  hint="Place tasks from your own work in the grid. High stakes with low trust should stay close to manual."
+  xLabel="Trust in the agent for this task"
+  yLabel="Stakes if it is wrong"
+  quads={[
+    { label: "High stakes, low trust", color: "var(--hyper)", prompt: "Keep manual or ask-first. What tasks live here, and what would you need to see before moving them?" },
+    { label: "High stakes, high trust", color: "var(--warm)", prompt: "Agent mode with strong notifications and an easy undo. Which tasks have earned this, and how would you notice a slip?" },
+    { label: "Low stakes, low trust", color: "var(--calm)", prompt: "Assisted mode is cheap to try here. Which tasks could build your confidence?" },
+    { label: "Low stakes, high trust", color: "var(--green)", prompt: "Let the agent run. What chores could you hand over today?" },
+  ]}
+/>
+
+## Now or later
+
+Some agents answer in the moment, others work in the background and report back. Decide which each experience is, so nobody stares at a spinner.
+
+<Compare
+  client:visible
+  title="Real-time against background agents"
+  hint="Both are valid. The mistake is not choosing."
+  rowLabels={["Priorities", "Typical tools", "Failure to avoid"]}
+  items={[
+    { title: "Synchronous", glyph: "⚡", color: "var(--hyper)", rows: ["Low latency, brevity, clear turn-taking, and keeping the thread without repeated questions.", "Typing indicators, progress cues, clarifying questions when unsure.", "Long pauses and risky guesses that derail the exchange."] },
+    { title: "Asynchronous", glyph: "✉", color: "var(--calm)", rows: ["Visible status, when to expect an update, and context kept across long gaps.", "Notifications, timelines, a concise summary when the work finishes.", "Silence that leaves the user wondering whether anything is happening."] },
+    { title: "Proactive nudges", glyph: "!", color: "var(--warm)", rows: ["Relevance and timing, based on what the user is doing and how urgent the news is.", "User control over frequency, channel and escalation thresholds.", "Alerts in the middle of an important meeting, or noise with no real value."] },
+  ]}
+/>
+
+## Remembering without creeping
+
+Memory is a UX feature. People judge an agent as attentive or forgetful by whether they have to repeat themselves, and as creepy or helpful by what it chooses to remember.
+
+<Layers
+  client:visible
+  title="Layers of context"
+  hint="Each layer adds continuity and a new responsibility."
+  shape="stack"
+  layers={[
+    { label: "Session memory", desc: "Details of the current exchange, such as the instruction you gave a moment ago. Needs clear session boundaries and a graceful fallback: if the thread is lost, ask rather than guess.", color: "var(--calm)" },
+    { label: "Persisted state", desc: "Progress saved outside the process, tied to an account or a session token. It survives restarts, balances load and lets users resume after hours or days. Client-side context is quick but fades across devices, server-side supports continuity, and a hybrid often feels best.", color: "var(--green)" },
+    { label: "Preferences and patterns", desc: "Remembered settings, adapted tone and length, and anticipated needs. Personalisation should feel natural but never hidden.", color: "var(--warm)" },
+    { label: "Privacy and reset", desc: "Be open about what is stored and why, avoid hoarding detail, handle personal data securely, and let users reset or override what the agent has learned.", color: "var(--hyper)" },
+  ]}
+/>
+
+## Be honest about what you can do and how sure you are
+
+Four small habits make an agent feel trustworthy. Flip each to see what good looks like.
+
+<FlipCards
+  client:visible
+  title="Honest agents"
+  hint="Front is the habit, back is how to do it."
+  cards={[
+    { front: "Show capabilities", back: "Offer suggested-action buttons, a first-run walkthrough, capability cards or a sidebar, and live suggestions as the user types. In voice, list only a few options at a time.", tag: "discoverable" },
+    { front: "Signal confidence", back: "Say it in words, show it with icons or meters, or soften a firm answer into a suggestion when unsure. Do not sound certain when you are not, and do not hedge on trivia.", tag: "calibrated" },
+    { front: "Ask for guidance", back: "When a request is ambiguous, ask a focused question and explain why. Reuse what the user already said, and sequence questions so there is no interrogation. A travel agent asks one-way or return and the dates, not ten things at once.", tag: "clarify" },
+    { front: "Fail gracefully", back: "Admit the problem, explain simply, keep progress, offer next steps such as escalation, switch channel when voice fails, apologise like a person, and log the failure so it can be fixed.", tag: "recover" },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="ag-failure-message"
+  title="Write a graceful failure"
+  hint="Draft the words your agent says when things go wrong. Stored on this device only."
+  prompts={[
+    "Your agent cannot find the order a customer asked about. Write the message: what happened, and what can the customer do next?",
+    "A voice agent has misheard the same request three times. What does it say, and how does it change channel?",
+    "A task failed halfway through five steps. How do you tell the user what was saved so they do not start again?",
+    "What will you log about each failure so the team can learn from it?",
+  ]}
+/>
+
+## Trust is earned in drops
+
+Trust builds slowly and breaks fast. Two things earn it: transparency, so users understand the agent, and predictability, so they can anticipate it.
+
+<Reveal
+  client:visible
+  title="Building trust step by step"
+  hint="Transparency without overload, then predictability."
+  steps={[
+    { title: "Explain, briefly", body: "Say why a request was declined, how an instruction was read, or how a recommendation was reached. That also helps users write better instructions. Show enough to feel confident, not every reasoning step.", cue: "Visibility, not a flood." },
+    { title: "Behave consistently", body: "Similar situations should get similar responses. Cautious in one case and overconfident in a near-identical one makes users doubt the system. Where variation is unavoidable, say the answer is uncertain or context dependent.", cue: "Predictable beats occasionally brilliant." },
+    { title: "Handle edge cases the same way", body: "Incomplete data, conflicting instructions and ambiguous input should always meet one of three responses: a clarifying question, a neutral fallback or an escalation.", cue: "Edge cases get a plan." },
+    { title: "Stay up when things break", body: "If an external service drops, tell the user, say why and suggest a next step instead of failing silently or inventing an answer. Keep state across interruptions.", cue: "No silent failures." },
+    { title: "Keep your promises", body: "Overpromising damages trust more than admitting limits up front. If the agent says it can do something, it should do it every time.", cue: "Say less, deliver always." },
+  ]}
+/>

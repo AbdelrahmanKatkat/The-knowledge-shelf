@@ -1,0 +1,179 @@
+---
+title: Designing Your First Agent System
+book: building-agents
+order: 2
+minutes: 18
+summary: "Scope a narrow first agent, choose its model, tools, memory and orchestration, weigh the trade-offs between speed, cost, accuracy and reliability, pick single or multiple agents, and build iteratively with evaluation from the start."
+bigIdea: "Start with one small, testable slice, then design on purpose. Every choice trades speed, cost, accuracy and reliability against each other, and evaluation is how you find out whether a choice paid off."
+concepts:
+  - id: agent-components
+    label: Core components
+    related: [agent-definition, tool-calling, memory-types, planner-executor, orchestration-frameworks]
+  - id: first-agent-scope
+    label: Scoping a first agent
+    related: [agent-use-cases, iterative-design, eval-sets, agent-canvas]
+  - id: model-selection
+    label: Choosing a model
+    related: [foundation-models, small-models, fine-tuning, design-tradeoffs, cost-monitoring]
+  - id: design-tradeoffs
+    label: Design trade-offs
+    related: [model-selection, cost-monitoring, multiagent-patterns, deployment-readiness, evaluation-strategy]
+  - id: single-agent-patterns
+    label: Single-agent architecture
+    related: [multiagent-patterns, agent-vs-workflow, topologies, agent-components]
+  - id: multiagent-patterns
+    label: Multiagent architecture
+    related: [single-agent-patterns, multiagent-motivation, coordination-patterns, topologies, multiagent-failures]
+  - id: iterative-design
+    label: Iterative design
+    related: [evaluation-strategy, shadow-deployments, improvement-prioritisation, first-agent-scope]
+  - id: evaluation-strategy
+    label: Evaluation strategy
+    related: [eval-lifecycle, eval-sets, component-evals, holistic-evals, feedback-collection]
+  - id: agent-canvas
+    label: The agent design canvas
+    related: [first-agent-scope, agent-components, evaluation-strategy, deployment-readiness]
+practices:
+  - id: ag-agent-canvas
+    label: Agent design canvas
+  - id: ag-design-quiz
+    label: Design choices quiz
+takeaways:
+  - "Scope is a balance. Too narrow and the agent has no impact, too broad and edge cases drown you, too vague and you can never tell whether it worked."
+  - "An agent system has four core parts: a model that decides, tools that act, memory that holds context, and orchestration that sequences the steps."
+  - "Speed, cost, accuracy and reliability pull against each other. Route simple requests to small models and keep the large one for hard cases."
+  - "Start with a single agent. Multiple agents add specialisation and parallelism but cost more tokens, more coordination and more ways to fail."
+  - "Prototype, test, collect feedback and repeat, then roll out in phases. An untested agent is an untrusted agent."
+---
+import { Cycle, Layers, Compare, Reveal, FlipCards, QuizDeck, TradeoffLab, AgentCanvas, Idea } from '../../../components/blocks';
+
+## Start with a slice, not a vision
+
+Nobody begins with a design document. They begin with a messy problem and an API key. A good first project is narrow enough to build quickly, yet useful enough to matter. Picture an online shop whose support team spends hours reading emails that ask to cancel an order, refund a damaged item or change an address.
+
+<Cycle
+  client:visible
+  title="One support request, end to end"
+  hint="The slice is small and concrete: a message and an order record in, a tool call and a confirmation out."
+  center="Cancel order"
+  steps={[
+    { label: "Receive", desc: "A customer writes: please cancel my order, I found it cheaper elsewhere. The system attaches the order record." },
+    { label: "Decide", desc: "The model reads the message plus the order and chooses a tool, here cancel_order, rather than just replying." },
+    { label: "Act", desc: "Orchestration code calls the real backend with the order number the model extracted." },
+    { label: "Confirm", desc: "The model sees the tool result and writes a short confirmation to the customer." },
+    { label: "Check", desc: "A test asserts the right tool was called with the right order number and a clear confirmation went out." },
+  ]}
+/>
+
+Scope is a balancing act: cancellations only would miss refunds and address changes, but automate everything would drown the team in billing disputes and product advice. A vague goal like improve satisfaction can never be marked done. A bounded workflow has concrete inputs, structured outputs and a tight feedback loop.
+
+## The four core components
+
+Every agent system, from the cancel-order bot to a research assistant, is built from the same four layers. Tap each to see what it decides.
+
+<Layers
+  client:visible
+  title="Anatomy of an agent system"
+  hint="Outer layers act on the world, inner layers decide."
+  shape="rings"
+  centerLabel="Agent"
+  layers={[
+    { label: "Orchestration", desc: "Sequences the work: which skill next, what to do when something fails, and when to stop. Plans are often built a few steps at a time and revised as results arrive.", color: "var(--warm)" },
+    { label: "Memory", desc: "Short-term memory holds the current task, usually as a sliding window of recent messages. Long-term memory keeps preferences and history in a database. Good memory also forgets stale facts.", color: "var(--green)" },
+    { label: "Tools", desc: "Local tools run your own logic, API tools reach other services, and MCP-style tools supply standard context. Build each as a self-contained module you can replace.", color: "var(--hypo)" },
+    { label: "Model", desc: "The decision maker. It reads the situation, picks actions and writes the reply. Its size, modality and openness shape cost, speed and quality.", color: "var(--hyper)" },
+  ]}
+/>
+
+## Choosing the model
+
+Model choice is not one-off. It depends on how hard the task is, which inputs it must handle, your cost and latency limits, and whether you need to host or tune it yourself.
+
+<Compare
+  client:visible
+  title="Model choices side by side"
+  hint="Tap a column. Most real systems mix them."
+  rowLabels={["Strong at", "Costs you"]}
+  items={[
+    { title: "Large flagship", glyph: "L", color: "var(--hyper)", rows: ["Open-ended, ambiguous, multistep work with nuance.", "Higher price per token, more delay, usually cloud only."] },
+    { title: "Small or distilled", glyph: "s", color: "var(--green)", rows: ["Well-defined, repetitive jobs where speed and price matter, such as our cancel-order bot.", "Weaker on hard reasoning and rare cases."] },
+    { title: "Multimodal", glyph: "◉", color: "var(--warm)", rows: ["Combining text, images and audio, such as reading a photo of a broken mug.", "More complexity, slower than text-only."] },
+    { title: "Open weight", glyph: "⌂", color: "var(--calm)", rows: ["Privacy, regulation, full control and the option to fine-tune on private infrastructure.", "You run the servers and carry engineering overhead."] },
+    { title: "Hosted proprietary", glyph: "☁", color: "var(--fawn)", rows: ["Quick start, managed scaling and strong general quality.", "Limited customisation, and bills grow with usage."] },
+  ]}
+/>
+
+<Idea title="Model routing">Send each request to the cheapest model that can handle it. A small model answers routine questions, a larger one takes the rare hard case. Benchmark scores are a guide only, so compare models on your own task and look at price per unit of quality.</Idea>
+
+## The trade-off triangle that is really a square
+
+Four forces pull against each other: speed, cost, accuracy and reliability. Raising one usually costs another. Move the sliders, try the presets and see which combinations are even achievable.
+
+<TradeoffLab client:visible />
+
+<Reveal
+  client:visible
+  title="What each force demands"
+  hint="Step through the engineering behind each trade-off."
+  steps={[
+    { title: "Speed against accuracy", body: "Real-time work such as trading cannot wait. Legal or medical analysis can. A hybrid answers fast and approximately first, then follows with a checked answer.", cue: "Fast draft, slower verified reply." },
+    { title: "Scale", body: "Share expensive hardware by allocating it on demand, queue lower-priority work, run tasks asynchronously, balance load across machines, and burst into the cloud at peak.", cue: "Adding machines is not enough, use them well." },
+    { title: "Reliability", body: "Detect failures and recover, duplicate critical parts, test beyond the happy path, and watch production for anomalies.", cue: "Tolerate faults, test edge cases, monitor." },
+    { title: "Cost", body: "Count build costs (people, data, test infrastructure) and running costs (compute, storage, upkeep). Use lean models, pay-as-you-go cloud and open source where they fit.", cue: "Spend in proportion to value." },
+  ]}
+/>
+
+## One agent or many
+
+Default to a single agent. It is simple to build, test and reason about, and it handles narrow, well-defined work such as FAQ bots or file chores. Multiple agents can split a complex job among specialists, but the extra messages burn tokens and need coordination.
+
+<FlipCards
+  client:visible
+  title="Single against multiagent"
+  hint="Flip for the honest downside of each."
+  cards={[
+    { front: "Single agent: why choose it", back: "Easy to design, deploy and debug. No coordination, communication or synchronisation to get wrong.", tag: "simple" },
+    { front: "Single agent: where it strains", back: "One component carries all decisions. Broad or distributed tasks, and scaling past one worker, get awkward.", tag: "limit" },
+    { front: "Multiagent: specialisation and parallelism", back: "One agent gathers data, another analyses it, a third talks to the user. Routes or sub-tasks run at the same time and capacity grows by adding agents.", tag: "benefit" },
+    { front: "Multiagent: resilience", back: "If one agent fails, others can carry on or take over its duties, so one fault need not sink the system.", tag: "benefit" },
+    { front: "Multiagent: the bill", back: "Agents must share context and coordinate, so more tokens, more latency, more design work and conflicts to avoid.", tag: "cost" },
+  ]}
+/>
+
+## Build in loops, test in the real world
+
+You will not get it right first time, so make that safe. Build a small prototype, gather feedback, refine, repeat. Evaluate on several levels: does each skill work, does it generalise to new tasks, do users like it, and do people review a sample.
+
+<Cycle
+  client:visible
+  title="The iterate-and-evaluate loop"
+  hint="Each lap should be small and end with data."
+  center="Improve"
+  steps={[
+    { label: "Prototype", desc: "Ship the smallest version that does something useful, even if basic." },
+    { label: "Evaluate", desc: "Run functional tests on each skill, boundary cases, and checks that it handles unseen tasks. Add expert review on a sample." },
+    { label: "Collect feedback", desc: "Use explicit signals (thumbs, edits, accept or reject), task completion and satisfaction scores, and implicit signals mined from logs." },
+    { label: "Roll out in phases", desc: "Release to a small group, watch response time, accuracy, satisfaction and stability, then widen." },
+    { label: "Refine", desc: "Feed what you learned back into the design and start the next lap." },
+  ]}
+/>
+
+<QuizDeck
+  client:visible
+  id="ag-design-quiz"
+  title="Design choices quiz"
+  hint="Apply the chapter to small design decisions."
+  questions={[
+    { q: "Which scope is best for a first support agent?", options: ["Automate every support inquiry", "Cancel orders that have not shipped", "Improve customer satisfaction", "Replace the whole support team"], answer: 1, why: "A bounded workflow has concrete inputs, tool calls and a clear test. The other options are too broad or too vague to measure." },
+    { q: "Your agent answers routine questions 90 percent of the time and rarely faces hard ones. What helps cost most?", options: ["Always use the largest model", "Route routine requests to a small model and hard ones to a large model", "Remove the evaluation set", "Run every request twice"], answer: 1, why: "Model routing keeps quality for difficult cases while paying small-model prices for the bulk." },
+    { q: "A teammate wants five agents for a job a single agent can do. What is the main downside?", options: ["Agents cannot call tools", "More tokens, coordination and failure modes", "Multiagent systems are always slower to type", "They cannot use memory"], answer: 1, why: "Agents must exchange context and coordinate, which raises cost and complexity. Use more agents only when specialisation or parallelism pays for it." },
+    { q: "An agent works in the lab but struggles with real users. Which practice would have exposed it sooner?", options: ["A bigger prompt", "Phased real-world rollout with monitoring and feedback", "Fewer tools", "Removing logging"], answer: 1, why: "Scripted tests miss unexpected phrasing, load and edge cases. A phased rollout reveals them while the audience is still small." },
+    { q: "Which pair is the classic tension in agent design?", options: ["Speed and accuracy", "Colour and font", "Prompt and poem", "Tokens and letters"], answer: 0, why: "Faster responses usually mean simpler models or less checking. Hybrids give a quick draft first, then a verified answer." },
+  ]}
+/>
+
+## Put it on one page
+
+Fill the canvas for an agent you want to build. Its readiness score shows which decisions are still open, and you can export it as Markdown to share with your team.
+
+<AgentCanvas client:visible id="ag-agent-canvas" />

@@ -1,0 +1,229 @@
+---
+title: Agents That Get Better
+book: building-agents
+order: 7
+minutes: 17
+summary: "Two ways for an agent to improve: change what it is shown (examples, self-critiques, distilled rules) or change the model itself (supervised tuning, preference tuning, reward-based tuning), plus when small models and when no learning at all is the right call."
+bigIdea: "Start by changing the prompt and the memory around a frozen model. Touch the model weights only when you have lots of good data, a stable task and a team that can maintain the result."
+concepts:
+  - id: nonparametric-learning
+    label: Nonparametric learning
+    related: [experiential-learning, reflexion, memory-types, fine-tuning]
+  - id: reflexion
+    label: Reflexion
+    related: [nonparametric-learning, experiential-learning, note-taking, planning-failures]
+  - id: experiential-learning
+    label: Experiential learning (insight distillation)
+    related: [reflexion, nonparametric-learning, memory-management, continuous-learning]
+  - id: fine-tuning
+    label: Fine-tuning
+    related: [sft, dpo, rlvr, small-models, nonparametric-learning]
+  - id: sft
+    label: Supervised fine-tuning
+    related: [fine-tuning, dpo, tool-calling, tool-config]
+  - id: dpo
+    label: Direct preference optimisation
+    related: [sft, rlvr, fine-tuning, feedback-collection]
+  - id: rlvr
+    label: Reinforcement learning with verifiable rewards
+    related: [dpo, fine-tuning, eval-sets, component-evals]
+  - id: small-models
+    label: Small models
+    related: [fine-tuning, design-tradeoffs, cost-monitoring]
+practices:
+  - id: ag-learning-ladder-quiz
+    label: Pick the learning method
+  - id: ag-learning-plan
+    label: My learning plan
+takeaways:
+  - "Nonparametric learning improves behaviour without changing model weights: stored examples, written reflections and distilled rules all live outside the model."
+  - "Dynamic few-shot selection beats a fixed example list, because only the most relevant past cases are paid for in each prompt."
+  - "Reflexion adds a short written post-mortem after each failure; experiential learning goes further by merging lessons across tasks into a small, curated rulebook."
+  - "Fine-tuning is a late step. It needs hundreds to thousands of clean examples, a stable task and a plan for retraining when the base model changes."
+  - "SFT copies ideal answers, DPO learns from better-versus-worse pairs, and reward-based tuning optimises any score you can compute reliably."
+  - "A small tuned model can match a giant one on a narrow task, with lower latency, cost and energy. When in doubt, do not fine-tune."
+---
+import { Compare, Reveal, Cycle, Layers, FlipCards, QuizDeck, Journal, Idea } from '../../../components/blocks';
+
+## Two ways to improve
+
+Learning here means the system does better because of what it has experienced. It is optional, and it costs design, testing and monitoring effort. The split is simple: nonparametric methods leave the model alone, while parametric methods change its weights.
+
+<Compare
+  client:visible
+  title="Change the context or change the model"
+  hint="Almost everything in this chapter sits on one side or the other."
+  rowLabels={["What changes", "Speed to try", "Typical cost", "Risk"]}
+  items={[
+    { title: "Nonparametric", glyph: "✎", color: "var(--green)", tagline: "Teach through the prompt", rows: ["Examples, notes and rules that are added to the prompt.", "Minutes to hours.", "Longer prompts, a small store to maintain.", "Stale or noisy memories misleading the agent."] },
+    { title: "Parametric", glyph: "⚙", color: "var(--hypo)", tagline: "Teach through the weights", rows: ["The model itself, usually through small adapters.", "Days to weeks, including data preparation.", "Training compute, labelled data, versioning.", "Overfitting, and a newer base model making the work obsolete."] },
+  ]}
+/>
+
+## Learn from stored examples
+
+The simplest trick is few-shot prompting with real history. A refund bot that handled a tricky partial-refund case well can save that case, then show it to itself next time a similar request arrives. Each stored case holds the problem, what was done and how it turned out.
+
+<Compare
+  client:visible
+  title="Fixed or dynamic examples"
+  hint="Where do the examples in the prompt come from?"
+  rowLabels={["How examples are chosen", "Prompt size", "Best when"]}
+  items={[
+    { title: "Fixed few-shot", glyph: "▤", color: "var(--warm)", rows: ["Hardcoded once by a person.", "Constant, but crowded as the list grows.", "The task is narrow and inputs look alike."] },
+    { title: "Dynamic few-shot", glyph: "⌕", color: "var(--calm)", rows: ["Fetched by type, keyword or meaning for each new input.", "Only the few relevant cases, so cost and delay stay down.", "Inputs vary and you keep collecting successful runs."] },
+  ]}
+/>
+
+Save only successes that were verified, and retrieve by similarity. You can apply the idea to a whole run or to a single step, such as just the query-writing step of a research assistant.
+
+## Reflexion: a written post-mortem
+
+After a failed attempt, the agent writes a short note about which strategy it missed, and reads the latest few notes before trying again. The model coaches itself and no weights move. It accepts a plain success flag or free-text feedback.
+
+<Cycle
+  client:visible
+  title="The Reflexion loop"
+  hint="Watch it run, or click a step."
+  center="no retraining"
+  steps={[
+    { label: "Attempt", desc: "The agent works the task as usual, for example booking a trip within a budget." },
+    { label: "Log", desc: "Every action, observation and the final success or failure goes to persistent storage." },
+    { label: "Reflect", desc: "On failure, the model reads the log and writes a brief plan: what did I skip, and what should I do differently?" },
+    { label: "Store", desc: "The reflection joins a small memory buffer. Only the latest few are kept so the prompt stays short." },
+    { label: "Retry", desc: "The next attempt starts with those reflections at the top of the prompt." },
+  ]}
+/>
+
+<Idea title="Keep the prompt of reflection honest">
+  A good reflection prompt restates the goal, includes the real transcript as evidence, and asks for a concrete plan rather than a summary of the environment. Without the transcript, the model invents excuses.
+</Idea>
+
+## Experiential learning: a rulebook that evolves
+
+Reflexion remembers per task. Experiential learning merges lessons across tasks. The agent compares successful and failed runs, and extracts general rules. Each rule is then maintained like an entry in a living document.
+
+<Reveal
+  client:visible
+  title="Maintaining the rulebook"
+  hint="Four operations keep the list short and useful."
+  steps={[
+    { title: "Add", body: "A new lesson that no current rule covers becomes a new rule, phrased in general terms so it works on other questions too." },
+    { title: "Agree", body: "A rule that proved relevant again gains standing. Frequently confirmed rules are promoted.", cue: "Think of it as an upvote." },
+    { title: "Edit", body: "A rule that is too narrow or slightly wrong gets rewritten, often by a human reviewer who spots the nuance." },
+    { title: "Remove", body: "Duplicates and contradictions are deleted, and rules that keep failing are demoted. A rulebook that only grows turns into noise.", cue: "The result is a small distilled list, not a pile of transcripts." },
+  ]}
+/>
+
+This approach copes with a changing world, because stale rules lose votes and fall away. It works best with real feedback, such as a KPI that was met or missed. These methods are cheap and transparent, so exhaust them first.
+
+## When fine-tuning is worth it
+
+Fine-tuning adapts a pretrained model with a smaller dataset. Almost nobody pretrains from scratch, which is a job for large labs. Most teams begin from a strong general model or a good open one, often already instruction-tuned.
+
+<FlipCards
+  client:visible
+  title="Fine-tune or hold off?"
+  hint="Tap each card for the other side of the question."
+  frontLabel="Situation"
+  backLabel="Verdict"
+  cards={[
+    { front: "Every answer must follow a strict template, such as a disclosure notice.", back: "Lean toward fine-tuning. Consistency is hard to guarantee with prompts alone.", tag: "tone and format" },
+    { front: "The agent calls a payments API thousands of times a day and mistakes are costly.", back: "Lean toward fine-tuning for tool calls, after built-in function calling and schema checks fall short.", tag: "precision" },
+    { front: "You have a few dozen examples and the product is changing weekly.", back: "Hold off. Use dynamic few-shot examples or reflections while the task settles.", tag: "too early" },
+    { front: "Your provider ships a better base model every few months.", back: "Be careful. A tuned older model can be beaten by a newer general one, wasting the effort.", tag: "moving target" },
+    { front: "No GPUs, no labelling budget, and speed matters.", back: "Hold off. Retrieval and prompting give much of the benefit for little upkeep.", tag: "resources" },
+  ]}
+/>
+
+Plan for versions, retraining schedules and compatibility checks before the first run. The practical rule is that when you are unsure, you should not fine-tune: cheaper levers usually exist.
+
+## Four tuning methods, one ladder
+
+<Layers
+  client:visible
+  title="From copying to optimising"
+  shape="stack"
+  hint="Each layer asks for a different kind of data."
+  layers={[
+    { label: "Supervised fine-tuning (SFT)", desc: "Pairs of prompt and ideal response. The model learns to reproduce the pattern. Good for classification, fixed formats and correcting instruction mistakes." },
+    { label: "Vision fine-tuning", desc: "Pairs of image and label, for models that must understand pictures, such as sorting receipt photos for an expense agent." },
+    { label: "Direct preference optimisation (DPO)", desc: "For each prompt, a better and a worse answer. The model learns which to prefer, which suits tone, style and summary quality." },
+    { label: "Reinforcement fine-tuning with verifiable rewards (RLVR)", desc: "Any grader you can build, such as a unit test, a rule check or an expert score, supplies a reward, and the model is nudged toward higher-scoring outputs." },
+  ]}
+/>
+
+LoRA adapters are a common way to do this cheaply: a small set of extra weights is trained while the big model stays frozen. Quantisation shrinks memory further.
+
+## SFT for tool use
+
+SFT shines when an agent must call tools precisely. You write a schema for each tool, then build examples showing correct calls with valid arguments. The model should also learn when not to call: a user who says they will stay in if it rains needs no weather lookup.
+
+<Reveal
+  client:visible
+  title="A tool-calling SFT recipe"
+  hint="Five steps from schema to safe deployment."
+  steps={[
+    { title: "Define the contract", body: "Write each tool name, argument types and return shape in a machine-readable schema." },
+    { title: "Build examples", body: "Cover calls, non-calls, missing parameters, failed calls and graceful fallbacks. Include the schema in every example." },
+    { title: "Mark the segments", body: "Special tags can separate thinking from the action, so the model keeps dialogue, reasoning and calls apart." },
+    { title: "Train with adapters", body: "Use LoRA so only a thin layer is trained, and hold back a test split." },
+    { title: "Validate at runtime", body: "Check every proposed call against the same schema before running it. Reject or repair mismatches.", cue: "Start with built-in function calling first. Tune only when scale and precision justify it." },
+  ]}
+/>
+
+## DPO and rewards
+
+DPO needs rows of prompt, chosen answer and rejected answer. A help-desk assistant, for example, learns that a calm reply with a clear next step beats a curt one. It shapes quality rather than copying a single gold answer.
+
+RLVR generalises further: if you can compute a reliable score, you can optimise for it. Rewards might measure correct tool arguments, grounded facts or compliance with a safety rule. The risk is a weak grader, since the model will exploit whatever the grader rewards.
+
+## Why small models matter
+
+A small model tuned for one narrow job can rival a large model on that job.
+
+<FlipCards
+  client:visible
+  title="Small tuned or large general?"
+  frontLabel="Question"
+  backLabel="Answer"
+  cards={[
+    { front: "Which is cheaper and faster to run?", back: "The small tuned model: modest hardware, even on a phone, with low latency and energy use.", tag: "cost" },
+    { front: "Which is easier to inspect and validate?", back: "The small one, with fewer layers to analyse. This helps in regulated fields.", tag: "transparency" },
+    { front: "Which adapts faster when data shifts?", back: "The small one can be retrained quickly and cheaply, even on edge devices.", tag: "updates" },
+    { front: "Which handles open-ended reasoning and hard cases?", back: "The large general model, which keeps its lead on broad knowledge and tough problems.", tag: "capability" },
+  ]}
+/>
+
+The field moves fast, so check current public leaderboards rather than trusting any list that is a few months old.
+
+## Your turn
+
+<QuizDeck
+  client:visible
+  id="ag-learning-ladder-quiz"
+  title="Pick the learning method"
+  hint="Which approach fits each situation best?"
+  questions={[
+    { q: "A support agent should reuse solutions from similar solved tickets, and tickets arrive daily.", options: ["Dynamic few-shot retrieval", "Pretrain a new model", "Fixed few-shot only"], answer: 0, why: "Stored, verified cases retrieved by similarity improve results with no training." },
+    { q: "A coding agent keeps repeating the same wrong approach after failed test runs.", options: ["Reflexion-style written reflections", "Vision fine-tuning", "Remove all memory"], answer: 0, why: "A short written post-mortem steers the next attempt." },
+    { q: "You want a small list of general lessons learned across many different tasks.", options: ["Experiential rule distillation", "One reflection per task", "DPO"], answer: 0, why: "Cross-task rules that are added, edited and removed are the point of this method." },
+    { q: "You have thousands of prompt and ideal-answer pairs for a strict JSON output.", options: ["Supervised fine-tuning", "Reward-based tuning", "Nothing"], answer: 0, why: "SFT copies ideal outputs, which suits fixed structure." },
+    { q: "You have pairs where reviewers marked one summary better than another.", options: ["DPO", "SFT on every summary", "Reflexion"], answer: 0, why: "Better-versus-worse pairs are exactly the data DPO uses." },
+    { q: "You can write a reliable automatic checker for tool-call correctness.", options: ["Reward-based tuning (RLVR)", "Fixed few-shot", "Smaller prompt"], answer: 0, why: "Any grader you trust can supply the reward signal." },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="ag-learning-plan"
+  title="My learning plan"
+  hint="Pick one agent you are building or imagining."
+  prompts={[
+    "Which feedback signal tells this agent it did well or badly?",
+    "What would I store after a success, and how would I retrieve it?",
+    "What would a reflection after a failure say? Write one example.",
+    "Which of my fine-tuning conditions (data volume, stable task, upkeep plan) are not yet met?",
+    "What is the smallest learning step I could ship this month?",
+  ]}
+/>

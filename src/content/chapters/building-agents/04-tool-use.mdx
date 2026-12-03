@@ -1,0 +1,186 @@
+---
+title: "Tool use: giving the model hands"
+book: building-agents
+order: 4
+minutes: 17
+summary: "A language model on its own can only talk. Tools let it look things up and change things. Learn the four kinds of tool, how the Model Context Protocol standardises them, why tools that touch live data need a tight leash, and how to configure and recover when a call goes wrong."
+bigIdea: "A tool is a small program the model may ask you to run. The model chooses, your code executes, so every guarantee you want has to live in the tool definition and the code around it."
+concepts:
+  - id: tool-calling
+    label: Tool calling
+    related: [agent-loop, tool-config, tool-types, agent-components]
+  - id: tool-types
+    label: Local, API and plug-in tools
+    related: [api-tools, plugin-tools, mcp, tool-calling]
+  - id: api-tools
+    label: API-based tools
+    related: [tool-types, tool-config, stateful-tools]
+  - id: plugin-tools
+    label: Plug-in tools
+    related: [tool-types, mcp, api-tools]
+  - id: mcp
+    label: Model Context Protocol
+    related: [tool-types, plugin-tools, communication-protocols, least-privilege]
+  - id: stateful-tools
+    label: Stateful tools and least power
+    related: [least-privilege, guardrails, prompt-injection, tool-calling]
+  - id: tool-making
+    label: Tools that agents build
+    related: [tool-types, iterative-design, stateful-tools]
+  - id: tool-config
+    label: Tool choice and fallbacks
+    related: [tool-calling, error-recovery, observability]
+practices:
+  - id: ag-tool-audit
+    label: Audit a tool definition
+  - id: ag-tool-scenarios
+    label: Which tool, which mode?
+takeaways:
+  - "The model never runs anything itself. It emits a request naming a tool and its arguments; your code runs the tool and hands the result back."
+  - "A tool is only as usable as its name, description and input schema. Narrow names and distinct descriptions beat clever prompts."
+  - "Local tools are precise but must be redeployed with the agent. API tools reach live data. Plug-ins are fast to adopt but rigid. MCP lets one server serve many agents."
+  - "Anything that changes persistent data needs least power: narrow operations, minimum permissions, parameter binding and a log of every call."
+  - "Let the model draft tools, but keep a human review and tests in the loop. Tools generated on the fly are hard to repeat and hard to certify."
+  - "Treat every call as fallible: validate output, retry with backoff, fall back, and log all of it."
+---
+import { Cycle, Compare, Reveal, Layers, FlipCards, Checklist, AnswerCards, Idea } from '../../../components/blocks';
+
+## One round trip, step by step
+
+A language model is a text engine. Tools are how it reads a calendar, checks a stock price or issues a refund. The model proposes a call, your code makes it, and the result goes back into the conversation.
+
+<Cycle
+  client:visible
+  title="A tool call round trip"
+  center="Tool call"
+  steps={[
+    { label: "Describe", desc: "You register each tool with a name, a plain-language description and a schema for its inputs. This metadata is all the model sees of the tool." },
+    { label: "Request", desc: "Given the conversation, the model decides a tool would help and emits a structured request: the tool name plus argument values." },
+    { label: "Execute", desc: "Your code, not the model, validates the arguments and runs the function: locally, over an API, or on a remote server." },
+    { label: "Return", desc: "The result is appended to the conversation as a tool message, so the model can read what happened." },
+    { label: "Answer", desc: "The model either asks for another tool or writes the final reply, grounded in the result." },
+  ]}
+  exit={{ at: 4, label: "Final reply", desc: "When no more tool requests are needed the loop ends and the user gets the answer." }}
+/>
+
+<Idea title="Why this matters">
+  The model picks which program runs and with what values. Binding a tool is therefore a decision about what you are willing to let a probabilistic system do, so choose them as carefully as you would grant permissions to a new hire.
+</Idea>
+
+## Four families of tool
+
+<Compare
+  client:visible
+  title="Where a tool lives"
+  rowLabels={["What it is", "Good at", "Watch out for"]}
+  items={[
+    { title: "Local tools", glyph: "⌂", color: "var(--green)", tagline: "ships with the agent", rows: ["Plain functions deployed alongside the agent, with rules you wrote.", "Things models do badly: arithmetic, dates, time zones, unit conversion, calendars, map and graph operations. Predictable and precise.", "Every agent team must deploy and update its own copy, so tools get duplicated and drift apart."] },
+    { title: "API tools", glyph: "☁", color: "var(--hypo)", tagline: "reaches outside services", rows: ["A function that calls a public or private service: weather, prices, translation, your own CRM.", "Fresh data and heavy computation without retraining anything.", "Outages, rate limits, privacy law. Use HTTPS and real authentication, anonymise personal data, and plan a fallback or a second provider."] },
+    { title: "Plug-in tools", glyph: "⧉", color: "var(--warm)", tagline: "ready-made catalogues", rows: ["Prebuilt modules offered by model platforms and open-source communities.", "Fastest route to a new capability, and the catalogues keep growing.", "General purpose by design, so less tailoring. Availability differs by vendor; some live only inside a vendor product, not its public API."] },
+    { title: "MCP tools", glyph: "⇄", color: "var(--fawn)", tagline: "one standard plug", rows: ["Services exposed through the Model Context Protocol and discovered at runtime.", "Write the integration once and any compatible agent can use it.", "Security is still maturing: authentication, access control and payload checks are on you."] },
+  ]}
+/>
+
+<Idea title="A refund-bot example">
+  A refund agent might use a local tool to compute the pro-rated amount, an API tool to read the order, and an MCP server owned by the payments team to issue the refund. Three tools, three homes.
+</Idea>
+
+## The Model Context Protocol
+
+Before a shared standard, every agent needed its own custom adapter for each service, and those adapters multiplied and broke. MCP replaces that with one uniform interface, often described as a universal port for AI.
+
+<Reveal
+  client:visible
+  title="How MCP fits together"
+  steps={[
+    { title: "The problem it solves", body: "Ten agents times ten services meant up to a hundred hand-written connectors. Each change in a service rippled through every agent that used it.", cue: "Think: many adapters, all brittle." },
+    { title: "Two roles", body: "An MCP server wraps something useful: a file store, a database, business logic. An MCP client is the agent or app that talks to it. Both sides speak the same message format (JSON-RPC 2.0).", cue: "Server offers, client asks." },
+    { title: "A catalogue you can read", body: "A server advertises its methods with the shape of their inputs and outputs. The client fetches this list, so the model can reason about which method to call without knowing the server internals.", cue: "Discovery replaces hard-coding." },
+    { title: "Transports", body: "A server can run as a subprocess talking over standard input and output, or as a remote service reached over HTTP. The agent code treats both alike.", cue: "Local or remote, same shape." },
+    { title: "What it buys you", body: "Build the integration once. When a new microservice or legacy system appears, you wrap it in an MCP server and every compatible agent can use it straight away.", cue: "Reuse across agents." },
+    { title: "What is still open", body: "Who is allowed to call which method, how to stop malicious payloads, and how to audit calls are not settled by the core spec. Many teams add network rules or a proxy layer in front.", cue: "Do not assume safety." },
+  ]}
+/>
+
+## Tools that can break things
+
+Tools that read or write live data are where mistakes become expensive. A model may misread an intent, or be tricked by text hidden in a document, and then run something destructive.
+
+<Layers
+  client:visible
+  shape="stack"
+  title="Least power for a database tool"
+  hint="Click each layer, from the top down."
+  layers={[
+    { label: "Narrow operations", desc: "Offer get_order_status and add_customer, not run_any_sql. Each tool wraps one tested query, so the model cannot invent a new one.", color: "var(--green)" },
+    { label: "Minimum permissions", desc: "An agent that only reads gets a read-only database account. The strongest guard is a right the agent never held." },
+    { label: "Safe inputs", desc: "Bind parameters instead of building queries from strings, and reject statements with dangerous verbs if free-form queries are unavoidable. Injected text can smuggle those verbs in." },
+    { label: "Log every call", desc: "Record who asked what, with which arguments. Logs support investigation after the fact.", color: "var(--hypo)" },
+    { label: "Alert on odd patterns", desc: "A sudden mass delete or a schema change should page a human before a small error becomes an outage.", color: "var(--hyper)" },
+  ]}
+/>
+
+## Agents that build their own tools
+
+<Compare
+  client:visible
+  title="Two ways a model can write tools"
+  rowLabels={["How it works", "Strength", "Risk"]}
+  items={[
+    { title: "Drafted ahead of time", glyph: "✎", color: "var(--green)", tagline: "model as tool maker", rows: ["Give the model your API spec or sample calls. It drafts wrappers, runs them in a sandbox, reads the errors and fixes them. Humans review before release.", "Weeks of boilerplate saved, and you can regenerate when the API changes.", "You still own correctness, security and business logic. Needs tests and review."] },
+    { title: "Written at run time", glyph: "⚡", color: "var(--warm)", tagline: "code on the fly", rows: ["The agent meets a new API or problem, writes code, runs it, and revises until it works.", "Adapts instantly without waiting for a developer.", "Quality and security vary, resource use can balloon, and it is not repeatable: success once does not promise success next time, which hurts debugging and compliance."] },
+  ]}
+/>
+
+## Configure the call, expect failure
+
+<FlipCards
+  client:visible
+  title="Tool-choice settings and recovery"
+  frontLabel="Setting"
+  backLabel="When to use it"
+  cards={[
+    { tag: "tool choice", front: "Auto", back: "The model decides whether any tool is needed. The sensible default for open-ended chat." },
+    { tag: "tool choice", front: "Required or any", back: "Forces at least one tool call. Use it when the answer is useless without tool output." },
+    { tag: "tool choice", front: "None", back: "Blocks tool calls. Handy for tests, or for a final summarising step that must not do more work." },
+    { tag: "tool choice", front: "Pin a specific tool", back: "Forces one named tool every time. Gives repeatable, predictable flows." },
+    { tag: "recovery", front: "Validate, then retry", back: "Check each response against your schema. If a tool was skipped, trigger it; if the format is invalid, ask for a correction. Retry transient errors with growing waits and redo only the broken part." },
+    { tag: "recovery", front: "Fall back, then log", back: "If retries fail: backup model, cached data, a clarifying question or a safe default. Log prompts, calls, errors and fallbacks so failures become fixable patterns." },
+  ]}
+/>
+
+## Your turn
+
+<Checklist
+  client:visible
+  id="ag-tool-audit"
+  title="Audit one tool definition"
+  hint="Pick a tool from an agent you use or plan. Tick what is already true."
+  items={[
+    "The name is narrow and specific, not something like process_data.",
+    "The description says what it does in one sentence and differs clearly from every other tool.",
+    "Inputs have strict types and ranges, ideally with one example call.",
+    "It does one thing; no free-form escape hatch such as arbitrary code or queries.",
+    "It runs with the least permission it needs, and read tools cannot write.",
+    "Failures raise clear errors, and there is a timeout and retry plan.",
+    "Every call is logged and unusual patterns raise an alert.",
+  ]}
+  result={[
+    { min: 3, text: "A decent start. Fix the unticked items before adding more tools." },
+    { min: 6, text: "Solid. Test it with representative prompts to see if the model picks it correctly." },
+  ]}
+  reflect="The riskiest thing this tool could do if the model misread a request, and the guard I would add:"
+/>
+
+<AnswerCards
+  client:visible
+  id="ag-tool-scenarios"
+  title="Which tool, which mode?"
+  hint="Answer in your own words, then compare."
+  cards={[
+    { q: "A travel agent must convert 3:30 pm in Cairo to the traveller's time zone. Local tool, API tool or leave it to the model?", model: "A local tool. Date and time arithmetic is a classic weakness of language models, and the rules are fixed, so deterministic code is more reliable and cheaper than an external call.", hint: "Is the logic fixed?" },
+    { q: "Your expense agent needs to query the finance database. What do you expose?", model: "A few narrow, parameterised operations such as get_expense_by_id and submit_expense, run under an account with only the rights they need, with every call logged. Never a generic run-SQL tool.", hint: "Think least power." },
+    { q: "Three internal agents all need the same HR lookup. Why consider an MCP server over a shared library?", model: "With a library every agent deploys its own copy and each fix needs coordinated redeployments. An MCP server is built once, discovered through its catalogue, and updated in one place. Remember to secure access.", hint: "Duplication and maintenance." },
+    { q: "A bug-triage agent must always call the severity checker before replying. Which tool-choice setting helps?", model: "Pin that tool, or use required so at least one tool is called. Auto would let the model skip it on a confident day.", hint: "Predictability over flexibility." },
+  ]}
+/>

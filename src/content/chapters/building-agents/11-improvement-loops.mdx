@@ -1,0 +1,205 @@
+---
+title: Improvement loops that actually close
+book: building-agents
+order: 11
+minutes: 18
+summary: Agents will fail in production, so the real skill is turning each failure into a tested fix. Learn the pipeline that finds problems, the experiments that prove a fix, and the learning that keeps it.
+bigIdea: "A shipped agent is the start of the work: observe, diagnose, test a change safely, then make it stick."
+concepts:
+  - id: feedback-collection
+    label: Feedback pipelines and root-cause analysis
+    related: [improvement-prioritisation, observability, tracing, anomaly-detection, eval-lifecycle]
+  - id: human-review-escalation
+    label: Human review and escalation rules
+    related: [feedback-collection, oversight, trust-calibration, handoff]
+  - id: prompt-tool-refinement
+    label: Prompt and tool refinement
+    related: [feedback-collection, tool-config, tool-calling, fine-tuning]
+  - id: improvement-prioritisation
+    label: Aggregating and prioritising improvements
+    related: [feedback-collection, shadow-deployments, ab-testing]
+  - id: shadow-deployments
+    label: Shadow deployments and canaries
+    related: [ab-testing, deployment-readiness, improvement-prioritisation]
+  - id: ab-testing
+    label: A/B testing
+    related: [shadow-deployments, bandits, eval-sets]
+  - id: bandits
+    label: Bayesian bandits
+    related: [ab-testing, continuous-learning, cost-monitoring]
+  - id: continuous-learning
+    label: In-context learning and offline retraining
+    related: [reflexion, nonparametric-learning, fine-tuning, context-window, memory-management]
+practices:
+  - id: ag-fix-triage
+    label: Triage the failure backlog
+  - id: ag-experiment-plan
+    label: Is my experiment safe and fair?
+takeaways:
+  - "An improvement loop has three parts: pipelines that find and rank problems, experiments that prove a fix works, and learning that makes the fix last."
+  - Automation clusters failures and proposes changes at scale, but people decide what matters and what is too risky to change automatically.
+  - Rank fixes by how often they happen, how much they hurt, how cheap they are to fix and whether they will keep coming back.
+  - Test changes in steps of rising exposure, from shadow runs to canaries to a split test, so a bad change reaches few users.
+  - A bandit trades a little certainty for fewer users stuck on the worse option. A plain A/B test is slower but gives cleaner evidence.
+  - Anything learned inside one conversation vanishes at the end, so promote what works into the prompt, the tools or a retrained component.
+---
+import { Cycle, Compare, Reveal, FlipCards, Wheel, Layers, BanditSim, QuadGrid, Checklist, Idea } from '../../../components/blocks';
+
+## The loop around the agent
+
+Think of the agent as the thing being steered, and production as the road. Every trip tells you something, but only if a process collects it, judges it, and feeds a change back in.
+
+<Cycle
+  client:visible
+  title="The improvement loop"
+  center="learn"
+  steps={[
+    { label: "Observe", desc: "Collect traces, user ratings and failed runs. Without this step nothing else has material to work with.", color: "var(--calm)" },
+    { label: "Diagnose", desc: "Cluster similar failures and find which part of the agent caused them: the prompt, a tool, the plan or the data.", color: "var(--hypo)" },
+    { label: "Prioritise", desc: "Rank the candidate fixes so limited time goes to the changes that matter most.", color: "var(--warm)" },
+    { label: "Experiment", desc: "Try the change on real traffic in a way that limits harm and measures the effect.", color: "var(--hyper)" },
+    { label: "Embed", desc: "Keep what worked by writing it into prompts, tools or a retrained model, then watch it in production again.", color: "var(--green)" },
+  ]}
+/>
+
+<Idea title="Borrowed from reinforcement learning">
+  Even if you never train a model yourself, the picture is the same: the agent acts, the world answers with observations and some kind of reward, and the next action improves. Most teams just never build the return path. This chapter is that return path.
+</Idea>
+
+## Finding what went wrong
+
+Reading logs by hand stops working once hundreds of runs a day arrive. Automated pipelines group similar failures, and root-cause analysis then asks why, not only what. Picture a bug-triage agent that keeps filing issues under the wrong team.
+
+<Reveal
+  client:visible
+  title="Root-cause analysis in four moves"
+  steps={[
+    { title: "Trace the workflow", body: "Rebuild the whole chain for one bad run: what the user asked, each thought and tool call, and the final answer. Failures rarely sit at the last step." },
+    { title: "Localise the fault", body: "Pin the failure to one component. Maybe the prompt never told the agent about the new Payments team, or the lookup tool returns owners in a format the agent misreads." },
+    { title: "Look for a pattern", body: "Is it one odd ticket or a recurring cluster tied to a user group, an input type or a new release? Clusters are where fixes pay off." },
+    { title: "Size the impact", body: "Count how often it happens and how bad it is. A rare cosmetic slip and a weekly wrong-team escalation deserve very different urgency." },
+  ]}
+/>
+
+Tools such as DSPy and Microsoft's Trace go one step further: they take scores or written critiques and propose better prompts, examples and tool settings, treating the agent like a program to be tuned from data. They are fast, but they can miss novel problems and cannot see business priorities.
+
+## When a human steps in
+
+People review what automation cannot judge well: unclear intent, ethical questions, high-value tasks, or tools disagreeing. The aim is to spend scarce attention on the cases that need it, not on everything.
+
+<FlipCards
+  client:visible
+  title="Who should review what"
+  frontLabel="Case"
+  backLabel="Route it to"
+  cards={[
+    { tag: "uncertain", front: "Low confidence, high stakes", back: "A person, always. Multiply how unsure the agent is by how costly a mistake would be, and escalate the top of that ranking." },
+    { tag: "certain", front: "High confidence, low stakes", back: "Let the agent finish it. Sample a small share for later audit so silent drift is still caught." },
+    { tag: "uncertain", front: "Low confidence, low stakes", back: "Ask the user a clarifying question or retry with another approach. Do not burn expert time on it." },
+    { tag: "dangerous", front: "High confidence, high stakes", back: "Add a check anyway, such as a confirmation step or a second opinion. Overconfidence is how large errors slip through." },
+  ]}
+/>
+
+Ways to estimate uncertainty include asking the model for a self-rated score, running the task several times and checking whether answers disagree, or having a second model act as critic. Tune thresholds so humans see only a manageable share, since overload leads to rubber-stamping. A good review is reproducible, logged with its reasoning, and feeds the lessons back into prompts and tools.
+
+## Making the fix
+
+<Compare
+  client:visible
+  title="Two levers: prompt and tool"
+  rowLabels={["Typical symptom", "Common fixes", "Watch out for"]}
+  items={[
+    { title: "Refine the prompt", glyph: "P", color: "var(--calm)", rows: ["Vague answers, off-task replies, no idea when to hand off.", "Rewrite for clarity, add good and bad examples, split a big task into stages, add the missing context.", "A small wording tweak can shift behaviour everywhere, so test before shipping."] },
+    { title: "Refine the tool", glyph: "T", color: "var(--warm)", rows: ["Wrong tool picked, malformed parameters, outputs the next step cannot use, a missing capability.", "Tighten the schema and validation, clarify descriptions, add the missing tool, reshape its output.", "Adding tools also adds choices, which can make selection worse."] },
+  ]}
+/>
+
+Write down every change: what was seen, what was altered and how success will be measured. That record is what lets a future teammate trust and repeat your work.
+
+## Deciding what to fix first
+
+Not every defect deserves a sprint. Merge duplicates, tag each issue by cause and component, and attach the traces. Then weigh it.
+
+<Wheel
+  client:visible
+  title="What makes a fix worth doing first"
+  center="priority"
+  segments={[
+    { label: "Frequency", color: "var(--calm)", items: ["How often does it happen?", "Small annoyances add up when they repeat."] },
+    { label: "Severity", color: "var(--hyper)", items: ["Safety, money or trust at stake?", "One serious failure can outweigh many small ones."] },
+    { label: "Feasibility", color: "var(--green)", items: ["Quick win or long project?", "Cheap fixes with decent impact go early."] },
+    { label: "Strategy", color: "var(--warm)", items: ["Does it unlock a launch or a compliance date?", "Sometimes importance is about timing."] },
+    { label: "Recurrence", color: "var(--hypo)", items: ["Will it keep coming back?", "Root causes in design deserve more attention than one-off slips."] },
+  ]}
+/>
+
+## Proving it before everyone sees it
+
+Changes to an agent ripple in ways that are hard to predict, so exposure should grow in steps.
+
+<Compare
+  client:visible
+  title="Ways to roll out a change"
+  rowLabels={["How it works", "Strength", "Limit"]}
+  items={[
+    { title: "Shadow run", glyph: "S", color: "var(--hypo)", rows: ["The new version gets the same real inputs in parallel, but only the old answer reaches users.", "Real traffic with zero user risk; finds edge cases early.", "Cannot test flows that need a live user reply unless you replay or simulate."] },
+    { title: "Canary", glyph: "C", color: "var(--warm)", rows: ["A small slice of live traffic sees the new version first.", "Spots production-only problems while limiting the blast radius.", "Needs fast rollback and clear health signals."] },
+    { title: "A/B test", glyph: "AB", color: "var(--calm)", rows: ["Users are split between old and new, then compared on a chosen metric.", "Real behaviour and statistical evidence.", "Needs enough users, a good metric and sticky assignment when state persists across sessions."] },
+    { title: "Bandit", glyph: "B", color: "var(--green)", rows: ["Traffic shifts toward the better variant as evidence builds.", "Fewer users wasted on the loser; handles many variants.", "Needs a reward that truly reflects the goal, honest priors and watching for loops."] },
+  ]}
+/>
+
+For an A/B test, set the metric first, collect enough users, keep each person in one variant, and look at both short and long effects. A lower completion rate might even mean people engaged more thoughtfully, so read some conversations too.
+
+<BanditSim client:visible />
+
+<Idea title="Explore versus exploit">
+  Run the simulator a few times with a close pair of variants and then a clearly different pair. A fixed split learns cleanly but keeps sending half of users to the worse option. A bandit sends fewer, at the price of muddier statistics and more care about the reward you picked.
+</Idea>
+
+## Keeping what you learned
+
+<Layers
+  client:visible
+  title="How improvement sticks"
+  shape="stack"
+  layers={[
+    { label: "In-context learning", desc: "Put an example or a correction into the prompt and behaviour changes right away, for this session only. Great for fast, low-risk trials and personalisation; it disappears when the conversation ends. Good context management keeps the useful parts in the window.", color: "var(--calm)" },
+    { label: "Promote to prompts and workflows", desc: "When an in-context trick keeps working, bake it into the system prompt, the tool descriptions or the workflow so every session gets it.", color: "var(--warm)" },
+    { label: "Offline retraining", desc: "Gather labelled production data, curate it for balance, update prompts with an optimiser or fine-tune a small adapter, test against held-out cases, run it as a shadow, then roll out. Durable and testable, but costs compute and risks overfitting to old patterns.", color: "var(--green)" },
+  ]}
+/>
+
+## Your turn
+
+<QuadGrid
+  client:visible
+  id="ag-fix-triage"
+  title="Triage the failure backlog"
+  hint="Think of an agent you know. List failures it has had or could have, and place each by effort and impact."
+  xLabel="Effort to fix"
+  yLabel="Impact on users"
+  quads={[
+    { label: "Do next", color: "var(--green)", prompt: "High impact, low effort. Name two failures and the fix you would try." },
+    { label: "Plan carefully", color: "var(--warm)", prompt: "High impact, high effort. What would need a staged rollout?" },
+    { label: "Quick tidy-ups", color: "var(--calm)", prompt: "Low impact, low effort. Batch these together." },
+    { label: "Park it", color: "var(--hypo)", prompt: "Low impact, high effort. What will you consciously leave alone, and why?" },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="ag-experiment-plan"
+  title="Is my experiment safe and fair?"
+  hint="Tick what you have settled before turning a change on."
+  items={[
+    "I wrote down what problem this change targets and how I will measure success.",
+    "The change ran offline on held-out or replayed cases first.",
+    "A shadow run or canary comes before wide exposure.",
+    "I chose one primary metric and know my minimum sample size.",
+    "Each user stays in one variant, or I handled stored state per variant.",
+    "There is a fast rollback and someone owns watching the dashboard.",
+    "I will check for side effects, not only the target metric.",
+  ]}
+  reflect="The riskiest assumption in my next experiment, and how I will test it cheaply:"
+/>

@@ -1,0 +1,175 @@
+---
+title: "Orchestration: deciding what happens next"
+book: building-agents
+order: 5
+minutes: 19
+summary: "Orchestration is the logic that picks tools, fills in their arguments, sequences the steps and assembles the right context for each model call. Meet the six agent archetypes, three ways to choose among many tools, four execution topologies, and the craft of context engineering."
+bigIdea: "Use the simplest planning approach that meets the need. Every extra layer of reasoning, branching or reflection buys capability with latency, cost and new ways to fail."
+concepts:
+  - id: agent-types
+    label: The agent archetypes
+    related: [react-agents, planner-executor, query-decomposition, agent-definition, single-agent-patterns]
+  - id: react-agents
+    label: ReAct agents
+    related: [agent-loop, reflexion, planning-failures, agent-types]
+  - id: planner-executor
+    label: Planner-executor agents
+    related: [agent-types, query-decomposition, multiagent-patterns, planning-failures]
+  - id: query-decomposition
+    label: Query decomposition
+    related: [agent-types, retrieval-rag, planner-executor]
+  - id: orchestration-frameworks
+    label: Chains, graphs and tool topologies
+    related: [tool-calling, topologies, single-agent-patterns, planning-failures]
+  - id: planning-failures
+    label: How plans fail
+    related: [react-agents, error-recovery, design-tradeoffs, evaluation-strategy]
+  - id: tool-selection
+    label: Standard, semantic and hierarchical tool selection
+    related: [tool-calling, tool-config, retrieval-rag]
+  - id: context-engineering
+    label: Context engineering
+    related: [context-window, memory-management, retrieval-rag, agent-components]
+practices:
+  - id: ag-orchestration-picker
+    label: Pick an orchestration style
+  - id: ag-planning-brief
+    label: Write a planning brief
+takeaways:
+  - "Match the agent type to the job: reflex for instant rules, ReAct for exploring, planner-executor for long jobs with a visible plan, query decomposition for fact-finding, reflection for high stakes, deep research for open investigations."
+  - "With many tools, retrieve a short list by meaning first (semantic selection), and add a group step (hierarchical selection) only when similar tools keep colliding."
+  - "Execution grows from one tool, to parallel tools, to chains, to graphs. Cap chain length and graph depth, because errors compound."
+  - "Start with a chain. Move to a graph only when you must branch and later merge results."
+  - "Context engineering is assembling, fresh at each step, only what the model needs: instructions, state, retrieved facts and a compact history."
+  - "Decide on latency, accuracy, typical step count and how much the plan must adapt, then test candidate designs on representative cases."
+---
+import { AgentLoop, Wheel, Compare, Reveal, FlipCards, Layers, QuizDeck, Journal, Idea } from '../../../components/blocks';
+
+## What orchestration actually is
+
+Giving an agent tools is the easy half. Orchestration decides which tool to call, with what values, in what order, and what the model should see at each step.
+
+<AgentLoop client:visible />
+
+<Idea title="Watch the context grow">
+  Each thought, call and result is added to what the model must read next time. That is why long loops get slower, pricier and sometimes stuck, which is the reason to choose a style deliberately.
+</Idea>
+
+## Six kinds of agent
+
+<Wheel
+  client:visible
+  title="The agent archetypes"
+  hint="Click a segment to see what it is good and bad at."
+  center="Agent types"
+  segments={[
+    { label: "Reflex", color: "var(--green)", items: ["If this trigger, call that tool. No reasoning trace.", "Fastest and most predictable.", "Good for keyword routing and single lookups.", "Cannot handle multistep problems or context beyond the input."] },
+    { label: "ReAct", color: "var(--hypo)", items: ["Reason, act, observe, repeat. Plan updates after every result.", "Flexible, and the visible thoughts help debugging and audit.", "Good for troubleshooting and pulling data from several places.", "Costs more time and tokens per task."] },
+    { label: "Plan, then execute", color: "var(--warm)", items: ["A planner drafts the whole sequence; executors carry out each step.", "Plans are inspectable, so you see which step failed and can replan.", "A large model plans, cheaper ones execute.", "Planning overhead; brittle if reality drifts from the plan."] },
+    { label: "Query decomposition", color: "var(--fawn)", items: ["Break a question into sub-questions, search for each, then combine.", "Every fact is grounded in a tool result before the final answer.", "Good for research and fact-based questions.", "Several tool calls per question."] },
+    { label: "Reflection", color: "var(--brass-2)", items: ["After acting, the agent checks progress against the goal and critiques its own steps.", "Catches errors before they cascade or become irreversible.", "Good for payments, clinical support, incident response.", "Extra compute and delay."] },
+    { label: "Deep research", color: "var(--hyper)", items: ["Plans an agenda, decomposes each topic, searches, reflects, and writes up an evolving report.", "Handles long, expert-level investigations and stays adaptive and auditable.", "Highest cost and latency, and depends on source quality.", "Good for literature surveys and due diligence."] },
+  ]}
+/>
+
+<Idea title="Treat the list as a starting point">
+  New hybrids appear constantly. What lasts is the trade-off: more reasoning means more flexibility and safety, but also more delay and spend.
+</Idea>
+
+## Choosing among many tools
+
+With three tools, anything works. With three hundred, the model cannot weigh every description at once.
+
+<Compare
+  client:visible
+  title="Three ways to select a tool"
+  rowLabels={["How it works", "Strength", "Weakness"]}
+  items={[
+    { title: "Standard", glyph: "1", color: "var(--green)", tagline: "show the model everything", rows: ["Put every tool definition in the prompt and let the model pick. Few-shot examples can sharpen choices.", "Simple, no extra infrastructure or training.", "Adds a model call and scales poorly. Overlapping descriptions cause mistakes, so write short precise names, a one-line purpose, an example and input limits."] },
+    { title: "Semantic", glyph: "2", color: "var(--hypo)", tagline: "search the tool catalogue", rows: ["Embed each tool description once and store the vectors. At run time embed the request, fetch the closest few, then let the model choose among those.", "Fast and scalable. The usual recommendation for most projects.", "Semantic collisions: two tools that sound alike may both rank high, and accuracy can dip."] },
+    { title: "Hierarchical", glyph: "3", color: "var(--warm)", tagline: "pick a group, then a tool", rows: ["Organise tools into described groups. First choose the group, then search only inside it.", "Splits one hard choice into two easier ones, so accuracy often rises with very large catalogues.", "Slower because of sequential calls, and the groups need ongoing upkeep. Only worth it at scale."] },
+  ]}
+/>
+
+<Reveal
+  client:visible
+  title="From request to executed tool"
+  steps={[
+    { title: "Index once", body: "Embed every tool description with an encoder model and store the vectors in a small vector database. This is done ahead of time, not per request.", cue: "Catalogue ready." },
+    { title: "Embed the request", body: "Turn the current context into a vector with the same encoder. Using a different model would make the numbers incomparable.", cue: "Same ruler for both." },
+    { title: "Retrieve a shortlist", body: "A similarity search returns the top few tools. The model now chooses from a handful instead of hundreds.", cue: "Top k, not all." },
+    { title: "Fill the parameters", body: "The model produces values for the chosen tool, guided by its schema, the progress so far, and extras such as today's date or the user's place. A basic parser checks types and asks the model to correct failures.", cue: "Validate before running." },
+    { title: "Execute", body: "Run it locally or over an API. Tune timeouts and retries to your latency target, so a slow service cannot stall the whole conversation.", cue: "Budget the wait." },
+    { title: "Compose the reply", body: "The tool output goes back into the context, and the model writes the answer for the user.", cue: "Grounded in the result." },
+  ]}
+/>
+
+## Four shapes of execution
+
+<FlipCards
+  client:visible
+  title="Tool topologies, simplest first"
+  frontLabel="Topology"
+  backLabel="When it fits"
+  cards={[
+    { tag: "1 tool", front: "Single tool", back: "Choose, fill in, run, answer. Most chatbots live here, and it is the right place to start. Example: weather for one city." },
+    { tag: "n tools at once", front: "Parallel tools", back: "Pick the several sources a question needs, run them independently, then merge. A support agent might fetch the customer record, order history and policy together. Common trick: shortlist up to a few candidates, then have the model keep only the necessary ones." },
+    { tag: "one after another", front: "Chain", back: "Each step depends on the one before. Easy to reason about and debug. Always set a maximum length, since errors compound along it." },
+    { tag: "branch and merge", front: "Graph", back: "Nodes are steps, edges are allowed transitions, some conditional, and branches can merge into a shared node such as a summary. Most flexible, but more model calls, plus cycles, unreachable nodes and conflicting merges to test for. Cap depth and branching." },
+  ]}
+/>
+
+<Idea title="Sketch before you code">
+  Draw the nodes and arrows on paper and mark where branches rejoin. If a chain does the job, stop there. A graph earns its keep only when you must branch and then consolidate.
+</Idea>
+
+## Context engineering
+
+Prompt engineering is about wording an instruction well. Context engineering is about deciding what goes into the window at all, step by step.
+
+<Layers
+  client:visible
+  title="What a well-built context contains"
+  hint="Click a layer, from the centre outward."
+  centerLabel="Task"
+  layers={[
+    { label: "Current input", desc: "The latest user message or the sub-task this step must handle.", color: "var(--green)" },
+    { label: "System instructions", desc: "Role, allowed actions, tone and limits. For an e-commerce support agent, which actions it may take.", color: "var(--brass-2)" },
+    { label: "Workflow state", desc: "A plan so far, what is done, what remains, and the clean plan output a planner passes to an executor.", color: "var(--hypo)" },
+    { label: "Retrieved knowledge", desc: "Only the most useful excerpts: the order record, the matching policy paragraph. Retrieve, do not dump.", color: "var(--fawn)" },
+    { label: "Compact history", desc: "Summaries of earlier turns and earlier tool results, compressing long threads while keeping the critical details.", color: "var(--warm)" },
+  ]}
+/>
+
+<Idea title="Four habits">
+  Prioritise relevance, use a clear predictable structure, summarise long histories, and rebuild the context at every step so it reflects the current goal. A modest model with excellent context often beats a stronger one fed noise.
+</Idea>
+
+## Your turn
+
+<QuizDeck
+  client:visible
+  id="ag-orchestration-picker"
+  title="Pick an orchestration style"
+  hint="Choose the best fit for each situation."
+  questions={[
+    { q: "A router must send each incoming email containing the word invoice to the billing queue, in milliseconds. Which type?", options: ["Deep research agent", "Reflex agent", "Reflection agent", "Graph with ten nodes"], answer: 1, why: "A fixed trigger maps straight to an action, so a reflex agent gives the lowest latency and no wasted reasoning." },
+    { q: "An agent must investigate why a nightly report is wrong. It cannot know the next step until it sees the last result. Which fits?", options: ["Reflex agent", "ReAct agent", "A fixed chain written in advance", "Parallel tools only"], answer: 1, why: "Exploratory troubleshooting needs a loop that updates its plan from each observation, which is the ReAct pattern." },
+    { q: "Your agent has 400 tools and many sound alike. Two tool-selection attempts failed: standard was too slow and semantic picked near-duplicates. What next?", options: ["Hierarchical selection with described groups", "Delete half the tools", "Raise the temperature", "Ask the user to name the tool"], answer: 0, why: "Grouping splits one hard choice into two easier ones, trading some latency for accuracy once the catalogue is big and crowded." },
+    { q: "Which design best protects an agent that moves money and cannot undo a mistake?", options: ["Reflex agent for speed", "A reflection step after each action, before commitment", "A longer system prompt only", "More parallel tools"], answer: 1, why: "Reflection compares each result with the goal and can replan or roll back before the irreversible step, at the cost of extra delay." },
+    { q: "A task is strictly step-by-step with no branching. Chain or graph?", options: ["Graph, for future flexibility", "Chain, with a maximum length", "Neither; use one huge prompt", "Graph with cycles"], answer: 1, why: "Chains are easier to understand and debug. Move to a graph only when you need to branch and merge." },
+  ]}
+/>
+
+<Journal
+  client:visible
+  id="ag-planning-brief"
+  title="A planning brief for one of your agents"
+  hint="Four questions decide how much planning you need."
+  prompts={[
+    "The task and how many tool actions it typically needs:",
+    "How much the plan must change after seeing results, and what that implies for the style:",
+    "The latency I can tolerate versus the accuracy I need:",
+    "Five test cases I will use to compare the simplest design against a fancier one:",
+  ]}
+/>

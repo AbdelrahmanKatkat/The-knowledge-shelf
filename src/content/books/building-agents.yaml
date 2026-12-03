@@ -1,0 +1,16 @@
+title: "Building Applications with AI Agents"
+subtitle: Design, tools, memory, teams of agents, evaluation, safety and people
+author: Michael Albada
+year: 2025
+category: ai
+fields: [engineering, business]
+tags: [AI agents, LLM, multiagent systems, tool use, evaluation, agent security]
+status: live
+color: "#2f6f6a"
+motif: orbit
+sensitive: false
+order: 6
+blurb: >-
+  How agent systems are really built, turned into things you can run. Step through an agent loop,
+  tune the cost and accuracy trade-off, retrieve from memory, wire up teams of agents, attack and
+  defend one, and design your own from a one-page canvas.

@@ -1,0 +1,165 @@
+---
+title: "Knowledge and memory: what the agent knows and remembers"
+book: building-agents
+order: 6
+minutes: 18
+summary: "Knowledge is facts the agent can look up beyond its weights; memory is its own history. Walk the ladder from a rolling window, to keyword search, to vector stores and RAG, to knowledge graphs, and see when long context windows change the picture."
+bigIdea: "Memory is where information is stored; context engineering is how the right slice of it reaches the model. Start with the simplest store that works and climb only when a real question fails."
+concepts:
+  - id: memory-types
+    label: Kinds of memory
+    related: [context-window, retrieval-rag, note-taking, experiential-learning]
+  - id: retrieval-rag
+    label: Retrieval-augmented generation
+    related: [memory-types, knowledge-graphs, context-window, query-decomposition]
+  - id: knowledge-graphs
+    label: Knowledge graphs and GraphRAG
+    related: [retrieval-rag, memory-types, hallucination-checks]
+  - id: note-taking
+    label: Note-taking
+    related: [memory-types, context-window, react-agents]
+  - id: memory-management
+    label: Choosing and managing memory
+    related: [memory-types, context-engineering, context-window, drift]
+  - id: context-window
+    label: The context window
+    related: [memory-management, context-engineering, retrieval-rag, tool-selection]
+  - id: keyword-search
+    label: Keyword search and BM25
+    related: [retrieval-rag, memory-types, semantic-memory]
+  - id: semantic-memory
+    label: Semantic memory and vector stores
+    related: [retrieval-rag, keyword-search, memory-types, deep-learning-python/word-embeddings]
+practices:
+  - id: ag-memory-map
+    label: Map my agent's memory
+  - id: ag-memory-quiz
+    label: Which memory for which question?
+takeaways:
+  - "Knowledge is facts pulled in at answer time, such as policies or catalogues. Memory is the agent's own history of turns, tool results and state."
+  - "A rolling window is simple but forgets by age, not by importance. Put the most relevant material close to the end of the prompt."
+  - "Keyword search (BM25) is precise on exact terms; vector search finds meaning across different wording. Hybrids are common."
+  - "RAG means chunk, embed, index, retrieve, then generate. Chunk size, top-k and a token budget all shape quality."
+  - "GraphRAG builds a graph of entities and relationships so the agent can connect facts across documents and answer theme-level questions. It costs more to build and keep correct."
+  - "Giant context windows reduce plumbing but cost latency and money and do not guarantee the model finds the needle. Many production systems mix long context with selective retrieval."
+---
+import { RetrievalLab, Compare, Reveal, Layers, FlipCards, QuadGrid, QuizDeck, Idea } from '../../../components/blocks';
+
+## Two things people call memory
+
+Models know what their weights absorbed in training, and nothing about your policies or yesterday's chat. Knowledge supplies the first gap with verifiable documents. Memory supplies the second with the agent's own history.
+
+<Idea title="A bug-triage example">
+  Knowledge: the team's severity rules and past incident write-ups. Memory: that this user already tried a restart, and what the logs tool returned an hour ago.
+</Idea>
+
+## Choosing what to pull in
+
+Retrieval is a ranking problem. Each candidate has a relevance to the question, an age, and an importance, and the prompt only has room for so many tokens. Experiment with the trade-off.
+
+<RetrievalLab client:visible />
+
+<Idea title="What to notice">
+  Pure relevance can surface stale items; pure recency forgets old but vital facts. A token budget forces you to choose, which is exactly the job of context engineering.
+</Idea>
+
+## A ladder of memory approaches
+
+<Compare
+  client:visible
+  title="Four ways to remember"
+  rowLabels={["How it works", "Strength", "Weakness"]}
+  items={[
+    { title: "Rolling window", glyph: "▭", color: "var(--green)", tagline: "keep the latest turns", rows: ["Pass the whole recent conversation. When the window fills, the oldest parts fall off, first in first out. One token is roughly three quarters of a word.", "Trivial to build and enough for many use cases.", "Forgets by age, not value: a key detail is lost as soon as enough text follows. Placing important items near the end of the prompt helps."] },
+    { title: "Keyword search", glyph: "Aa", color: "var(--hypo)", tagline: "inverted index and BM25", rows: ["Text is split into terms, normalised, and indexed so each term points to the passages containing it. BM25 ranks hits by how often a term appears, how rare it is overall, and passage length.", "Fast and exact on names, codes and rare words.", "Misses paraphrases and ideas expressed with different words."] },
+    { title: "Semantic search", glyph: "◎", color: "var(--warm)", tagline: "embeddings in a vector store", rows: ["An embedding model turns each text into a vector so similar meanings sit close together. A vector store (FAISS and similar) finds the nearest neighbours to the query vector.", "Finds relevant material even without shared keywords.", "Embeddings can blur exact details, and similarity is not the same as relevance."] },
+    { title: "Knowledge graph", glyph: "⌘", color: "var(--fawn)", tagline: "entities and relationships", rows: ["Facts are stored as nodes and links, and the agent traverses them to gather connected context.", "Answers questions that need several hops or a view across the whole collection.", "Costly to build, validate and maintain."] },
+  ]}
+/>
+
+## RAG and experience memory
+
+<Reveal
+  client:visible
+  title="Retrieval-augmented generation, then memory of experience"
+  steps={[
+    { title: "Prepare the documents", body: "Gather policies, manuals or product pages and cut them into chunks. The model needs the small relevant part, not an entire handbook.", cue: "Indexing, step 1." },
+    { title: "Embed and store", body: "An encoder turns every chunk into a vector, and the vectors go into a vector database along with metadata such as title and source.", cue: "Indexing, step 2." },
+    { title: "Retrieve at question time", body: "Embed the user question with the same encoder, search the store, and take the closest chunks.", cue: "Runtime, step 1." },
+    { title: "Generate with the evidence", body: "Combine the question and the retrieved chunks and give them to the model. It blends the evidence with what it already knows. This is the best way to bring company-specific facts into an answer.", cue: "Runtime, step 2." },
+    { title: "Add experience memory", body: "Plain RAG starts every session blank. Store past exchanges too. At each turn, embed the new input, search those memories, and reserve part of the window for the best matches before the system message, newest input and latest turns.", cue: "Continuity across sessions." },
+  ]}
+/>
+
+## Graphs for connected questions
+
+Ordinary RAG struggles when the answer is spread across many documents, or the question asks for themes. GraphRAG builds a graph of entities and relationships first, so the agent can follow links instead of hoping one chunk holds everything.
+
+<Layers
+  client:visible
+  shape="stack"
+  title="Building a knowledge graph, in eight moves"
+  hint="Click a layer, top to bottom."
+  layers={[
+    { label: "1. Collect data", desc: "Gather diverse, good-quality sources. For a company, that may be the core policy set.", color: "var(--green)" },
+    { label: "2. Clean it", desc: "Remove duplicates and noise, fix errors, standardise formats, so extraction is more accurate." },
+    { label: "3. Find entities", desc: "Pick out people, places, organisations and concepts. These become the nodes." },
+    { label: "4. Find relationships", desc: "Extract the links between them as subject, predicate, object triples. Language models do this increasingly well." },
+    { label: "5. Design an ontology", desc: "Define which entity types and relation types are allowed, giving the graph a consistent schema." },
+    { label: "6. Populate the graph", desc: "Write nodes and edges into a graph database. Match existing nodes first to avoid duplicates." },
+    { label: "7. Integrate and validate", desc: "Merge duplicate entities (entity resolution), link other data, and test that the graph matches reality.", color: "var(--hypo)" },
+    { label: "8. Maintain it", desc: "New data and new entity types keep arriving, so updating is permanent work.", color: "var(--warm)" },
+  ]}
+/>
+
+<Idea title="Multihop in plain terms">
+  Asked how a new supplier affects a product launch, the agent can hop from supplier to part to product to deadline, something a similarity search over loose chunks may never connect.
+</Idea>
+
+## Trade-offs worth knowing
+
+<FlipCards
+  client:visible
+  title="Promise, peril and shortcuts"
+  frontLabel="Topic"
+  backLabel="The trade-off"
+  cards={[
+    { tag: "graph benefit", front: "Dynamic graphs", back: "Updating a graph continuously keeps answers current and gives structure that vector stores lack. Useful for news, monitoring and fast-moving fields." },
+    { tag: "graph cost", front: "Maintenance and resources", back: "Constant inflow can introduce errors that spread through the graph. Validation and updates need real compute as it grows." },
+    { tag: "graph risk", front: "Privacy and overreliance", back: "Live user data demands encryption, access control and compliance. Keep humans in important decisions, because the graph cannot see what it does not contain." },
+    { tag: "long context", front: "Just paste everything?", back: "Million-token windows let you load a whole manual, but that costs latency and money, and the model may still miss the one relevant passage. Retrieval can beat long context on fact-seeking tasks, so hybrids are common." },
+    { tag: "technique", front: "Note-taking", back: "Before answering, the model writes short notes on parts of the context and on the question, then uses them, like margin notes. It can improve reasoning on long inputs." },
+    { tag: "rule of thumb", front: "Climb one rung at a time", back: "Rolling window first. Add keyword or vector retrieval when facts fall out of reach. Reach for graphs only when multi-document questions keep failing." },
+  ]}
+/>
+
+## Your turn
+
+<QuadGrid
+  client:visible
+  id="ag-memory-map"
+  title="Map my agent's memory"
+  hint="Sort the things your agent needs to know into the four boxes."
+  xLabel="Where it comes from"
+  yLabel="How often it changes"
+  quads={[
+    { label: "Changes often, from documents", color: "var(--warm)", prompt: "Pricing pages, release notes. Needs fresh retrieval or a dynamic index." },
+    { label: "Changes often, from conversation", color: "var(--hypo)", prompt: "This user's current goal, tool results. Rolling window or experience memory." },
+    { label: "Stable, from documents", color: "var(--green)", prompt: "Policies, manuals. A good fit for RAG over chunks, or a graph if connected." },
+    { label: "Stable, from conversation", color: "var(--fawn)", prompt: "Preferences, past decisions. Store as long-term notes, and mind privacy." },
+  ]}
+/>
+
+<QuizDeck
+  client:visible
+  id="ag-memory-quiz"
+  title="Which memory for which question?"
+  hint="Pick the best approach."
+  questions={[
+    { q: "An agent must find the ticket with code ERR-4417 among thousands of logs.", options: ["Keyword search such as BM25", "A knowledge graph", "A bigger rolling window", "Note-taking"], answer: 0, why: "Exact rare terms are where keyword ranking shines, and it is cheap and fast." },
+    { q: "A user asks about holiday allowance but the policy says annual leave. Which retrieval handles this?", options: ["Exact keyword match only", "Semantic search over embeddings", "First-in first-out window", "Nothing; the model guesses"], answer: 1, why: "Embeddings place similar meanings near each other, so different wording can still find the right passage." },
+    { q: "What are the main themes across 2,000 customer interviews?", options: ["Retrieve one top chunk", "GraphRAG-style structure that summarises across the collection", "Rolling window of 10 turns", "Keyword search for the word themes"], answer: 1, why: "Theme-level and multi-document questions are where baseline chunk retrieval struggles and a graph of entities and relations helps." },
+    { q: "A long chat loses the user's name and address after 30 turns. Cheapest fix?", options: ["Build a knowledge graph", "Store key facts and retrieve or pin them into the context", "Switch to a larger model", "Delete the chat"], answer: 1, why: "Selecting what to carry forward is the point of memory management. A graph is overkill for a handful of facts." },
+    { q: "Why not always load the full knowledge base into a huge context window?", options: ["It is impossible", "It costs latency and money, and the model may still miss the key passage", "Models cannot read long text", "Vector stores are free"], answer: 1, why: "Long windows simplify plumbing but come with cost and no guarantee of finding the one relevant fact, so hybrids remain common." },
+  ]}
+/>

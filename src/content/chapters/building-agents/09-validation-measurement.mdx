@@ -1,0 +1,176 @@
+---
+title: "Proving it works: measurement before you ship"
+book: building-agents
+order: 9
+minutes: 17
+summary: "Agents give different answers each time, so a quick eyeball is not evidence. Build an evaluation set, score parts and whole, and set gates that decide when a version may reach users."
+bigIdea: "If you cannot measure whether a change helped, you are guessing. A growing evaluation set turns guessing into a decision."
+concepts:
+  - id: eval-lifecycle
+    label: The evaluation lifecycle
+    related: [eval-sets, deployment-readiness, evaluation-strategy, iterative-design]
+  - id: eval-sets
+    label: Evaluation sets
+    related: [eval-lifecycle, component-evals, holistic-evals, feedback-collection]
+  - id: component-evals
+    label: Component evaluation
+    related: [tool-calling, planner-executor, memory-types, retrieval-rag, holistic-evals]
+  - id: holistic-evals
+    label: Holistic, end-to-end evaluation
+    related: [component-evals, eval-sets, consistency-coherence, unexpected-inputs]
+  - id: consistency-coherence
+    label: Consistency and coherence
+    related: [holistic-evals, context-window, error-recovery, hallucination-checks]
+  - id: hallucination-checks
+    label: Hallucination checks
+    related: [retrieval-rag, consistency-coherence, trust-calibration, guardrails]
+  - id: unexpected-inputs
+    label: Handling unexpected inputs
+    related: [holistic-evals, prompt-injection, red-teaming, error-recovery]
+  - id: deployment-readiness
+    label: Deployment readiness and gates
+    related: [eval-lifecycle, shadow-deployments, observability, incident-response]
+  - id: metric-overfitting
+    label: Metric overfitting
+    related: [eval-sets, holistic-evals, deployment-readiness]
+practices:
+  - id: ag-eval-board
+    label: Build and score an eval set
+  - id: ag-ship-gate
+    label: My ship gate
+takeaways:
+  - "Measure from day one and automate it: every merge or model swap should rerun the same checks, so you notice regressions before users do."
+  - "A good test case holds the starting state, the conversation so far, and the expected end state, so a program can score it without a human."
+  - "Test the parts (tools, planning, memory, learning) and the whole journey. Parts can all pass while the whole still fails."
+  - "Probabilistic agents need extra checks: same intent worded differently, long conversations, made-up facts, and messy or hostile inputs."
+  - "One score can be gamed. Use several metrics, refresh the set, and keep some human review."
+  - "A gate is a written rule that blocks release until the numbers and the checklist are met, with a rollback plan ready."
+---
+import { Cycle, FlipCards, Compare, Wheel, Reveal, Checklist, EvalBoard, Idea } from '../../../components/blocks';
+
+## Why measure at all
+
+Agents are easy to build and hard to judge. Without numbers, a team can feel it is improving while a fix in one place quietly breaks another. The loop below is what disciplined teams run on every change.
+
+<Cycle
+  client:visible
+  title="The evaluation lifecycle"
+  hint="Click any step. The loop never really ends."
+  center="Evals"
+  steps={[
+    { label: "Name hero scenarios", desc: "Pick the few jobs that define success, for example refunding a damaged item correctly. Metrics come from these, not the other way round.", color: "var(--brass-2)" },
+    { label: "Write cases", desc: "Turn each scenario into test cases with a start state and an expected result.", color: "var(--hypo)" },
+    { label: "Run automatically", desc: "Trigger the whole suite on every merge and every model or prompt update, and store the history.", color: "var(--green)" },
+    { label: "Read the failures", desc: "Sort failures by type. Sample outputs by hand, because scores miss tone and subtle errors.", color: "var(--warm)" },
+    { label: "Extend the set", desc: "Each new tool, bug or odd user message becomes a new case, so the set grows with the product.", color: "var(--fawn)" },
+  ]}
+/>
+
+<Idea title="Pick metrics that fit language">
+  Exact string match fails for text, because a correct reply can be worded a thousand ways. Teams lean on meaning-based scores such as embedding distance, plus rule checks on what the agent did, plus human or model judges for the rest.
+</Idea>
+
+## Anatomy of a test case, and how to grow the set
+
+A strong case has three parts: the world it starts in (say an order with two items, delivered), the conversation so far, and the expected end state (which tool should fire with which arguments, and which words the final message must contain). A program can then score it. Suppose a customer says only the mug cracked: the right outcome is a refund for the mug alone, not the whole order.
+
+<FlipCards
+  client:visible
+  title="Where new cases come from"
+  frontLabel="Source"
+  backLabel="What it gives you"
+  cards={[
+    { tag: "by hand", front: "Expert-written cases", back: "Slow but precise. Pair an engineer with a subject expert to agree on the task, the right answer and what counts as success." },
+    { tag: "from reality", front: "Mined from logs", back: "Real conversations and tool traces show the messiness users actually bring. Anonymise first, then add the expected outcome." },
+    { tag: "by a model", front: "Generated variants", back: "Ask a model to add ambiguity, slang or rare phrasing to working cases. A person reviews them before they join the set." },
+    { tag: "on purpose", front: "Adversarial and counterfactual", back: "Hunt for a message that makes the agent contradict itself, change one word and see if the answer flips, or blend two intents into one vague request." },
+    { tag: "for context", front: "Public benchmarks", back: "General benchmarks show where you stand against the field, but only custom cases test your own product." },
+    { tag: "tags", front: "Metadata", back: "Label each case with a failure type and a topic, so you can see which areas the set covers and which are thin." },
+  ]}
+/>
+
+## Testing the parts
+
+Before testing the whole agent, test each piece alone. A fast way to remember it: tools do things, planners decide things, memory remembers things, and learners change things.
+
+<Compare
+  client:visible
+  title="Unit tests for agent components"
+  rowLabels={["What to check", "Useful measures", "Easy to miss"]}
+  items={[
+    { title: "Tools", glyph: "T", color: "var(--hypo)", rows: ["Happy path, rare inputs, malformed or corrupted data, slow or failing dependencies.", "Same input gives the same output, latency, error handling.", "Mock the outside service so rare failures can be replayed on demand."] },
+    { title: "Planning", glyph: "P", color: "var(--calm)", rows: ["Does it choose the right actions for known workflows and stop when it should?", "Tool recall (did it do everything needed), tool precision (nothing extra), parameter accuracy (right order, right amount).", "Multi-item orders, contradictions between messages, missing fields."] },
+    { title: "Memory", glyph: "M", color: "var(--warm)", rows: ["Store then fetch exactly, now and much later, at the size limit.", "Retrieval accuracy at top k: did a correct item appear in the first k results?", "Stale or look-alike items surfacing, slow lookups as the store grows, a database outage."] },
+    { title: "Learning", glyph: "L", color: "var(--green)", rows: ["Does it improve on new data without forgetting old skills?", "Held-out scores, behaviour after a shift in inputs.", "Overfitting to its own training examples, forgetting, plateaus nobody notices."] },
+  ]}
+/>
+
+<Idea title="A worked scoring example">
+  An expense agent should look up a receipt and file a claim for 42.50. It looks up the receipt, files the claim for 42.50, and also emails a manager nobody asked it to. Recall is full because both needed actions happened. Precision drops, since one of the three tools was unnecessary. Parameters are right. Three numbers, three different stories.
+</Idea>
+
+## Testing the whole journey
+
+Parts that pass alone can still fail together, so an end-to-end run feeds the agent a full case and checks what it did and said. Four qualities matter especially for agents built on probabilistic models.
+
+<Wheel
+  client:visible
+  title="Four qualities of a whole-agent test"
+  center="Holistic"
+  segments={[
+    { label: "Consistency", items: ["Different wording of the same request should lead to the same safe steps, such as always asking for a photo before refunding.", "Run each case several times, because one pass proves little.", "Over a long chat, do not contradict what was said earlier about order status."] },
+    { label: "Coherence", items: ["Remember the damage report and the photo when confirming.", "Do not make the user repeat themselves.", "Handle every item in a multi-item order, not just the first."] },
+    { label: "Hallucination", items: ["Ground answers in trusted data, for example retrieved policy text.", "Cross-check claims against the source, and keep the source current.", "Flag shaky answers for human review; weigh the cost of extra checks against the harm of one wrong claim."] },
+    { label: "Unexpected input", items: ["Typos in an order ID, slang, half-failed photo uploads, mixed intents.", "Right response is to ask, decline or hand off, not to guess and call a tool.", "Verify no private data leaks and no policy is broken under stress."] },
+  ]}
+/>
+
+Two warnings. Scores only mean something if the cases are representative, and tuning to one number invites "metric overfitting": formulaic replies that please the scorer and annoy people. Mix automated checks, a second model acting as judge (given a few examples of good and bad), and regular human sampling. A common pattern pairs an actor that answers with a critic that grades.
+
+## Ready to ship?
+
+Readiness is more than green tests. It is a written rule that every release must pass.
+
+<Reveal
+  client:visible
+  title="From passing tests to a safe release"
+  steps={[
+    { title: "Set criteria in advance", body: "Write numbers before you look at results: for instance at least 95 percent tool recall on refund and cancellation cases, latency and uptime targets, and no high-severity bugs open.", cue: "Agreeing on the bar first stops moving it to fit the result." },
+    { title: "Add gates", body: "A gate is a check that blocks promotion. It can be automatic (any regression on the latest suite stops the release) or manual (product and tech leads sign off after a pilot).", cue: "Ambiguous results should go to a person, not be rounded up." },
+    { title: "Pilot with real users", body: "Release to a small group, watch real variations, and compare with what offline tests predicted.", cue: "Gaps between offline and live results are new test cases." },
+    { title: "Plan the rollback", body: "Decide who can roll back, how fast, and what triggers it, before launch. Offline evaluation is what gives you the confidence to move at all.", cue: "Chapter 10 picks up here, with monitoring after launch." },
+  ]}
+/>
+
+## Your turn
+
+Build a small evaluation set for an agent you care about, mark what passes, and see which category is weakest.
+
+<EvalBoard
+  client:visible
+  id="ag-eval-board"
+  categories={["Happy path", "Edge case", "Ambiguous request", "Tool failure", "Safety"]}
+/>
+
+<Checklist
+  client:visible
+  id="ag-ship-gate"
+  title="My ship gate"
+  hint="Tick what is true for the agent you are about to release."
+  items={[
+    "I named three or more hero scenarios and wrote cases for each.",
+    "The suite runs automatically on every merge and every model or prompt change.",
+    "Tools, planning and memory each have their own tests, plus end-to-end cases.",
+    "Each important case is run more than once to check consistency.",
+    "Messy inputs (typos, mixed intents, failed services) are in the set.",
+    "A written pass mark exists and a regression blocks release.",
+    "A human has read a sample of real outputs this week.",
+    "I know who can roll back, and how fast.",
+  ]}
+  result={[
+    { min: 3, text: "A start. Add the missing items before the pilot." },
+    { min: 6, text: "Solid. Close the last gaps, then pilot." },
+    { min: 8, text: "Ready for a small, watched release." },
+  ]}
+  reflect="The one test I would add first, and the failure it would catch:"
+/>

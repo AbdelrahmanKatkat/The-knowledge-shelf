@@ -10,6 +10,7 @@ export const MOTIF_ART = {
   gear: '<circle cx="50" cy="50" r="14"/><path d="M50 18 V28 M50 72 V82 M18 50 H28 M72 50 H82 M27 27 L34 34 M66 66 L73 73 M27 73 L34 66 M66 34 L73 27"/><circle cx="50" cy="50" r="26" opacity=".5"/>',
   eye: '<path d="M8 50 C26 24 74 24 92 50 C74 76 26 76 8 50 Z"/><circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="5" fill="currentColor"/>',
   blueprint: '<rect x="12" y="14" width="30" height="22" rx="3"/><rect x="58" y="14" width="30" height="22" rx="3"/><rect x="35" y="64" width="30" height="22" rx="3"/><path d="M42 25h16M27 36v14h46V36M50 50v14"/><circle cx="27" cy="25" r="3" fill="currentColor"/>',
+  orbit: '<circle cx="50" cy="50" r="10" fill="currentColor"/><ellipse cx="50" cy="50" rx="38" ry="16"/><ellipse cx="50" cy="50" rx="38" ry="16" transform="rotate(60 50 50)" opacity=".6"/><ellipse cx="50" cy="50" rx="38" ry="16" transform="rotate(-60 50 50)" opacity=".4"/><circle cx="88" cy="50" r="4" fill="currentColor"/>',
   chart: '<path d="M14 84 H88 M14 84 V16"/><path d="M20 72 L36 58 L50 64 L66 40 L84 28"/><circle cx="84" cy="28" r="3" fill="currentColor"/>',
 } as const;
 

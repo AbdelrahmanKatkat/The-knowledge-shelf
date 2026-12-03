@@ -1,0 +1,323 @@
+---
+title: From One Agent to Many
+book: building-agents
+order: 8
+minutes: 20
+summary: "When to stay with one agent, when to split into several, how teams of agents coordinate (democratic, manager, hierarchical, actor-critic, swarm), how they talk (A2A, brokers, actors, workflow engines) and where their shared state lives."
+bigIdea: "Add an agent only when it buys more reliability or speed than the extra coordination costs. Then pick a coordination style and a communication backbone that match how much you can afford to lose."
+concepts:
+  - id: multiagent-motivation
+    label: Why and when to add agents
+    related: [agent-vs-workflow, design-tradeoffs, multiagent-patterns, tool-calling]
+  - id: coordination-patterns
+    label: Coordination patterns
+    related: [topologies, agent-teams, multiagent-failures, planner-executor]
+  - id: topologies
+    label: Multiagent topologies
+    related: [coordination-patterns, communication-protocols, multiagent-failures, observability]
+  - id: communication-protocols
+    label: Communication infrastructure
+    related: [a2a-protocol, mcp, tracing, least-privilege]
+  - id: a2a-protocol
+    label: Agent-to-Agent protocol
+    related: [communication-protocols, mcp, agent-risks, threat-vectors]
+  - id: multiagent-failures
+    label: Multiagent failure modes
+    related: [coordination-patterns, topologies, incident-response, planning-failures]
+  - id: agent-teams
+    label: Agent teams and swarms
+    related: [coordination-patterns, multiagent-motivation, iterative-design, evaluation-strategy]
+  - id: actor-critic
+    label: Actor-critic loops
+    related: [reflexion, coordination-patterns, hallucination-checks]
+  - id: workflow-durability
+    label: Durable workflows and shared state
+    related: [communication-protocols, memory-types, stateful-tools, drift]
+practices:
+  - id: ag-split-or-stay-quiz
+    label: Split or stay?
+  - id: ag-team-design-quad
+    label: Design my agent team
+  - id: ag-infra-priorities
+    label: Pick the backbone
+takeaways:
+  - "Start with one agent. It is faster and cheaper, and many tool-selection problems can be solved inside it with tool grouping or semantic tool lookup."
+  - "Split when the toolset, prompt or task mix outgrows what one agent chooses between reliably. Narrow prompts and small toolsets cut selection errors."
+  - "Add agents by parsimony: every extra agent adds messages, latency, cost and new ways to fail. Check whether an existing agent could absorb the job first."
+  - "Democratic teams are robust but slow, manager teams are quick but fragile at the top, hierarchies scale but add delay, and actor-critic pairs buy quality with extra compute."
+  - "Communication grows up in stages: function calls, then A2A-style discovery and brokers, then actors, then durable workflow engines that survive crashes."
+  - "Choose state storage by lifetime: transient for short episodes, searchable stores for long-term knowledge, and workflow-native checkpoints for resilience."
+---
+import { Compare, Reveal, Cycle, Layers, FlipCards, Wheel, Topology, QuizDeck, QuadGrid, PriorityBoard, Idea } from '../../../components/blocks';
+
+## How many agents do I need?
+
+Begin simple and add structure only when it pays. A single agent that calls tools in a loop is the fastest and cheapest design, because multiagent setups spend extra round trips on messages between agents.
+
+<Compare
+  client:visible
+  title="One agent or several?"
+  hint="Switch to the row view to compare one question at a time."
+  rowLabels={["Good when", "Strengths", "Strain shows up as"]}
+  items={[
+    { title: "Single agent", glyph: "●", color: "var(--green)", tagline: "One brain, one prompt", rows: ["Modest task difficulty, few tools, simple environment, tight latency.", "Simple to build and debug, low overhead, quick replies.", "Wrong tool picked from a long menu, a bloated prompt, confused priorities."] },
+    { title: "Multiagent", glyph: "◉◉", color: "var(--hypo)", tagline: "Specialists that cooperate", rows: ["Varied toolsets, parallel work, changing conditions, independent testing wanted.", "Specialisation, parallelism, redundancy, reuse of components.", "Coordination cost, chatter between agents, conflicting goals."] },
+  ]}
+/>
+
+Picture a logistics assistant with sixteen tools covering stock, shipping, suppliers, customs and returns. One prompt has to describe all of them, and the model starts picking badly.
+
+<Reveal
+  client:visible
+  title="Escalation ladder for a crowded agent"
+  hint="Try the cheap fixes before you split."
+  steps={[
+    { title: "Sharpen what you have", body: "Rewrite tool descriptions so each is clearly distinct, and trim anything rarely used." },
+    { title: "Group the tools", body: "Present a few families first, then reveal the tools inside the chosen family. This is hierarchical tool selection." },
+    { title: "Look tools up by meaning", body: "Store tool descriptions in a vector index and show the model only the handful that match the request." },
+    { title: "Split into specialists", body: "Divide the tools into three agents, such as inventory, transport and suppliers, and put a supervisor in front to route requests.", cue: "Each specialist now has a short prompt and a short menu, so errors in choosing tools fall." },
+    { title: "Accept the new bill", body: "More hops mean more latency and cost, plus new failure modes. A shared reply tool avoids duplicated plumbing, and routing can run specialists in parallel." },
+  ]}
+/>
+
+## Six principles for adding agents
+
+<Wheel
+  client:visible
+  title="Before you add the next agent"
+  hint="Click a segment for the question to ask."
+  center="add with care"
+  segments={[
+    { label: "Decompose", color: "var(--calm)", items: ["Break the work into subtasks with clear edges.", "Overlap means duplicated effort."] },
+    { label: "Specialise", color: "var(--green)", items: ["Give each agent a role and toolset that match.", "Narrow agents are easier to test."] },
+    { label: "Parsimony", color: "var(--warm)", items: ["Use the fewest agents that do the job.", "Could an existing agent absorb this?"] },
+    { label: "Coordinate", color: "var(--hypo)", items: ["Define how information is shared.", "Decide how conflicts and overlapping resource needs get settled."] },
+    { label: "Be robust", color: "var(--hyper)", items: ["Plan for a failed agent or network.", "Redundancy lets a backup take over."] },
+    { label: "Stay efficient", color: "var(--fawn)", items: ["Each agent adds compute and messages.", "Weigh the gain against that cost."] },
+  ]}
+/>
+
+Parsimony is the principle people forget. A team of agents that mostly pass notes to each other is slower than one capable agent.
+
+## Swarms
+
+Some systems use many simple agents with no central controller. Each follows local rules, reacts to neighbours and shared signals, and group behaviour emerges. Think of a research assistant that sends dozens of tiny scouts across sources and lets findings accumulate.
+
+<Wheel
+  client:visible
+  title="Swarm trade-offs"
+  hint="Click a segment to see the gain and the cost."
+  center="no leader"
+  segments={[
+    { label: "Scalable", color: "var(--green)", items: ["Gain: hundreds of loosely coupled agents with little coordination.", "Cost: total behaviour is hard to predict."] },
+    { label: "Robust", color: "var(--calm)", items: ["Gain: no single point of failure, others carry on.", "Cost: hard to observe and debug what the group is doing."] },
+    { label: "Flexible", color: "var(--warm)", items: ["Gain: adapts as goals or the environment change.", "Cost: can waste effort on repeated work."] },
+  ]}
+/>
+
+Swarms fit broad exploration, monitoring and distributed search, where resilience matters more than precision or tight control.
+
+## Coordination styles
+
+How do agents decide who does what? Each style trades speed against resilience.
+
+<Layers
+  client:visible
+  title="Four ways to organise decisions"
+  shape="stack"
+  hint="Click each layer for strengths, weaknesses and a fitting domain."
+  layers={[
+    { label: "Democratic", desc: "Every agent has an equal voice and the team reaches consensus. Robust (no leader to lose), flexible and fair. Slow, chatty and complex to protocol-ise. Fits sensor networks or cooperating robots." },
+    { label: "Manager", desc: "One or more managers assign tasks, resolve conflicts and decide. Fast and clear, with simple message paths. The manager is a single point of failure and a bottleneck as the team grows. Fits a help desk or a production line." },
+    { label: "Hierarchical", desc: "Several levels: strategy on top, tactical execution below, with some autonomy at each level. Scales and adds redundancy. Design is complex and instructions take time to travel down. Fits large supply chains." },
+    { label: "Actor-critic", desc: "An actor drafts candidates and a critic checks them against a rubric until one passes. Spends extra compute to buy quality. Fits fuzzy generative tasks where judging is easier than creating." },
+  ]}
+/>
+
+<Cycle
+  client:visible
+  title="An actor-critic loop"
+  hint="Imagine a reorder plan being drafted and judged."
+  center="until approved"
+  steps={[
+    { label: "Draft", desc: "The actor proposes several candidate plans, each naming the tools it would use." },
+    { label: "Score", desc: "The critic rates each against a checklist: feasibility, cost, risk." },
+    { label: "Decide", desc: "If the best score clears the bar, that plan is executed." },
+    { label: "Feedback", desc: "If not, the critic's comments go back to the actor, which drafts again with the advice." },
+  ]}
+  exit={{ at: 2, label: "Approve and run", desc: "The winning plan is executed and the result is sent to the user." }}
+/>
+
+<Idea title="When does a critic help?">
+  A critic pays off when you can state a clear rubric, when extra generations are affordable, and when judging is easier than producing. Put a cap on the number of rounds so the loop cannot run forever.
+</Idea>
+
+## Seeing the topologies move
+
+Each layout below changes who talks to whom. Run the messages, then switch on a failure to see what breaks.
+
+<Topology client:visible />
+
+<Idea title="What to look for when you toggle a failure">
+  In a pipeline, a broken stage stops everything after it. In a supervisor layout, losing the hub stops all routing. In a hierarchy, a failed middle agent strands only its own branch. Peer networks and blackboards tolerate single losses, but traffic and consistency become the worry.
+</Idea>
+
+## Agents that design agents
+
+Automated design of agentic systems (ADAS) asks a meta-agent to invent agents as code. In the Meta Agent Search method, it keeps an archive of earlier designs, proposes a new one, reflects twice on novelty and correctness, tests it on validation data and fixes errors a few times. Good designs join the archive.
+
+<Cycle
+  client:visible
+  title="Meta Agent Search"
+  hint="It resembles evolution: keep what works, vary it."
+  center="archive"
+  steps={[
+    { label: "Read archive", desc: "The meta-agent sees previous agents and their measured scores." },
+    { label: "Propose", desc: "It describes a new design in words, then writes it as a function that takes a task and returns an answer." },
+    { label: "Self-review", desc: "Two reflection passes check that the design is new and the code is right." },
+    { label: "Evaluate", desc: "The agent runs on validation tasks. Crashes trigger a limited number of repair attempts." },
+    { label: "Archive", desc: "Results are stored with their scores to steer later proposals. Found agents reportedly transferred across domains, but safety and unintended behaviour need close attention." },
+  ]}
+/>
+
+## How agents talk
+
+Within one process, agents pass function calls or in-memory messages. That stops working once agents sit in different containers or machines. Communication then becomes a design decision of its own.
+
+<Layers
+  client:visible
+  title="A ladder of communication options"
+  shape="rings"
+  hint="Outer rings suit larger, more distributed systems."
+  layers={[
+    { label: "In-process calls", desc: "Direct calls, shared memory and in-memory queues. Quickest to build, but a single failure point." },
+    { label: "Agent-to-Agent protocol", desc: "A standard for discovery and structured requests between independent agents over network transports." },
+    { label: "Message brokers", desc: "A shared bus where senders publish and receivers subscribe, decoupling them in time." },
+    { label: "Actor frameworks", desc: "Each agent is an actor with its own state, processing one message at a time." },
+    { label: "Workflow engines", desc: "Durable orchestration that sequences steps, retries failures and resumes after crashes." },
+  ]}
+/>
+
+## Agent-to-Agent protocol
+
+A2A is an early, Google-introduced standard that lets agents built by different teams discover each other and collaborate without exposing their internals. Think of it as agreeing on a common handshake, like web APIs did for services.
+
+<FlipCards
+  client:visible
+  title="A2A in four cards"
+  frontLabel="Piece"
+  backLabel="What it does"
+  cards={[
+    { front: "Agent Card", back: "A machine-readable profile an agent publishes: identity, capabilities with input and output schemas, endpoint, supported authentication and version. It is often served at a well-known address.", tag: "discovery" },
+    { front: "Registry", back: "A central or distributed place where cards are stored, so a client agent can find a peer that offers the skill it needs.", tag: "lookup" },
+    { front: "Handshake", back: "The two agents exchange cards and agree on protocol version, timeouts and payload limits before real work begins.", tag: "negotiation" },
+    { front: "Structured requests", back: "Calls such as summarise-this-text travel as JSON-RPC messages, with consistent handling of results and errors. The design is transport-agnostic.", tag: "exchange" },
+  ]}
+/>
+
+Treat it with caution. Authorisation, rate limits, trust between unknown agents and abuse resistance are still open problems, so expect gaps and changing specifications.
+
+## Brokers and event buses
+
+Direct links get brittle as systems grow. A broker lets a supervisor publish a task to a topic while specialists subscribe and answer when ready. Agents can scale independently, missed messages can be replayed, and new agents join without rewiring a graph.
+
+<Compare
+  client:visible
+  title="Three message systems"
+  rowLabels={["Character", "Pick it for"]}
+  items={[
+    { title: "Kafka", glyph: "≋", color: "var(--hypo)", rows: ["High-throughput, durable, partitioned event log with consumer groups and full replay.", "Production pipelines where every interaction must be kept and replayable."] },
+    { title: "Redis Streams or RabbitMQ", glyph: "⚡", color: "var(--warm)", rows: ["Light and quick to deploy. Redis is memory-based, so durability is weaker.", "Prototypes and lower-volume systems."] },
+    { title: "NATS", glyph: "•", color: "var(--green)", rows: ["Cloud-native, very low latency, publish-subscribe plus request-reply, with durable streams through JetStream.", "Real-time coordination at the edge or across microservices."] },
+  ]}
+/>
+
+The price is eventual consistency and more careful error handling. Run each specialist as its own process so one slow agent does not block the others.
+
+## Actors and workflow engines
+
+Actor frameworks combine messaging with computation. Each agent is an actor that owns its state and handles one message at a time, which removes shared-state race conditions. One actor per user session keeps conversations from contaminating each other. They pay off past roughly a dozen agents or with variable load, and are overkill for small systems.
+
+<FlipCards
+  client:visible
+  title="Actor frameworks and workflow engines"
+  frontLabel="Tool"
+  backLabel="Why you might choose it"
+  cards={[
+    { front: "Ray", back: "Python-native, with remote actors, resource-aware scheduling and retries. Works well alongside agent libraries when ease of use matters most.", tag: "actors" },
+    { front: "Orleans", back: "Virtual actors that are created, suspended and recovered on demand, with built-in state persistence. Strong in the .NET world.", tag: "actors" },
+    { front: "Akka", back: "Mature JVM actor system with clustering, sharding, supervision and high throughput.", tag: "actors" },
+    { front: "Temporal", back: "Durable workflows: progress is checkpointed, failed steps retry, and a crash resumes from the last good step instead of redoing finished work.", tag: "workflow" },
+    { front: "Airflow", back: "Scheduled, dependency-heavy batch pipelines. Good for periodic jobs, a poor match for real-time agent dialogue.", tag: "workflow" },
+  ]}
+/>
+
+Workflow engines separate what must happen from how messages travel. They shine for slow processes with unreliable steps, such as waiting for human approval, flaky APIs or multi-day tasks. They help make steps safe to repeat (idempotent), so a retry does not charge a customer twice.
+
+## Where shared state lives
+
+Agents also need memory that survives restarts and is visible across a team.
+
+<Reveal
+  client:visible
+  title="Choosing a home for state"
+  hint="Match storage to how long the information must live."
+  steps={[
+    { title: "Databases and caches", body: "Flexible and queryable, tailored per agent. You manage schemas, consistency and recovery yourself.", cue: "Good for task results, logs and custom queries." },
+    { title: "Vector stores", body: "Semantic search at scale, at higher cost and with specialised setup.", cue: "Good for knowledge-heavy agents that recall by meaning." },
+    { title: "Object storage", body: "Cheap, durable and huge, but slow to read and with no built-in indexing.", cue: "Good for archived plans, traces and large files." },
+    { title: "Workflow-native state", body: "Automatic checkpoints and replay give recovery with little code, but you are tied to one framework and its rules.", cue: "Good for long-running, resilient processes." },
+  ]}
+/>
+
+Short-lived task state may only need memory. Long-term knowledge needs durable, searchable storage. Mid-process resilience favours workflow-native checkpoints. Strict latency and cross-agent dependencies lean toward engines with built-in persistence, while research projects often prefer explicit databases for visibility.
+
+## Your turn
+
+<QuizDeck
+  client:visible
+  id="ag-split-or-stay-quiz"
+  title="Split or stay?"
+  hint="Pick the sensible next move in each situation."
+  questions={[
+    { q: "An FAQ bot with five tools answers in two seconds and rarely errs. A teammate proposes splitting it into four agents.", options: ["Keep one agent", "Split into four", "Use a swarm"], answer: 0, why: "Parsimony: nothing is failing, and extra agents add latency and cost." },
+    { q: "A single agent with twenty tools keeps choosing the wrong one. Which is the cheapest first fix?", options: ["Group tools or look them up semantically", "Build a hierarchy of managers", "Fine-tune a new model"], answer: 0, why: "Try improvements inside the single agent before adding coordination." },
+    { q: "You need the highest uptime. Which coordination style has no single leader to lose?", options: ["Democratic", "Manager", "Actor-critic"], answer: 0, why: "Democratic teams are robust because no one agent is essential, though consensus is slow." },
+    { q: "Draft emails are fuzzy to write but easy to check against a tone checklist.", options: ["Actor-critic loop", "Message broker", "Swarm"], answer: 0, why: "When judging is easier than producing, a critic gate is a cheap quality boost." },
+    { q: "An approval flow spans days and calls flaky services. Progress must survive crashes.", options: ["Durable workflow engine", "In-memory queue", "Fixed prompt"], answer: 0, why: "Workflow engines checkpoint progress and retry failed steps." },
+    { q: "Teams from different companies want their agents to find and call each other.", options: ["A2A-style Agent Cards", "Shared prompts", "One big container"], answer: 0, why: "A standard discovery and request format lets independent agents interoperate." },
+  ]}
+/>
+
+<QuadGrid
+  client:visible
+  id="ag-team-design-quad"
+  title="Design my agent team"
+  hint="Take one system you are building. One line per box."
+  xLabel="Coordination cost"
+  yLabel="Value of splitting"
+  quads={[
+    { label: "Split now", color: "var(--green)", prompt: "Jobs that need a different toolset or prompt and are cheap to coordinate." },
+    { label: "Split with care", color: "var(--warm)", prompt: "Jobs that clearly help but need heavy messaging or shared state." },
+    { label: "Keep inside one agent", color: "var(--calm)", prompt: "Small jobs that a good tool description or grouping would fix." },
+    { label: "Do not split", color: "var(--hyper)", prompt: "Jobs where handoffs would cost more than the specialisation gains." },
+  ]}
+/>
+
+<PriorityBoard
+  client:visible
+  id="ag-infra-priorities"
+  title="Pick the backbone"
+  hint="You have limited effort. Which communication and state pieces earn a place first?"
+  capacity={12}
+  items={[
+    { label: "Tracing of every agent-to-agent message", cost: 3 },
+    { label: "Message broker between supervisor and specialists", cost: 4 },
+    { label: "Schema validation on every handoff", cost: 2 },
+    { label: "Durable workflow engine for long approvals", cost: 5 },
+    { label: "Per-session isolated agent state", cost: 3 },
+    { label: "A2A Agent Cards for outside partners", cost: 4 },
+    { label: "Critic gate on final answers", cost: 2 },
+    { label: "Redundant backup supervisor", cost: 3 },
+  ]}
+/>

@@ -73,6 +73,22 @@
   {:else if kind === 'ValueCalc'}
     {#each [-18, -8, 6, 18, 30, 42, 52] as hh, i}<rect x={20 + i * 24} y={hh < 0 ? 38 : 38 - hh} width="16" height={Math.abs(hh)} rx="2" class={hh < 0 ? 'node' : 'on-r'} />{/each}
     <path d="M10 38h184" class="dash" />
+  {:else if kind === 'AgentLoop'}
+    <circle cx="100" cy="35" r="24" class="ring" /><path d="M100 11l6 4-6 4M124 35l-4 6-4-6M100 59l-6-4 6-4M76 35l4-6 4 6" class="ln" /><circle cx="100" cy="35" r="7" class="on-r" />
+  {:else if kind === 'Topology'}
+    <circle cx="100" cy="14" r="8" class="on-r" />{#each [30, 100, 170] as x}<circle cx={x} cy="54" r="8" class="node" /><path d="M100 22L{x} 46" class="thin" />{/each}<path d="M38 54h54M108 54h54" class="dash" />
+  {:else if kind === 'RetrievalLab'}
+    {#each [0, 1, 2, 3, 4] as i}<rect x="14" y={8 + i * 12} width={150 - i * 28} height="8" rx="4" class={i < 2 ? 'on-r' : 'node'} />{/each}<circle cx="180" cy="22" r="9" class="ring" /><path d="M187 29l7 7" class="ln" />
+  {:else if kind === 'TradeoffLab'}
+    <path d="M100 6L184 60H16Z" class="ring" /><circle cx="100" cy="6" r="5" class="node" /><circle cx="184" cy="60" r="5" class="node" /><circle cx="16" cy="60" r="5" class="node" /><circle cx="108" cy="44" r="7" class="on-r" />
+  {:else if kind === 'GuardLayers'}
+    {#each [0, 1, 2, 3] as i}<rect x={44 + i * 28} y="8" width="8" height="54" rx="3" class={i === 2 ? 'on-r' : 'node'} />{/each}<path d="M8 35h34M52 35h20" class="ln" /><path d="M88 28l10 14M98 28L88 42" class="dash" />
+  {:else if kind === 'BanditSim'}
+    <path d="M8 60C50 56 80 40 110 28S170 10 192 8" class="ln" /><path d="M8 60C50 58 90 52 120 46S170 34 192 30" class="dash" />{#each [30, 80, 130, 175] as x, i}<circle cx={x} cy={58 - i * 12} r="3" class="dot" />{/each}
+  {:else if kind === 'AgentCanvas'}
+    {#each [0, 1, 2] as c}{#each [0, 1] as r}<rect x={10 + c * 63} y={6 + r * 32} width="58" height="28" rx="4" class={c === 0 && r === 0 ? 'on-r' : 'node'} />{/each}{/each}
+  {:else if kind === 'EvalBoard'}
+    {#each [0, 1, 2, 3] as i}<rect x="14" y={8 + i * 15} width="120" height="10" rx="3" class="node" /><circle cx={158} cy={13 + i * 15} r="5" class={i === 2 ? 'ring' : 'on-r'} />{/each}
   {:else if kind === 'ReqSorter'}
     {#each [0, 1, 2, 3, 4] as i}<rect x={10 + i * 38} y="40" width="32" height="22" rx="3" class={i === 2 ? 'on-r' : 'node'} />{/each}<rect x="62" y="8" width="76" height="20" rx="4" class="ring" /><path d="M100 28v10" class="dash" />
   {:else if kind === 'QuizDeck'}

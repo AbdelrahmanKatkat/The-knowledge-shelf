@@ -1,0 +1,210 @@
+---
+title: What an Agent Really Is
+book: building-agents
+order: 1
+minutes: 16
+summary: "Define what makes software an agent, see why pretrained models changed the economics, tour the kinds of agents and use cases, and learn when plain code, a workflow or a RAG system is the better choice."
+bigIdea: "An agent earns its name by deciding what to do next, not by following a script. That judgement is expensive, so use it only when the problem is too variable for code, a workflow or retrieval."
+concepts:
+  - id: agent-definition
+    label: What counts as an agent
+    related: [agent-loop, autonomy-levels, agent-vs-workflow, foundation-models, agent-components]
+  - id: agent-loop
+    label: The agent loop
+    related: [agent-definition, react-agents, tool-calling, context-window, planning-failures]
+  - id: autonomy-levels
+    label: Agency is a spectrum
+    related: [agent-definition, agent-vs-workflow, interaction-modes, collaboration-modes]
+  - id: foundation-models
+    label: Pretrained foundation models
+    related: [agent-definition, model-selection, small-models, fine-tuning]
+  - id: agent-kinds
+    label: Kinds of agents
+    related: [agent-use-cases, interaction-modes, multimodal-interfaces]
+  - id: agent-use-cases
+    label: Seven example agents
+    related: [agent-kinds, agent-vs-workflow, evaluation-strategy, eval-sets]
+  - id: agent-vs-workflow
+    label: Code, workflow, RAG or agent
+    related: [autonomy-levels, agent-definition, retrieval-rag, design-tradeoffs, single-agent-patterns]
+  - id: agent-principles
+    label: Principles and organisation
+    related: [agent-frameworks, design-tradeoffs, orchestration-frameworks, tool-config]
+  - id: agent-frameworks
+    label: Agent frameworks
+    related: [agent-principles, orchestration-frameworks, multiagent-patterns, mcp]
+practices:
+  - id: ag-pick-the-approach
+    label: Code, workflow, RAG or agent?
+  - id: ag-agent-fit-check
+    label: Does my problem need an agent?
+takeaways:
+  - "An agent decides its own next step from context. A script that always runs the same steps is a workflow, however clever its prompts."
+  - "Pretrained models turned months of data collection and training into one API call, which is why agent building exploded. The agent system is the model plus tools, memory, orchestration and infrastructure."
+  - "The core loop is think, act, observe, repeat. Each pass adds to the context, and a loop with no exit condition can burn money while going nowhere."
+  - "Choose the simplest tool that works: plain code for fixed transformations, a workflow for known branches, RAG for questions over documents, an agent for open-ended multistep work."
+  - "Build for change. Keep components swappable, lean on open standards, and expect to use more than one model."
+---
+import { Compare, Wheel, FlipCards, Layers, Reveal, Checklist, QuizDeck, AgentLoop, Idea } from '../../../components/blocks';
+
+## Agency is a dial, not a label
+
+Many products now call themselves agents. The honest test is whether the system makes real decisions from what it sees, or just walks a fixed path. Most real systems sit somewhere in between.
+
+<Layers
+  client:visible
+  title="From script to agent"
+  hint="Each layer hands a little more decision making to the model."
+  shape="stack"
+  layers={[
+    { label: "Fixed script", desc: "Same steps every time. A nightly job that copies a report is reliable and predictable, and has no agency at all.", color: "var(--calm)" },
+    { label: "Scripted workflow with a model step", desc: "The route is drawn in advance. A model may summarise one step, but a person wrote every branch.", color: "var(--green)" },
+    { label: "Model chooses among tools", desc: "The model reads the situation and picks which function to call, with what arguments. Orchestration code runs the call.", color: "var(--warm)" },
+    { label: "Plans, adapts and recovers", desc: "It breaks a goal into steps, changes the plan when a result surprises it, and decides when it is finished.", color: "var(--hyper)" },
+  ]}
+/>
+
+<Idea title="Agentic system">Everything around the model that lets an agent run: the model, its tools, memory, the orchestration code and the infrastructure underneath. When this book says system, it means the whole bundle.</Idea>
+
+## The loop at the heart
+
+Whatever the framework, an agent repeats one cycle. It thinks about the goal, takes an action such as calling a tool, reads what came back, and thinks again. Step through it and watch the context grow.
+
+<AgentLoop client:visible />
+
+## Why this suddenly became practical
+
+Classic machine learning meant collecting data, training, and hosting a model for each task. Now a large pretrained model handles many tasks through one hosted call, and it can also emit a structured request such as call this function with these arguments. Orchestration code then runs that request, so the model can look things up and change things in other systems.
+
+<Reveal
+  client:visible
+  title="What a foundation model brings to an agent"
+  hint="Step through the abilities, each with a refund-bot example."
+  steps={[
+    { title: "Language understanding", body: "It reads messy, free-form input without a parser for every phrasing.", cue: "A cracked mug and a mug that arrived in pieces are recognised as the same complaint." },
+    { title: "Tool calling", body: "It outputs a structured request naming a function and its arguments, which the orchestration code then executes.", cue: "It asks for issue_refund with the order number it found in the email." },
+    { title: "Planning", body: "It splits a goal into steps and revises when a result differs from the plan.", cue: "It checks the order, finds it already shipped, and switches to a return label." },
+    { title: "Unstructured data", body: "It summarises and extracts from emails, logs, documents and images.", cue: "It pulls the defect description out of an attached photo and a rambling message." },
+    { title: "Code", body: "It writes and runs small programs and tests as one of its tools.", cue: "It computes a prorated refund with a short script instead of guessing the sum." },
+  ]}
+/>
+
+## A zoo of agents
+
+People group agents by what they are for. The list keeps growing, so treat it as a map, not a standard. This book focuses on agents built around language models working with text and code.
+
+<Wheel
+  client:visible
+  title="Kinds of agent"
+  hint="Tap a slice for what it does and what to compare it with."
+  center="Agents"
+  segments={[
+    { label: "Business task", color: "var(--calm)", items: ["Automates a known business process, often triggered by an event", "Think robotic process automation and low-code connectors", "Little reasoning, mostly deterministic steps"] },
+    { label: "Conversational", color: "var(--green)", items: ["Chat and support assistants", "Optimised for intent, turn-taking and dialogue", "The most familiar kind"] },
+    { label: "Research", color: "var(--warm)", items: ["Searches, reads and synthesises sources into a structured summary", "Hands a human analyst a head start", "Judge it on source quality, not fluency"] },
+    { label: "Analytics", color: "var(--hyper)", items: ["Answers questions over structured data in plain language", "Generates charts and reports", "Sits close to the data warehouse"] },
+    { label: "Developer", color: "var(--hypo)", items: ["Writes, refactors and explains code inside the editor", "Runs tests and reads errors", "Lives in the developer workflow"] },
+    { label: "Domain specific", color: "var(--fawn)", items: ["Tuned for law, medicine, finance and other expert fields", "Combines domain knowledge with a structured process", "Higher stakes mean tighter checks"] },
+    { label: "Browser using", color: "var(--brass-2)", items: ["Navigates real websites, reads pages and clicks", "Unlike a recorded macro, it adapts when a page changes", "Mixes vision, language and planning"] },
+    { label: "Voice and video", color: "var(--calm)", items: ["Spoken or avatar-based interaction for support, sales and training", "Growing quickly, with extra latency and trust questions", "Chapter 3 covers the design side"] },
+  ]}
+/>
+
+## Agents at work
+
+Seven example agents recur through the book. Flip each card to see the job it does, then notice how many follow the same recipe: read messy input, call tools, hand off the hard cases.
+
+<FlipCards
+  client:visible
+  title="Seven jobs for agents"
+  hint="Front is the setting, back is what the agent does."
+  cards={[
+    { front: "Customer support", back: "Answers common questions, issues refunds, updates orders, and escalates the tricky ones to a person.", tag: "refunds" },
+    { front: "Financial services", back: "Helps with accounts and loans, investigates suspicious activity and rebalances portfolios under strict controls.", tag: "high stakes" },
+    { front: "Healthcare intake", back: "Registers patients, checks insurance, sorts urgency from symptoms and books appointments.", tag: "triage" },
+    { front: "IT help desk", back: "Resets access, troubleshoots, pushes updates, and hands unresolved issues to specialists.", tag: "tickets" },
+    { front: "Legal review", back: "Reads contracts, researches precedent, checks conflicts and tracks deadlines for attorneys.", tag: "documents" },
+    { front: "Security operations", back: "Investigates alerts, enriches them with threat data, queries logs and isolates compromised machines.", tag: "alerts" },
+    { front: "Supply chain", back: "Watches inventory and suppliers, forecasts demand and replans shipments when something slips.", tag: "logistics" },
+  ]}
+/>
+
+The human role shifts too. Replies arrive pre-drafted, alerts arrive already investigated, tickets arrive with a proposed fix. People move from doing each step to reviewing and deciding.
+
+## Do you need an agent at all?
+
+Agents are the costliest option, so check the cheaper ones first. Four questions decide it: how variable the input is, how much reasoning is needed, what speed or audit rules apply, and who will maintain it.
+
+<Compare
+  client:visible
+  title="Four ways to build it"
+  hint="Pick the lowest rung that solves the problem."
+  rowLabels={["Use it when", "Strength", "Weakness"]}
+  items={[
+    { title: "Plain code", glyph: "{}", color: "var(--calm)", rows: ["Input shape and output are fully known, latency is in milliseconds, or rules must be auditable.", "Cheap, fast, easy to test and certify.", "Breaks the moment inputs vary."] },
+    { title: "Workflow", glyph: "→", color: "var(--green)", rows: ["You can list every branch, such as three invoice formats with a human check on mismatches.", "Clear error paths, retries and approval gates.", "Every new case needs a new branch."] },
+    { title: "Chatbot or RAG", glyph: "?", color: "var(--warm)", rows: ["The job is answering questions over a pile of documents, such as how to reset a VPN password.", "Natural language plus retrieval, light upkeep.", "Surfaces information but does not decide or act."] },
+    { title: "Agent", glyph: "✦", color: "var(--hyper)", rows: ["Input is novel and unstructured, steps cannot be listed in advance, and parallel work or learning helps.", "Handles open-ended variety, plans and adapts.", "Slower, costlier, harder to audit and maintain."] },
+  ]}
+/>
+
+<QuizDeck
+  client:visible
+  id="ag-pick-the-approach"
+  title="Code, workflow, RAG or agent?"
+  hint="Choose the simplest approach that fits each situation."
+  questions={[
+    { q: "An embedded sensor must react within a few milliseconds to a fixed signal.", options: ["Agent with a large model", "Plain code", "RAG system", "Multistep workflow with a human check"], answer: 1, why: "A model call is far too slow, and the logic is fully known. Ordinary code wins on speed and certainty." },
+    { q: "Invoices arrive in one of three known formats. Mismatches should pause for a person.", options: ["Deterministic workflow", "Autonomous agent", "Fine-tuned model", "Plain regular expression only"], answer: 0, why: "Every branch can be listed, and approval gates matter. A workflow gives clear, auditable error paths without agent cost." },
+    { q: "Staff want to ask questions of the company handbook and get cited answers. Nothing needs to be done on their behalf.", options: ["Agent that plans multiple steps", "Workflow engine", "Chatbot with retrieval (RAG)", "Plain code"], answer: 2, why: "The need is question answering over documents. Retrieval plus generation fits, and no action or planning is required." },
+    { q: "Free-form support emails range from billing disputes to safety reports, and the right response often needs several tool calls and an escalation decision.", options: ["Workflow with fixed branches", "RAG only", "Plain code", "Agent"], answer: 3, why: "Variable input, multistep planning and the need to choose actions are exactly where an agent justifies its extra cost." },
+    { q: "Which is a sign that a project is labelled an agent but is not one?", options: ["It calls an external API", "It uses a large model", "It always runs the same sequence of steps", "It keeps a log"], answer: 2, why: "Genuine agency means choosing the next step from context. Always following the same sequence is a workflow, whatever it is called." },
+  ]}
+/>
+
+<Checklist
+  client:visible
+  id="ag-agent-fit-check"
+  title="Does my problem need an agent?"
+  hint="Tick every statement that is true of your problem. Many ticks argue for an agent. Few argue for something simpler."
+  items={[
+    "The inputs are free-form or unpredictable, so I cannot write a parser for them.",
+    "I cannot list every branch the task might take in advance.",
+    "The right next step depends on what an earlier step returned.",
+    "Several sub-tasks could usefully run at the same time.",
+    "A slower answer and a higher bill per request are acceptable.",
+    "I can afford to monitor, test and govern the system after launch.",
+    "A mistake is recoverable, or a person reviews before anything risky happens.",
+  ]}
+  reflect="Which cheaper option (code, workflow, RAG) came closest, and what would push you off it?"
+/>
+
+## Building well from day one
+
+Five habits keep agent projects alive. Organisations need a matching posture: explore freely early, then standardise per group, share lessons widely, and keep governance light.
+
+<FlipCards
+  client:visible
+  title="Five principles and what breaks without them"
+  hint="Front is the habit, back is the failure it prevents."
+  cards={[
+    { front: "Scalability", back: "Autoscaling and parallel processing. Without it, a support agent that copes with ten tickets a minute hangs at a thousand.", tag: "load" },
+    { front: "Modularity", back: "Swappable parts behind clear interfaces. Without it, tools hardcoded in the service force a redeploy for every small change.", tag: "parts" },
+    { front: "Continuous learning", back: "Feedback and examples refine behaviour. Without it, the same contract clause is misclassified month after month.", tag: "feedback" },
+    { front: "Resilience", back: "Retries, fallbacks and timeouts. Without them, one failed API call leaves the user waiting with no answer.", tag: "errors" },
+    { front: "Future-proofing", back: "Open standards and loose coupling. Without them, prompts tied to one vendor make switching models painful.", tag: "change" },
+  ]}
+/>
+
+<Compare
+  client:visible
+  title="Frameworks at a glance"
+  hint="None is required. Many teams call the model API directly."
+  rowLabels={["Shape", "Trade-off", "Good fit"]}
+  items={[
+    { title: "LangGraph", glyph: "◇", color: "var(--calm)", rows: ["Steps as nodes in a graph, edges carry the data, loops allowed.", "You write advanced planning and memory yourself.", "Single or light multiagent systems with inspectable flow."] },
+    { title: "AutoGen", glyph: "⇄", color: "var(--green)", rows: ["Agents that message one another, with flexible roles.", "Heavier than simple cases need.", "Manager-worker or self-reflection setups."] },
+    { title: "CrewAI", glyph: "☺", color: "var(--warm)", rows: ["Crew and task abstractions that are quick to learn.", "Less control over internals, less mature for complex flows.", "Fast prototypes of assistants."] },
+    { title: "OpenAI Agents SDK", glyph: "▣", color: "var(--hyper)", rows: ["Tight integration with that vendor's tools and function calling.", "Coupled to one ecosystem.", "Teams already on that API wanting little scaffolding."] },
+  ]}
+/>

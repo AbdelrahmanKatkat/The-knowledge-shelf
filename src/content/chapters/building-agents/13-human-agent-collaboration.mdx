@@ -1,0 +1,239 @@
+---
+title: Working with agents, not just building them
+book: building-agents
+order: 13
+minutes: 17
+summary: The best agent still fails if people do not trust it, understand it or know when to step in. Learn how human roles change as autonomy grows, how trust is earned and repaired, and what governance keeps it all accountable.
+bigIdea: "Autonomy should be handed over in stages, as trust is earned, with a person able to see, question and overrule at every stage."
+concepts:
+  - id: collaboration-modes
+    label: From executor to governor
+    related: [autonomy-levels, interaction-modes, feedback-and-control, oversight]
+  - id: workforce-impact
+    label: Stakeholders, adoption and workforce change
+    related: [collaboration-modes, ux-trust, improvement-prioritisation, agent-use-cases]
+  - id: agent-scope
+    label: Agent scope and organisational level
+    related: [least-privilege, guardrails, multiagent-patterns, oversight]
+  - id: memory-boundaries
+    label: Shared memory and context boundaries
+    related: [memory-types, memory-management, data-protection, agent-scope]
+  - id: trust-calibration
+    label: The lifecycle of trust
+    related: [ux-trust, transparency, error-recovery, collaboration-modes, autonomy-levels]
+  - id: accountability
+    label: Accountability, audits and traceability
+    related: [tracing, observability, oversight, red-teaming, transparency]
+  - id: oversight
+    label: Escalation design and oversight
+    related: [handoff, trust-calibration, guardrails, human-review-escalation]
+  - id: handoff
+    label: Handing work between agent and person
+    related: [oversight, error-recovery, feedback-and-control]
+  - id: compliance
+    label: Privacy and regulatory compliance
+    related: [data-protection, accountability, guardrails, deployment-readiness]
+  - id: future-agents
+    label: The future of human-agent teams
+    related: [collaboration-modes, trust-calibration, continuous-learning, iterative-design]
+practices:
+  - id: ag-delegation-plan
+    label: My delegation ladder
+  - id: ag-trust-explainer
+    label: Explain it to the sceptic
+takeaways:
+  - A human's role usually moves from executor to reviewer to collaborator to governor as the agent proves itself and the interface grows to match.
+  - Adoption is change management. Involve stakeholders early, define success beyond speed, and expand rollout only when trust signals are met.
+  - The wider an agent's scope, from one person to a whole company, the stricter its access controls, logging and approval rules must be.
+  - Memory is power. Scope it, let people see and delete it, and never let private context leak upward or sideways.
+  - Trust is built, can be lost fast, and needs a repair path. Show confidence and reasons, and let people override without friction.
+  - Accountability needs named owners, decision logs, audits for fairness, and escalation rules that say exactly when a person must decide.
+---
+import { Compare, Reveal, Layers, FlipCards, Cycle, Wheel, AnswerCards, Journal, Idea } from '../../../components/blocks';
+
+## The human job keeps changing
+
+On day one, someone feeds the agent each task and checks every result. If it earns it, the person stops checking everything, then starts working beside it, and finally sets the rules and audits the whole system.
+
+<Compare
+  client:visible
+  title="Four roles on the way to autonomy"
+  rowLabels={["The human does", "Agent autonomy", "Interface needs"]}
+  items={[
+    { title: "Executor", glyph: "1", color: "var(--hypo)", rows: ["Starts each task and reviews every output.", "Minimal.", "Step-by-step guidance and tight feedback loops."] },
+    { title: "Reviewer", glyph: "2", color: "var(--calm)", rows: ["Spot-checks important results and handles flagged exceptions.", "Moderate, routine work runs alone.", "Dashboards, exception flags, confidence scores."] },
+    { title: "Collaborator", glyph: "3", color: "var(--warm)", rows: ["Sets priorities and edits drafts jointly with the agent.", "High, drafting and acting under supervision.", "Shared planning views and annotation on the work."] },
+    { title: "Governor", glyph: "4", color: "var(--green)", rows: ["Writes policy, audits behaviour and owns the escalation rules.", "Full within agreed limits.", "Policy settings, audit logs and explanation tools."] },
+  ]}
+/>
+
+A contract-review agent illustrates it: junior staff first read every extracted clause, later only unusual documents, while senior counsel define the extraction rules and audit results. A security scanner bot similarly begins by flagging for engineers, then escalates only over-threshold findings to named champions whose feedback trims false alarms.
+
+## Getting people on board
+
+A capable agent that people route around is a failed project. Treat the launch as change management: bring different teams in as co-designers, since engineers, lawyers and end users each want something different, and agree what the agent should and should not decide.
+
+<Reveal
+  client:visible
+  title="A staged rollout that earns trust"
+  steps={[
+    { title: "Align on goals", body: "Ask what outcome should improve, which decisions stay human, and what success and failure look like. Include usefulness and fit with existing workflow, not only task speed." },
+    { title: "Pilot small", body: "Start with a handful of willing users in a low-risk area. Collect numbers and stories." },
+    { title: "Set trust thresholds", body: "Decide beforehand which signals unlock the next phase, such as how often suggestions are accepted and how satisfied users report being." },
+    { title: "Expand in phases", body: "Widen only when thresholds are met, and keep training, support and a place to voice concerns. Disagreement is feedback, not resistance." },
+  ]}
+/>
+
+<Idea title="Replacing people too fast backfires">
+  A well-known company swapped a large customer-service team for a chatbot, saw complaints rise as empathy and judgement vanished, and brought humans back. Automation without a human fallback can destroy the trust it was meant to build, and jobs shift in nature as agents spread, so plan for retraining and new oversight roles.
+</Idea>
+
+## Agents at different scales
+
+Agents grow from personal helpers to company-wide systems. Wider reach means higher stakes.
+
+<Layers
+  client:visible
+  title="Five scopes of agent"
+  shape="rings"
+  centerLabel="you"
+  layers={[
+    { label: "Personal", desc: "Calendar, email, code helper. Intimate context, low risk, may inherit the user's own permissions and take small actions alone.", color: "var(--green)" },
+    { label: "Team", desc: "Meeting notes, sprint tracking. Shares memory across people, must handle conflicting wishes and surface doubts for group decision.", color: "var(--calm)" },
+    { label: "Project", desc: "Cross-functional coordination and deliverables. Needs visibility across groups, logging and ways to settle conflicts.", color: "var(--hypo)" },
+    { label: "Function", desc: "HR, compliance, finance. High autonomy inside one domain, so explicit role-based access, audit logs and compliance alignment. Finance actions may always need approval.", color: "var(--warm)" },
+    { label: "Organisation", desc: "Company-wide analytics or help desk. Highest reach and risk: multi-level sign-off, a governance board, regular ethical audits and full traceability.", color: "var(--hyper)" },
+  ]}
+/>
+
+One size does not fit all. A personal agent may send routine emails alone, while a finance agent routes every action past a person. Scope is a governance decision, not only an architecture one.
+
+## Who remembers what
+
+Memory makes agents helpful and, at larger scale, dangerous. A team agent that repeats something from a private chat has broken trust.
+
+<FlipCards
+  client:visible
+  title="Rules for shared memory"
+  frontLabel="Rule"
+  backLabel="Why"
+  cards={[
+    { tag: "scope", front: "Isolated by default", back: "Personal memory stays personal unless the user explicitly allows sharing. Team memory lives in access-controlled spaces." },
+    { tag: "flow", front: "Decide which way context moves", back: "Can personal context rise to a project agent? Can agents query each other? Boundaries must be stated, or leaks and scope creep follow." },
+    { tag: "see", front: "Make memory visible", back: "Users should be able to ask what is remembered and why, inspect it, switch it off and delete it." },
+    { tag: "govern", front: "Policy at higher levels", back: "Organisation-wide memory needs retention rules, logging and audits, and no hidden assumptions drawn from stale or private data." },
+  ]}
+/>
+
+## Trust over time
+
+Trust is not a switch. It grows through consistent behaviour, honest disclosure and clear limits, and drops sharply after a silent failure or overreach.
+
+<Cycle
+  client:visible
+  title="The lifecycle of trust"
+  center="trust"
+  steps={[
+    { label: "Start cautious", desc: "The agent drafts or suggests and defers to people. A finance agent might begin read-only.", color: "var(--hypo)" },
+    { label: "Show your work", desc: "Display confidence, reasons, version and change history, and make override easy.", color: "var(--calm)" },
+    { label: "Expand autonomy", desc: "As reliability is proven and users grow familiar, allow more: from drafting reports to sending them.", color: "var(--green)" },
+  ]}
+  exit={{ at: 2, label: "A mistake happens", desc: "Trust repair: restrict capabilities or reset behaviour, explain what went wrong, fix it, then rebuild gradually. Without a repair path, small errors cause lasting damage." }}
+/>
+
+## Keeping everyone accountable
+
+When things go wrong, someone must answer for it and be able to prove what happened. Accountability combines structure, such as owners and escalation paths, with technology.
+
+<Wheel
+  client:visible
+  title="The parts of accountability"
+  center="who answers"
+  segments={[
+    { label: "Named owners", color: "var(--warm)", items: ["Who is responsible: builders, operators or the deploying organisation?", "Written down before launch."] },
+    { label: "Decision logs", color: "var(--calm)", items: ["Inputs, reasoning steps and outputs.", "Lets you ask why this outcome."] },
+    { label: "Error and user logs", color: "var(--hypo)", items: ["Failures and what users saw, with timestamps.", "Protected, encrypted and readable by auditors."] },
+    { label: "Ethical audits", color: "var(--hyper)", items: ["Fairness across groups, harmful feedback loops, impact on stakeholders.", "Repeated after every update."] },
+    { label: "Behaviour checks", color: "var(--green)", items: ["Watch real behaviour on edge cases.", "Outside reviewers add a fresh view."] },
+    { label: "Shared frameworks", color: "var(--fawn)", items: ["Adapt a risk framework such as the NIST AI RMF (govern, map, measure, manage).", "Impact-assessment templates save inventing from scratch."] },
+  ]}
+/>
+
+## Knowing when a human decides
+
+Escalation design is the policy that says when the agent must stop and ask. Thresholds can depend on decision type, risk level or confidence: a procurement agent may approve small purchases alone and demand several sign-offs above a limit. Oversight is proactive too, with named reviewers or committees watching logs and tuning the rules.
+
+<Reveal
+  client:visible
+  title="One escalation, end to end"
+  steps={[
+    { title: "Recognise the trigger", body: "Low confidence, a conflict between rules, an ethical flag or a value over the limit." },
+    { title: "Hand over with context", body: "Tell the person what was tried, why it stopped and what is needed to continue. A bare alert wastes their time." },
+    { title: "Human decides", body: "The person resolves it, and the decision is logged with reasons." },
+    { title: "Learn from it", body: "Use resolved cases to refine policies, prompts or training. Escalation is part of responsible autonomy, not a failure." },
+  ]}
+/>
+
+Clear escalation also calibrates trust: users rely on an agent that defers at the right moments, instead of one that is falsely sure or frozen by doubt.
+
+## Rules outside the building
+
+<FlipCards
+  client:visible
+  title="Regulation at a glance"
+  frontLabel="Framework"
+  backLabel="What it asks of agents"
+  cards={[
+    { tag: "risk tiers", front: "EU AI Act", back: "Sorts systems by risk level, with duties for transparency, accountability and human oversight rising with risk." },
+    { tag: "privacy", front: "GDPR and CCPA", back: "Collect little, get consent, and give people ways to see, correct and delete their data." },
+    { tag: "health", front: "HIPAA", back: "Patient information needs strict protection and controlled access." },
+    { tag: "sector", front: "Payment and finance standards", back: "Payment-card and financial-reporting rules add limits on what an agent may touch and record." },
+  ]}
+/>
+
+Build compliance into the pipeline, not a final gate: automated checks that fail a build on leaked personal data, policies written as code and tested like code, and a living model card and dataset sheet shipped with each version. Laws keep changing, so track them with legal experts.
+
+## Looking ahead
+
+Agents are becoming ordinary infrastructure, and the hard parts are as much organisational as technical. The advice is to be modest and steady.
+
+<Cycle
+  client:visible
+  title="Four steps for your next agent"
+  center="repeat"
+  steps={[
+    { label: "Experiment", desc: "Pilot in a low-risk area where mistakes are cheap.", color: "var(--hypo)" },
+    { label: "Measure", desc: "Define success metrics before starting, including trust and adoption.", color: "var(--calm)" },
+    { label: "Govern", desc: "Set up oversight and logging early, not after an incident.", color: "var(--warm)" },
+    { label: "Scale", desc: "Raise autonomy only as trust thresholds are met, then loop again.", color: "var(--green)" },
+  ]}
+/>
+
+## Your turn
+
+<Journal
+  client:visible
+  id="ag-delegation-plan"
+  title="My delegation ladder"
+  hint="Pick one task you could hand to an agent. Stays on this device."
+  prompts={[
+    "The task and what a bad outcome would cost.",
+    "Stage 1: what the agent drafts and what I check every time.",
+    "Stage 2: what signals (accuracy, acceptance, no surprises) would let me spot-check instead.",
+    "Stage 3: what it could do alone, and the limit above which a person decides.",
+    "What happens when it makes a mistake: who is told, what is rolled back, how trust is rebuilt.",
+  ]}
+/>
+
+<AnswerCards
+  client:visible
+  id="ag-trust-explainer"
+  title="Explain it to the sceptic"
+  hint="Write a plain answer to each question before you reveal the model one."
+  cards={[
+    { q: "A manager says: why not just let the agent act without anyone checking?", model: "Because trust should be earned in stages. We start with drafts, measure accuracy and surprises, and only widen autonomy when the numbers justify it. Some decisions, such as large payments, will keep a person in the loop permanently.", hint: "Progressive delegation, thresholds." },
+    { q: "A user asks: how do I know why it did that?", model: "Every action is logged with its inputs and reasoning, and the interface shows confidence and the main factors. If it looks wrong you can override it, and the case helps us improve the rules.", hint: "Transparency and traceability." },
+    { q: "A privacy officer asks: what does it remember about people?", model: "Memory is scoped to the user, team or organisation it belongs to, visible on request, deletable, retained only as long as needed, and never shared across scopes without explicit policy.", hint: "Memory boundaries and retention." },
+    { q: "A colleague fears for their job. What do you say?", model: "Agents will change the work, mostly by taking routine steps. The skills that grow in value are judging results, setting policy and handling exceptions, and we plan training and new oversight roles rather than assuming people drop out.", hint: "Workforce impact, honestly." },
+  ]}
+/>
